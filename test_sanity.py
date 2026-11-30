@@ -56,13 +56,55 @@ def test_imports():
 
 
 def test_mcp_server():
-    print("[4/4] Verifying MCP Server initialization & tools...")
+    print("[4/5] Verifying MCP Server initialization & tools...")
     from src.mcp_server import mcp, search_documents, list_indexed_documents
     assert mcp.name == "Vidya-Document-Intelligence", f"Unexpected MCP server name: {mcp.name}"
     # Test tool behavior with empty/unconfigured state to verify graceful error handling
     empty_result = list_indexed_documents()
     assert isinstance(empty_result, str), "list_indexed_documents should return a string summary"
     print("      MCP Server initialized and tools registered successfully.")
+
+
+def test_hybrid_retriever_rrf():
+    print("[5/5] Verifying BM25 + RRF hybrid retriever assembly...")
+    from langchain_core.retrievers import BaseRetriever
+    from langchain_community.retrievers import BM25Retriever
+    from src.chain import build_hybrid_retriever
+
+    sample_docs = [
+        Document(
+            page_content="ML-KEM-768 is a lattice-based post-quantum key encapsulation mechanism.",
+            metadata={"source": "pqc.pdf", "page": 1, "chunk_index": 1, "total_chunks": 4},
+        ),
+        Document(
+            page_content="Traditional ECDHE relies on elliptic-curve discrete logarithm hardness.",
+            metadata={"source": "pqc.pdf", "page": 2, "chunk_index": 2, "total_chunks": 4},
+        ),
+        Document(
+            page_content="AES-256-GCM provides authenticated symmetric encryption for transport sessions.",
+            metadata={"source": "pqc.pdf", "page": 3, "chunk_index": 3, "total_chunks": 4},
+        ),
+        Document(
+            page_content="SHA-384 is used for transcript hashing during TLS 1.3 key schedule derivation.",
+            metadata={"source": "pqc.pdf", "page": 4, "chunk_index": 4, "total_chunks": 4},
+        ),
+    ]
+
+    class _MockVectorStore:
+        def as_retriever(self, **kwargs) -> BaseRetriever:
+            return BM25Retriever.from_documents(sample_docs, k=2)
+
+    hybrid = build_hybrid_retriever(
+        vectorstore=_MockVectorStore(),
+        retrieval_k=2,
+        use_hybrid=True,
+        use_reranker=False,
+        documents=sample_docs,
+    )
+    results = hybrid.invoke("ML-KEM-768 post-quantum")
+    assert len(results) > 0, "Hybrid RRF retriever returned no results!"
+    assert "ML-KEM-768" in results[0].page_content, "BM25/RRF failed to rank exact technical term first!"
+    print("      Hybrid BM25 + RRF retriever assembled and ranked exact terms accurately.")
 
 
 if __name__ == "__main__":
@@ -74,6 +116,7 @@ if __name__ == "__main__":
         test_chunking_and_metadata()
         test_prompts()
         test_mcp_server()
+        test_hybrid_retriever_rrf()
         print("\nAll sanity checks passed successfully!")
     except Exception as e:
         print(f"\nSanity check failed: {e}")

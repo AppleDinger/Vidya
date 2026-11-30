@@ -1,13 +1,13 @@
-# 📖 Vidya (विद्या) — Document Intelligence & Grounded Conversational RAG
+# 📖 Vidya (विद्या) — Document Intelligence & Grounded Hybrid RAG
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-1.35%2B-FF4B4B.svg)](https://streamlit.io/)
-[![LangChain](https://img.shields.io/badge/LangChain-0.3%2B-green.svg)](https://www.langchain.com/)
+[![LangChain](https://img.shields.io/badge/LangChain-1.x-green.svg)](https://www.langchain.com/)
 [![ChromaDB](https://img.shields.io/badge/ChromaDB-VectorStore-orange.svg)](https://www.trychroma.com/)
-[![Google Gemini](https://img.shields.io/badge/Google%20Gemini-1.5%20Pro%20%7C%20Embeddings--004-4285F4.svg)](https://aistudio.google.com/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Google Gemini](https://img.shields.io/badge/Google%20Gemini-2.5%20Flash%20%7C%20Embedding--001-4285F4.svg)](https://aistudio.google.com/)
+[![MCP](https://img.shields.io/badge/MCP-FastMCP%20Server-8A2BE2.svg)](https://modelcontextprotocol.io/)
 
-**Vidya** (Sanskrit for *Knowledge* or *Learning*) is an enterprise-grade Retrieval-Augmented Generation (RAG) system engineered for high-precision document intelligence. Powered by **Google Gemini 1.5 Pro** and **Google text-embedding-004**, it transforms dense, unstructured PDFs (research papers, financial filings, technical documentation) into an interactive, multi-turn conversational knowledge base with **verifiable, citation-backed answers and strict anti-hallucination guardrails**.
+**Vidya** (Sanskrit for *Knowledge* or *Learning*) is an enterprise-grade Retrieval-Augmented Generation (RAG) and Model Context Protocol (MCP) platform engineered for high-precision document intelligence. It transforms dense, unstructured PDFs (research papers, financial filings, technical documentation) into an interactive, multi-turn conversational knowledge base with **hybrid lexical + semantic retrieval, cross-encoder reranking, verifiable `[Page X]` citations, and strict anti-hallucination guardrails**.
 
 ---
 
@@ -16,28 +16,33 @@
 ```mermaid
 flowchart TD
     subgraph Ingestion["1. Document Ingestion Pipeline"]
-        PDF["Uploaded PDF(s)"] --> Loader["PyPDFLoader (Page-level Extraction)"]
+        PDF["Uploaded PDF(s)"] --> Loader["PyPDFLoader (1-Indexed Page Extraction)"]
         Loader --> Splitter["RecursiveCharacterTextSplitter\n(chunk_size=1000, overlap=200)"]
-        Splitter --> Embedder["Google text-embedding-004\n(768 Dimensions)"]
+        Splitter --> Embedder["Google models/gemini-embedding-001"]
         Embedder --> Chroma[("ChromaDB Vector Store\n(Persistent Collections)")]
     end
 
-    subgraph Retrieval["2. Grounded Conversational Retrieval"]
-        UserQuery["User Query"] --> History["Chat History / Session Memory"]
-        History --> Reformulator["History-Aware Query Reformulator\n(Gemini 1.5 Pro)"]
+    subgraph Retrieval["2. Hybrid Retrieval & Cross-Encoder Reranking"]
+        UserQuery["User / Agent Query"] --> History["Chat History / Session Memory"]
+        History --> Reformulator["History-Aware Query Reformulator\n(Gemini 2.5 Flash / Pro)"]
         Reformulator --> Standalone["Standalone Search Query"]
-        Standalone --> Retriever["Similarity Vector Search (Top-K)"]
-        Chroma --> Retriever
-        Retriever --> Context["Top-K Retrieved Chunks + Page Metadata"]
+        Standalone --> Dense["Dense Vector Search (ChromaDB, k=10)"]
+        Chroma --> Dense
+        Chroma -->|"Persisted Chunks"| BM25["Sparse Lexical Search (BM25, k=10)"]
+        Standalone --> BM25
+        Dense --> RRF["Reciprocal Rank Fusion\n(EnsembleRetriever 0.5 / 0.5)"]
+        BM25 --> RRF
+        RRF --> Reranker["FlashRank Cross-Encoder Reranker\n(ms-marco-MiniLM-L-12-v2, Top-N=4)"]
     end
 
-    subgraph Generation["3. Factual Synthesis & Verification"]
-        Context --> Guardrails["Strict Anti-Hallucination Prompt"]
+    subgraph Generation["3. Factual Synthesis & MCP Interoperability"]
+        Reranker --> Guardrails["Strict Anti-Hallucination Prompt"]
         UserQuery --> Guardrails
-        Guardrails --> LLM["Gemini 1.5 Pro (temperature=0.0)"]
+        Guardrails --> LLM["Google Gemini 2.5 (temperature=0.0)"]
         LLM --> Output["Grounded Response with [Page X] Citations"]
-        Output --> UI["Streamlit UI with Collapsible Source Inspectability"]
-        Context --> UI
+        Output --> UI["Streamlit UI with Collapsible Chunk & Score Inspector"]
+        Reranker --> UI
+        Reranker --> MCP["FastMCP Server (src/mcp_server.py)\nsearch_documents | list_indexed_documents"]
     end
 ```
 
@@ -47,13 +52,14 @@ flowchart TD
 
 | Dimension | Implementation | Technical Justification |
 | :--- | :--- | :--- |
-| **Chunking Strategy** | `RecursiveCharacterTextSplitter` (`size=1000`, `overlap=200`) | Prioritizes double newlines (`\n\n`), single newlines, and spaces to preserve natural paragraph semantics. Overlap guarantees concepts spanning chunk seams are never split from their context. |
-| **Embeddings** | `models/text-embedding-004` (768 dim) | Google's state-of-the-art embedding architecture delivering industry-leading MTEB retrieval performance across multilingual and technical domains with generous free-tier quotas. |
-| **Vector Store** | `ChromaDB` | Serverless, disk-persisted vector database supporting native metadata filtering (`file_name`, `page`, `chunk_index`). |
-| **Inference Model** | `gemini-1.5-pro` (`temperature=0.0`) | Zero temperature guarantees deterministic, factual generation strictly tethered to retrieved vector chunks. Long-context architecture excels at synthesized cross-page reasoning. |
-| **Hallucination Safeguards** | Negative constraint prompting + strict fallback | Explicit system mandate: If retrieved context is insufficient, explicitly state *"I cannot find this information in the uploaded document(s)"* rather than extrapolating. |
-| **Inspectability** | Collapsible UI Chunk Inspector | Displays raw text snippets, page numbers, and chunk IDs for every generated citation to enable instant auditing. |
-| **Agent Interoperability** | Model Context Protocol (FastMCP) | Standardized tools (`search_documents`, `list_indexed_documents`) allowing external AI coding agents (Cursor, Claude Desktop) to query Vidya's vector base. |
+| **Chunking Strategy** | `RecursiveCharacterTextSplitter` (`size=1000`, `overlap=200`) | Splits along `\n\n`, `\n`, spaces, and characters to preserve paragraph semantics while preventing context loss across chunk seams. |
+| **Embeddings** | Google `models/gemini-embedding-001` | High-precision semantic representations natively integrated with Google GenAI and ChromaDB persistent collections. |
+| **Hybrid Search (RRF)** | `ChromaDB` (Dense) + `BM25Retriever` (Sparse) via `EnsembleRetriever` | Combines semantic similarity with exact lexical/acronym matching (critical for technical terms, RFCs, and equations) using Reciprocal Rank Fusion. |
+| **Second-Stage Reranker** | `FlashRank` (`ms-marco-MiniLM-L-12-v2`) | Lightweight local ONNX cross-encoder reranks fused candidates down to Top-N=4, improving precision and surfacing `relevance_score` per chunk. |
+| **Inference Model** | `gemini-2.5-flash` / `gemini-2.5-pro` (`temperature=0.0`) | Zero temperature enforces deterministic, non-creative synthesis tethered strictly to retrieved chunks. |
+| **Hallucination Safeguards** | Negative constraint prompting + strict fallback | Explicit system mandate: If context is insufficient, respond with *"I cannot find this information in the uploaded document(s)."* |
+| **MCP Interoperability** | `FastMCP` / `MCPServer` (`src/mcp_server.py`) | Exposes `search_documents` and `list_indexed_documents` over stdio so Cursor, Claude Desktop, and coding agents can query Vidya's indexed PDFs directly. |
+| **Inspectability** | Collapsible UI Chunk Inspector | Displays raw text snippets, 1-indexed page numbers, chunk indices, and FlashRank relevance scores for instant auditing. |
 
 ---
 
@@ -61,7 +67,7 @@ flowchart TD
 
 ### 1. Prerequisites
 - Python 3.10, 3.11, 3.12, or 3.13
-- Google Gemini API Key ([Get a free API key at Google AI Studio](https://aistudio.google.com/))
+- Google Gemini API Key ([Get an API key at Google AI Studio](https://aistudio.google.com/))
 
 ### 2. Clone Repository & Setup Virtual Environment
 
@@ -90,23 +96,54 @@ pip install -r requirements.txt
 
 ```bash
 # Create local .env from example template
-# On Linux/macOS:
-cp .env.example .env
-# On Windows (PowerShell):
-copy .env.example .env
+cp .env.example .env     # On Linux/macOS
+copy .env.example .env   # On Windows
 ```
 
-Edit `.env` and add your Google Gemini API key:
+Edit `.env` and add your Gemini API key:
 ```ini
-GEMINI_API_KEY=AIzaSyxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+GEMINI_API_KEY=your_gemini_api_key_here
 ```
 
-### 5. Launch the Streamlit App
+### 5. Run Verification Tests & Launch the App
 
 ```bash
+# Run offline unit & sanity tests
+python test_sanity.py
+
+# Launch Streamlit Web Application
 streamlit run app.py
 ```
 Open your browser at `http://localhost:8501`.
+
+---
+
+## 🔌 Model Context Protocol (MCP) Integration
+
+Vidya includes a built-in MCP server ([`src/mcp_server.py`](file:///c:/Users/ramhm/Desktop/Ram_imp/Vidya/src/mcp_server.py)) exposing two tools to external AI agents:
+- **`search_documents(query: str, k: int = 4, use_hybrid: bool = True)`**: Performs hybrid semantic + BM25 search with FlashRank reranking over Vidya's persistent ChromaDB store, returning chunks with source filename, page number, and relevance score.
+- **`list_indexed_documents()`**: Lists all indexed PDFs, page counts, total chunks, and storage path.
+
+### Inspect with FastMCP CLI
+```bash
+mcp dev src/mcp_server.py
+```
+
+### Connect from Claude Desktop / Cursor
+Use [`mcp_config.json.example`](file:///c:/Users/ramhm/Desktop/Ram_imp/Vidya/mcp_config.json.example) as a template:
+```json
+{
+  "mcpServers": {
+    "vidya-docs": {
+      "command": "python",
+      "args": ["src/mcp_server.py"],
+      "env": {
+        "GEMINI_API_KEY": "your_api_key_here"
+      }
+    }
+  }
+}
+```
 
 ---
 
@@ -116,18 +153,20 @@ Open your browser at `http://localhost:8501`.
 Vidya/
 ├── .env.example              # Environment variables template
 ├── .gitignore                # Security filters (blocks .env, venv, and vector stores)
-├── requirements.txt          # Pinned production dependencies
+├── AGENTS.md                 # Agentic operating guidelines & architectural boundaries
+├── PROGRESS.md               # Development milestones & engineering changelog
 ├── README.md                 # System documentation & architectural spec
-├── PROGRESS.md               # Engineering roadmap, milestones, and changelog
-├── AGENTS.md                 # Operational directives for autonomous & pair agents
-├── app.py                    # Streamlit frontend with inspectability & chat memory
-├── test_sanity.py            # Local verification suite
+├── app.py                    # Streamlit frontend with hybrid controls & chunk inspector
+├── mcp_config.json.example   # Example MCP client configuration for Cursor / Claude Desktop
+├── requirements.txt          # Pinned production dependencies
+├── test_sanity.py            # Offline sanity & hybrid retrieval unit tests
+├── assets/                   # Sample PDFs for empirical verification
 ├── src/
 │   ├── __init__.py
-│   ├── config.py             # Centralized settings, model parameters & paths
+│   ├── config.py             # Centralized settings, Gemini defaults & hybrid parameters
 │   ├── ingestion.py          # PDF extraction, chunking, and ChromaDB persistence
-│   ├── chain.py              # History-aware conversational retriever and grounded QA chain
-│   └── mcp_server.py         # FastMCP server for Cursor and Claude Desktop tools
+│   ├── chain.py              # Hybrid retriever (BM25 + RRF + FlashRank) & grounded QA chain
+│   └── mcp_server.py         # FastMCP server exposing document tools to external agents
 └── data/
     ├── chroma_db/            # Persistent vector database storage (git-ignored)
     └── uploads/              # Local scratch space for uploaded files
@@ -143,7 +182,7 @@ Vidya is structured for one-click deployment to **Streamlit Community Cloud**:
    Ensure `.env` and local database directories are **not** committed (`.gitignore` handles this automatically).
    ```bash
    git add .
-   git commit -m "feat: migrate to Google Gemini 1.5 Pro and text-embedding-004"
+   git commit -m "feat: Vidya hybrid RAG + MCP platform"
    git push origin main
    ```
 2. **Deploy on Streamlit Cloud**:
@@ -153,7 +192,7 @@ Vidya is structured for one-click deployment to **Streamlit Community Cloud**:
    - In the Streamlit Cloud dashboard, click **Advanced Settings** -> **Secrets**.
    - Add your Gemini API key:
      ```toml
-     GEMINI_API_KEY = "AIzaSyxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     GEMINI_API_KEY = "your_gemini_api_key_here"
      ```
    - Click **Deploy**. Your app is live!
 
@@ -161,13 +200,7 @@ Vidya is structured for one-click deployment to **Streamlit Community Cloud**:
 
 ## 💼 Resume & Interview Bullet Points
 
-Use these ready-to-use bullet points on your resume and LinkedIn:
-
-- **Architected "Vidya"**, an enterprise conversational RAG platform integrating **LangChain**, **Google Gemini 1.5 Pro**, and **ChromaDB** for semantic PDF document intelligence.
-- **Engineered an ingestion pipeline** leveraging `RecursiveCharacterTextSplitter` (1000-char chunks, 200-char overlap) and Google's `text-embedding-004` (768 dim), achieving contextual continuity across chunk boundaries.
+- **Architected "Vidya"**, an enterprise conversational RAG & MCP platform integrating **LangChain**, **Google Gemini 2.5**, and **ChromaDB** for verifiable PDF document intelligence.
+- **Engineered a two-stage hybrid retrieval pipeline** combining dense `gemini-embedding-001` vectors with sparse `BM25` lexical search via **Reciprocal Rank Fusion (RRF)** and **FlashRank** cross-encoder reranking.
 - **Eliminated hallucinations** by deploying a deterministic multi-stage conversational chain with history-aware query reformulation, zero-temperature inference, and strict fallback constraints.
-- **Integrated Model Context Protocol (MCP)** via FastMCP, exposing semantic search and document inspection tools to external AI agents (Cursor, Claude Desktop).
-- **Implemented citation auditability** with page-level metadata preservation and a real-time collapsible source inspector in Streamlit, enabling instant fact-checking of model outputs.
-
-
-
+- **Exposed a standardized Model Context Protocol (MCP) server** (`FastMCP`) enabling external AI coding agents (Cursor, Claude Desktop) to search and audit indexed PDFs with page-level lineage.

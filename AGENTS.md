@@ -74,7 +74,7 @@ Vidya/
 
 ### Module Rules:
 1. **`src/config.py`**:
-   - Single source of truth for paths (`CHROMA_DIR`, `DATA_DIR`), default models (`gemini-1.5-pro`, `models/text-embedding-004`), and chunking hyperparameters.
+   - Single source of truth for paths (`CHROMA_DIR`, `DATA_DIR`), default models (`gemini-2.5-flash`, `models/gemini-embedding-001`), and chunking/hybrid-retrieval hyperparameters.
    - Do NOT hardcode file paths or API keys anywhere else in the code.
 2. **`src/ingestion.py`**:
    - Responsible for raw data conversion into indexed embeddings.

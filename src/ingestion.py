@@ -7,6 +7,7 @@ embedding generation with Google Gemini text-embedding-004, and persistent Chrom
 
 import os
 import shutil
+import time
 from pathlib import Path
 from typing import List, Optional
 
@@ -21,7 +22,7 @@ from src.config import (
     DEFAULT_CHUNK_OVERLAP,
     DEFAULT_EMBEDDING_MODEL,
     CHROMA_DIR,
-    GEMINI_API_KEY,
+    get_active_api_key,
 )
 
 
@@ -99,20 +100,40 @@ def chunk_documents(
     return chunks
 
 
+class _ResilientGoogleEmbeddings(GoogleGenerativeAIEmbeddings):
+    """Adds transient 500/429 retry with exponential backoff around embed_query."""
+
+    def embed_query(self, text: str, *args, **kwargs) -> List[float]:
+        clean_text = text.strip() if isinstance(text, str) else str(text)
+        for attempt in range(3):
+            try:
+                if attempt == 0:
+                    return super().embed_query(clean_text, *args, **kwargs)
+                fresh = GoogleGenerativeAIEmbeddings(
+                    model=self.model,
+                    google_api_key=self.google_api_key,
+                )
+                return fresh.embed_query(clean_text, *args, **kwargs)
+            except Exception as exc:
+                err_msg = str(exc)
+                is_transient = any(
+                    token in err_msg for token in ("500", "429", "INTERNAL", "RESOURCE_EXHAUSTED")
+                )
+                if is_transient and attempt < 2:
+                    time.sleep(2 ** (attempt + 1))
+                else:
+                    raise
+
+
 def get_embeddings(api_key: Optional[str] = None) -> GoogleGenerativeAIEmbeddings:
     """
-    Initializes Google Gemini text-embedding-004 embeddings.
-
-    Embedding Choice: `models/text-embedding-004`
-    - Dimensions: 768
-    - Delivers top-tier retrieval performance on MTEB benchmarks.
-    - Native support for multilingual, code, and technical document domains.
+    Initializes Google Gemini embedding model (default: models/gemini-embedding-001).
     """
-    active_api_key = api_key or GEMINI_API_KEY
+    active_api_key = api_key or get_active_api_key()
     if not active_api_key:
         raise ValueError("Gemini/Google API key must be provided or configured in .env")
 
-    return GoogleGenerativeAIEmbeddings(
+    return _ResilientGoogleEmbeddings(
         model=DEFAULT_EMBEDDING_MODEL,
         google_api_key=active_api_key,
     )
@@ -123,28 +144,64 @@ def create_or_update_vectorstore(
     persist_directory: str | Path = CHROMA_DIR,
     collection_name: str = "vidya_collection",
     api_key: Optional[str] = None,
+    batch_size: int = 80,
+    replace_existing: bool = False,
 ) -> Chroma:
     """
     Generates Google Gemini embeddings and persists chunks into a ChromaDB vector store.
+
+    Batches chunks with automatic rate-limit backoff so larger PDFs (>100 chunks)
+    ingest cleanly even under Gemini API Free Tier RPM quotas.
 
     Args:
         chunks: List of split Document chunks.
         persist_directory: Local disk path to store ChromaDB files.
         collection_name: Unique collection identifier in Chroma.
         api_key: Gemini/Google API Key (falls back to environment variable).
+        batch_size: Maximum chunks per embedding batch.
+        replace_existing: If True, clears existing documents in the collection before indexing.
 
     Returns:
         Configured Chroma vectorstore instance.
     """
     embeddings = get_embeddings(api_key=api_key)
+    if replace_existing:
+        try:
+            existing = Chroma(
+                persist_directory=str(persist_directory),
+                collection_name=collection_name,
+                embedding_function=embeddings,
+            )
+            existing_ids = existing.get().get("ids") or []
+            if existing_ids:
+                existing.delete(ids=existing_ids)
+        except Exception:
+            clear_vectorstore(persist_directory)
 
-    vectorstore = Chroma.from_documents(
-        documents=chunks,
-        embedding=embeddings,
-        persist_directory=str(persist_directory),
-        collection_name=collection_name,
-    )
+    vectorstore: Optional[Chroma] = None
 
+    for start in range(0, len(chunks), batch_size):
+        batch = chunks[start : start + batch_size]
+        for attempt in range(3):
+            try:
+                if vectorstore is None:
+                    vectorstore = Chroma.from_documents(
+                        documents=batch,
+                        embedding=embeddings,
+                        persist_directory=str(persist_directory),
+                        collection_name=collection_name,
+                    )
+                else:
+                    vectorstore.add_documents(batch)
+                break
+            except Exception as exc:
+                is_rate_limit = "429" in str(exc) or "RESOURCE_EXHAUSTED" in str(exc)
+                if is_rate_limit and attempt < 2:
+                    time.sleep(62)
+                else:
+                    raise
+
+    assert vectorstore is not None
     return vectorstore
 
 
@@ -165,11 +222,46 @@ def get_vectorstore(
     )
 
 
+def get_all_documents_from_vectorstore(vectorstore: Chroma) -> List[Document]:
+    """
+    Reconstructs persisted Document objects from a ChromaDB collection.
+
+    Used to initialize sparse lexical retrievers (BM25) from disk-persisted
+    vector stores across sessions and inside the MCP server without re-uploading PDFs.
+
+    Args:
+        vectorstore: Active Chroma vectorstore instance.
+
+    Returns:
+        List of Document objects with their stored page_content and metadata.
+    """
+    collection_data = vectorstore.get(include=["documents", "metadatas"])
+    raw_texts = collection_data.get("documents") or []
+    raw_metadatas = collection_data.get("metadatas") or []
+
+    docs: List[Document] = []
+    for idx, text in enumerate(raw_texts):
+        if text is None:
+            continue
+        meta = raw_metadatas[idx] if idx < len(raw_metadatas) and raw_metadatas[idx] else {}
+        docs.append(Document(page_content=text, metadata=dict(meta)))
+
+    return docs
+
+
 def clear_vectorstore(persist_directory: str | Path = CHROMA_DIR) -> None:
     """
     Safely deletes persisted ChromaDB data to allow fresh re-indexing.
+    Falls back to deleting collection entries if Windows holds an open SQLite handle.
     """
     dir_path = Path(persist_directory)
     if dir_path.exists():
-        shutil.rmtree(dir_path)
+        try:
+            shutil.rmtree(dir_path)
+        except PermissionError:
+            import chromadb
+
+            client = chromadb.PersistentClient(path=str(dir_path))
+            for col in client.list_collections():
+                client.delete_collection(col.name)
     dir_path.mkdir(parents=True, exist_ok=True)

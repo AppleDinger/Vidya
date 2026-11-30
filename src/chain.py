@@ -11,10 +11,14 @@ Implements:
 from typing import List, Optional
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.documents import Document
+from langchain_core.retrievers import BaseRetriever
 from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_community.retrievers import BM25Retriever
+from langchain_community.document_compressors.flashrank_rerank import FlashrankRerank
 try:
     from langchain.chains import create_history_aware_retriever, create_retrieval_chain
     from langchain.chains.combine_documents import create_stuff_documents_chain
+    from langchain.retrievers import EnsembleRetriever, ContextualCompressionRetriever
 except (ImportError, ModuleNotFoundError):
     from langchain_classic.chains import (
         create_history_aware_retriever,
@@ -23,14 +27,23 @@ except (ImportError, ModuleNotFoundError):
     from langchain_classic.chains.combine_documents import (
         create_stuff_documents_chain,
     )
+    from langchain_classic.retrievers import (
+        EnsembleRetriever,
+        ContextualCompressionRetriever,
+    )
 from langchain_chroma import Chroma
 
 from src.config import (
     DEFAULT_LLM_MODEL,
     DEFAULT_TEMPERATURE,
     DEFAULT_RETRIEVAL_K,
-    GEMINI_API_KEY,
+    DEFAULT_HYBRID_CANDIDATES_K,
+    DEFAULT_DENSE_WEIGHT,
+    DEFAULT_SPARSE_WEIGHT,
+    DEFAULT_RERANKER_MODEL,
+    get_active_api_key,
 )
+from src.ingestion import get_all_documents_from_vectorstore
 
 
 
@@ -82,12 +95,12 @@ def get_llm(
     api_key: Optional[str] = None,
 ) -> ChatGoogleGenerativeAI:
     """
-    Initializes the Google Gemini LLM instance (e.g. gemini-1.5-pro or gemini-1.5-flash).
+    Initializes the Google Gemini LLM instance (e.g. gemini-2.5-flash or gemini-2.5-pro).
 
     Temperature is strictly set to 0.0 to eliminate stochastic variance
     and enforce deterministic, grounded factual retrieval.
     """
-    active_api_key = api_key or GEMINI_API_KEY
+    active_api_key = api_key or get_active_api_key()
     if not active_api_key:
         raise ValueError("Gemini/Google API key must be provided or configured in .env")
 
@@ -98,12 +111,71 @@ def get_llm(
     )
 
 
+def build_hybrid_retriever(
+    vectorstore: Chroma,
+    retrieval_k: int = DEFAULT_RETRIEVAL_K,
+    use_hybrid: bool = True,
+    use_reranker: bool = True,
+    dense_weight: float = DEFAULT_DENSE_WEIGHT,
+    sparse_weight: float = DEFAULT_SPARSE_WEIGHT,
+    candidate_k: int = DEFAULT_HYBRID_CANDIDATES_K,
+    reranker_model: str = DEFAULT_RERANKER_MODEL,
+    documents: Optional[List[Document]] = None,
+) -> BaseRetriever:
+    """
+    Constructs a two-stage Hybrid Retriever (Dense Chroma + Sparse BM25 via RRF)
+    optionally followed by FlashRank cross-encoder reranking.
+
+    Args:
+        vectorstore: Active Chroma vectorstore instance.
+        retrieval_k: Final number of top chunks returned to the LLM/caller.
+        use_hybrid: Whether to fuse dense semantic search with BM25 lexical search via RRF.
+        use_reranker: Whether to apply FlashRank cross-encoder reranking.
+        dense_weight: RRF weight for dense vector similarity results.
+        sparse_weight: RRF weight for BM25 lexical results.
+        candidate_k: Candidate pool size fetched from each retriever before fusion/reranking.
+        reranker_model: FlashRank ONNX cross-encoder model name.
+        documents: Optional pre-loaded documents for BM25 (fetched from Chroma if omitted).
+
+    Returns:
+        Configured LangChain BaseRetriever.
+    """
+    fetch_k = max(candidate_k, retrieval_k) if use_reranker else retrieval_k
+    dense_retriever = vectorstore.as_retriever(
+        search_type="similarity",
+        search_kwargs={"k": fetch_k},
+    )
+
+    base_retriever: BaseRetriever = dense_retriever
+    if use_hybrid:
+        corpus_docs = documents if documents is not None else get_all_documents_from_vectorstore(vectorstore)
+        if corpus_docs:
+            bm25_retriever = BM25Retriever.from_documents(corpus_docs, k=fetch_k)
+            base_retriever = EnsembleRetriever(
+                retrievers=[dense_retriever, bm25_retriever],
+                weights=[dense_weight, sparse_weight],
+            )
+
+    if use_reranker:
+        compressor = FlashrankRerank(model=reranker_model, top_n=retrieval_k)
+        return ContextualCompressionRetriever(
+            base_compressor=compressor,
+            base_retriever=base_retriever,
+        )
+
+    return base_retriever
+
 
 def build_rag_chain(
     vectorstore: Chroma,
     retrieval_k: int = DEFAULT_RETRIEVAL_K,
     model_name: str = DEFAULT_LLM_MODEL,
     api_key: Optional[str] = None,
+    use_hybrid: bool = True,
+    use_reranker: bool = True,
+    dense_weight: float = DEFAULT_DENSE_WEIGHT,
+    sparse_weight: float = DEFAULT_SPARSE_WEIGHT,
+    candidate_k: int = DEFAULT_HYBRID_CANDIDATES_K,
 ):
     """
     Constructs a production-grade conversational retrieval chain.
@@ -111,7 +183,7 @@ def build_rag_chain(
     Pipeline Flow:
     User Input + Chat History
       -> [History-Aware Retriever] -> Standalone Query
-      -> [ChromaDB Vector Store] -> Top-K Document Chunks (with page metadata)
+      -> [Hybrid Dense + BM25 RRF + FlashRank Reranker] -> Top-K Document Chunks
       -> [Stuff Documents QA Chain with Strict Guardrails]
       -> Grounded Answer with Citations + Inspectable Source Chunks
 
@@ -122,10 +194,14 @@ def build_rag_chain(
     """
     llm = get_llm(model_name=model_name, api_key=api_key)
 
-    # Configure retriever with similarity search and top-k filtering
-    retriever = vectorstore.as_retriever(
-        search_type="similarity",
-        search_kwargs={"k": retrieval_k},
+    retriever = build_hybrid_retriever(
+        vectorstore=vectorstore,
+        retrieval_k=retrieval_k,
+        use_hybrid=use_hybrid,
+        use_reranker=use_reranker,
+        dense_weight=dense_weight,
+        sparse_weight=sparse_weight,
+        candidate_k=candidate_k,
     )
 
     # 1. Create history-aware retriever

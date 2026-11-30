@@ -20,8 +20,9 @@ try:
 except (ImportError, ModuleNotFoundError):
     from mcp.server.mcpserver import MCPServer as FastMCP
 
-from src.config import CHROMA_DIR, GEMINI_API_KEY, is_api_key_configured
+from src.config import CHROMA_DIR, is_api_key_configured
 from src.ingestion import get_vectorstore
+from src.chain import build_hybrid_retriever
 
 # Initialize FastMCP / MCPServer with identity
 mcp = FastMCP("Vidya-Document-Intelligence")
@@ -39,13 +40,21 @@ def _ensure_active_api_key() -> None:
 
 
 @mcp.tool()
-def search_documents(query: str, k: int = 4) -> str:
+def search_documents(
+    query: str,
+    k: int = 4,
+    use_hybrid: bool = True,
+    use_reranker: bool = True,
+) -> str:
     """
-    Search indexed documents in Vidya's vector database using semantic similarity.
+    Search indexed documents in Vidya's vector database using hybrid semantic + BM25 search
+    with optional FlashRank cross-encoder reranking.
 
     Args:
         query: The natural language search query or topic to look up.
         k: Number of relevant context chunks to retrieve (default: 4).
+        use_hybrid: Combine dense vector similarity with BM25 lexical search via RRF (default: True).
+        use_reranker: Apply FlashRank cross-encoder reranking (default: True).
 
     Returns:
         A structured string containing retrieved text chunks, page numbers, and source metadata.
@@ -61,7 +70,13 @@ def search_documents(query: str, k: int = 4) -> str:
             )
 
         vectorstore = get_vectorstore(persist_directory=CHROMA_DIR)
-        results = vectorstore.similarity_search(query, k=k)
+        retriever = build_hybrid_retriever(
+            vectorstore=vectorstore,
+            retrieval_k=k,
+            use_hybrid=use_hybrid,
+            use_reranker=use_reranker,
+        )
+        results = retriever.invoke(query)
 
         if not results:
             return f"No relevant content found matching the query: '{query}'"
@@ -72,8 +87,13 @@ def search_documents(query: str, k: int = 4) -> str:
             page = doc.metadata.get("page", "N/A")
             chunk_idx = doc.metadata.get("chunk_index", "N/A")
             total_chunks = doc.metadata.get("total_chunks", "N/A")
+            rel_score = doc.metadata.get("relevance_score")
+            score_str = f" | Rerank Score: {float(rel_score):.4f}" if rel_score is not None else ""
 
-            header = f"[Chunk {idx}/{len(results)}] Source: {source} | Page: {page} (Chunk #{chunk_idx}/{total_chunks})"
+            header = (
+                f"[Chunk {idx}/{len(results)}] Source: {source} | Page: {page} "
+                f"(Chunk #{chunk_idx}/{total_chunks}){score_str}"
+            )
             separator = "-" * len(header)
             formatted_outputs.append(f"{header}\n{separator}\n{doc.page_content.strip()}\n")
 

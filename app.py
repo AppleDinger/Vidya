@@ -13,11 +13,13 @@ from src.config import (
     DEFAULT_CHUNK_SIZE,
     DEFAULT_CHUNK_OVERLAP,
     DEFAULT_RETRIEVAL_K,
+    DEFAULT_HYBRID_CANDIDATES_K,
+    DEFAULT_DENSE_WEIGHT,
     DEFAULT_LLM_MODEL,
     DEFAULT_EMBEDDING_MODEL,
+    AVAILABLE_LLM_MODELS,
     is_api_key_configured,
     get_active_api_key,
-    GEMINI_API_KEY,
     UPLOADS_DIR,
     CHROMA_DIR,
 )
@@ -164,14 +166,14 @@ with st.sidebar:
     st.markdown("---")
     st.subheader("🤖 Model & Hyperparameters")
 
-    # Model selector: gemini-1.5-pro vs gemini-1.5-flash
-    model_options = ["gemini-1.5-pro", "gemini-1.5-flash", "gemini-2.0-flash"]
+    # Model selector: Gemini 2.5 series
+    model_options = AVAILABLE_LLM_MODELS
     default_idx = model_options.index(DEFAULT_LLM_MODEL) if DEFAULT_LLM_MODEL in model_options else 0
     selected_llm_model = st.selectbox(
         "LLM Engine",
         options=model_options,
         index=default_idx,
-        help="gemini-1.5-pro provides deep multi-page reasoning and citation discipline; flash models offer lower latency.",
+        help="All listed models support Free Tier. Switch between gemini-2.5-flash and gemini-3-flash-preview if a daily quota is reached.",
     )
 
     uploaded_files = st.file_uploader(
@@ -179,6 +181,11 @@ with st.sidebar:
         type=["pdf"],
         accept_multiple_files=True,
         help="Upload multi-page PDFs to test semantic extraction and grounded citations.",
+    )
+    append_mode = st.checkbox(
+        "Append to existing knowledge base",
+        value=False,
+        help="Unchecked (default): replaces previous documents so answers only come from your newly uploaded PDF(s).",
     )
 
     with st.expander("🛠️ Token & Retrieval Hyperparameters", expanded=False):
@@ -199,13 +206,33 @@ with st.sidebar:
             help="Character overlap to preserve boundary context across chunks.",
         )
         retrieval_k = st.slider(
-            "Top-K Retrieval",
+            "Top-K Retrieval (Final)",
             min_value=2,
             max_value=8,
             value=DEFAULT_RETRIEVAL_K,
             step=1,
-            help="Number of relevant document chunks fetched per query.",
+            help="Number of top grounded chunks passed to the LLM after fusion/reranking.",
         )
+        use_hybrid = st.toggle(
+            "Hybrid Search (BM25 + Dense RRF)",
+            value=True,
+            help="Combines semantic ChromaDB vectors with sparse BM25 keyword matching via Reciprocal Rank Fusion.",
+        )
+        use_reranker = st.toggle(
+            "FlashRank Cross-Encoder Reranker",
+            value=True,
+            help="Second-stage local ONNX cross-encoder reranking for higher precision.",
+        )
+        dense_weight = st.slider(
+            "Dense vs. Sparse Weight (RRF)",
+            min_value=0.1,
+            max_value=0.9,
+            value=DEFAULT_DENSE_WEIGHT,
+            step=0.1,
+            disabled=not use_hybrid,
+            help="Weight assigned to dense semantic similarity (sparse BM25 gets 1 - dense_weight).",
+        )
+        sparse_weight = round(1.0 - dense_weight, 2)
 
     # Ingestion Trigger Button
     if uploaded_files:
@@ -246,11 +273,13 @@ with st.sidebar:
                             chunk_overlap=chunk_overlap,
                         )
 
-                        # Persist to ChromaDB vector store
+                        # Persist to ChromaDB vector store (replace by default unless append_mode is checked)
+                        st.session_state.vectorstore = None
                         vectorstore = create_or_update_vectorstore(
                             chunks=chunks,
                             persist_directory=CHROMA_DIR,
                             api_key=user_api_key,
+                            replace_existing=not append_mode,
                         )
 
                         # Assemble conversational chain
@@ -259,6 +288,11 @@ with st.sidebar:
                             retrieval_k=retrieval_k,
                             model_name=selected_llm_model,
                             api_key=user_api_key,
+                            use_hybrid=use_hybrid,
+                            use_reranker=use_reranker,
+                            dense_weight=dense_weight,
+                            sparse_weight=sparse_weight,
+                            candidate_k=DEFAULT_HYBRID_CANDIDATES_K,
                         )
 
                         # Store in session state
@@ -284,13 +318,15 @@ with st.sidebar:
 
     # System Diagnostics & Architecture Badges
     st.subheader("📊 System Specs")
+    retrieval_label = "Hybrid (BM25 + RRF)" if use_hybrid else "Dense Vector"
+    rerank_label = " + FlashRank" if use_reranker else ""
     st.markdown(
         f"""
         - **LLM Engine:** `{selected_llm_model}`
         - **Temperature:** `0.0` (Deterministic)
-        - **Embedding Model:** `{DEFAULT_EMBEDDING_MODEL}` (768 Dim)
+        - **Embedding Model:** `{DEFAULT_EMBEDDING_MODEL}`
+        - **Retrieval:** `{retrieval_label}{rerank_label}`
         - **Vector Database:** `ChromaDB` (Persistent)
-        - **Chunk Splitter:** `RecursiveCharacter`
         """
     )
 
@@ -331,11 +367,12 @@ st.markdown(
             Extract semantic insights with verifiable, citation-backed sources and zero hallucinations.
         </p>
         <div class="badge-container">
-            <span class="badge">Google Gemini 1.5 Pro</span>
-            <span class="badge">Google text-embedding-004</span>
-            <span class="badge">ChromaDB Vector Store</span>
+            <span class="badge">Google Gemini 2.5</span>
+            <span class="badge">gemini-embedding-001</span>
+            <span class="badge">Hybrid BM25 + RRF</span>
+            <span class="badge">FlashRank Reranker</span>
+            <span class="badge">FastMCP Server</span>
             <span class="badge">Zero-Hallucination Guardrails</span>
-            <span class="badge">Source Inspectability</span>
         </div>
     </div>
     """,
@@ -352,6 +389,39 @@ if not st.session_state.rag_chain:
         icon="💡",
     )
 
+def render_source_chunks(retrieved_docs: list) -> None:
+    """Render collapsible source chunk inspector with page lineage and rerank score."""
+    if not retrieved_docs:
+        return
+    with st.expander("🔍 Inspect Retrieved Context & Citations", expanded=False):
+        st.caption(
+            f"Retrieved {len(retrieved_docs)} grounded chunks to generate this answer:"
+        )
+        for i, doc in enumerate(retrieved_docs, 1):
+            file_name = doc.metadata.get("file_name", "Unknown Document")
+            page_num = doc.metadata.get("page", "N/A")
+            chunk_idx = doc.metadata.get("chunk_index", "N/A")
+            total_chunks = doc.metadata.get("total_chunks", "N/A")
+            rel_score = doc.metadata.get("relevance_score")
+            score_badge = (
+                f" • Rerank Score: {float(rel_score):.4f}"
+                if rel_score is not None
+                else ""
+            )
+
+            st.markdown(
+                f"""
+                <div class="source-chunk-card">
+                    <div class="source-meta">
+                        📌 [Chunk {i}/{len(retrieved_docs)}] • Source: {file_name} • Page {page_num} (Chunk #{chunk_idx}/{total_chunks}){score_badge}
+                    </div>
+                    <div>{doc.page_content}</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+
 # Render Chat History
 for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
@@ -359,27 +429,7 @@ for msg in st.session_state.messages:
 
         # Collapsible inspectability for assistant responses
         if msg["role"] == "assistant" and msg.get("context"):
-            with st.expander("🔍 Inspect Retrieved Context & Citations", expanded=False):
-                st.caption(
-                    f"Retrieved {len(msg['context'])} grounded chunks via similarity search to generate this answer:"
-                )
-                for i, doc in enumerate(msg["context"], 1):
-                    file_name = doc.metadata.get("file_name", "Unknown Document")
-                    page_num = doc.metadata.get("page", "N/A")
-                    chunk_idx = doc.metadata.get("chunk_index", "N/A")
-                    total_chunks = doc.metadata.get("total_chunks", "N/A")
-
-                    st.markdown(
-                        f"""
-                        <div class="source-chunk-card">
-                            <div class="source-meta">
-                                📌 [Chunk {i}/{len(msg['context'])}] • Source: {file_name} • Page {page_num} (Chunk #{chunk_idx}/{total_chunks})
-                            </div>
-                            <div>{doc.page_content}</div>
-                        </div>
-                        """,
-                        unsafe_allow_html=True,
-                    )
+            render_source_chunks(msg["context"])
 
 
 # ==============================================================================
@@ -414,28 +464,7 @@ if user_prompt:
                     st.markdown(answer_text)
 
                     # Render source inspection expander immediately
-                    if retrieved_docs:
-                        with st.expander("🔍 Inspect Retrieved Context & Citations", expanded=False):
-                            st.caption(
-                                f"Retrieved {len(retrieved_docs)} grounded chunks via similarity search to generate this answer:"
-                            )
-                            for i, doc in enumerate(retrieved_docs, 1):
-                                file_name = doc.metadata.get("file_name", "Unknown Document")
-                                page_num = doc.metadata.get("page", "N/A")
-                                chunk_idx = doc.metadata.get("chunk_index", "N/A")
-                                total_chunks = doc.metadata.get("total_chunks", "N/A")
-
-                                st.markdown(
-                                    f"""
-                                    <div class="source-chunk-card">
-                                        <div class="source-meta">
-                                            📌 [Chunk {i}/{len(retrieved_docs)}] • Source: {file_name} • Page {page_num} (Chunk #{chunk_idx}/{total_chunks})
-                                        </div>
-                                        <div>{doc.page_content}</div>
-                                    </div>
-                                    """,
-                                    unsafe_allow_html=True,
-                                )
+                    render_source_chunks(retrieved_docs)
 
                     # Update session state histories
                     st.session_state.messages.append(
@@ -451,6 +480,14 @@ if user_prompt:
                     st.session_state.chat_history.append(AIMessage(content=answer_text))
 
                 except Exception as e:
-                    error_msg = f"An error occurred while answering: {str(e)}"
+                    err_str = str(e)
+                    if "429" in err_str or "RESOURCE_EXHAUSTED" in err_str:
+                        error_msg = (
+                            f"⚠️ **Rate limit / Free Tier quota reached** for `{selected_llm_model}`. "
+                            "Try switching the **LLM Engine** in the sidebar (e.g., `gemini-3-flash-preview` or `gemini-2.5-flash`) "
+                            "and re-indexing, or wait a moment before retrying."
+                        )
+                    else:
+                        error_msg = f"An error occurred while answering: {err_str}"
                     st.error(error_msg)
                     st.session_state.messages.append({"role": "assistant", "content": error_msg})

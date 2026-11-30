@@ -29,10 +29,29 @@ GEMINI_API_KEY = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY", "")
 
 
 # LLM & Embedding Settings
-# gemini-1.5-pro offers superior reasoning, long-context grounding, and zero-hallucination discipline
-DEFAULT_LLM_MODEL = os.getenv("GEMINI_MODEL_NAME", "gemini-1.5-pro")
-# models/text-embedding-004 delivers 768-dimensional state-of-the-art MTEB retrieval performance
-DEFAULT_EMBEDDING_MODEL = os.getenv("GEMINI_EMBEDDING_MODEL", "models/text-embedding-004")
+# gemini-2.5-flash offers low-latency reasoning; gemini-2.5-pro offers deep multi-page synthesis
+_LEGACY_LLM_ALIASES = {
+    "gemini-1.5-pro": "gemini-2.5-flash",
+    "gemini-1.5-flash": "gemini-2.5-flash",
+    "gemini-2.0-flash": "gemini-2.5-flash",
+    "gemini-2.5-pro": "gemini-2.5-flash",
+    "gemini-2.5-flash-lite": "gemini-2.5-flash",
+}
+_LEGACY_EMBEDDING_ALIASES = {
+    "models/text-embedding-004": "models/gemini-embedding-001",
+    "text-embedding-004": "models/gemini-embedding-001",
+}
+
+_raw_llm = os.getenv("GEMINI_MODEL_NAME", "gemini-2.5-flash").strip()
+DEFAULT_LLM_MODEL = _LEGACY_LLM_ALIASES.get(_raw_llm, _raw_llm)
+AVAILABLE_LLM_MODELS = [
+    "gemini-2.5-flash",
+    "gemini-3-flash-preview",
+    "gemini-flash-latest",
+]
+# models/gemini-embedding-001 delivers state-of-the-art retrieval performance
+_raw_embed = os.getenv("GEMINI_EMBEDDING_MODEL", "models/gemini-embedding-001").strip()
+DEFAULT_EMBEDDING_MODEL = _LEGACY_EMBEDDING_ALIASES.get(_raw_embed, _raw_embed)
 DEFAULT_TEMPERATURE = 0.0
 
 # Chunking & Token Budgeting Strategy
@@ -41,8 +60,13 @@ DEFAULT_TEMPERATURE = 0.0
 DEFAULT_CHUNK_SIZE = 1000
 DEFAULT_CHUNK_OVERLAP = 200
 
-# Retrieval Parameters
+# Retrieval & Hybrid Reranking Parameters (Phase 1 / v0.4.0)
 DEFAULT_RETRIEVAL_K = 4
+DEFAULT_HYBRID_CANDIDATES_K = 10
+DEFAULT_RERANK_TOP_N = 4
+DEFAULT_DENSE_WEIGHT = 0.5
+DEFAULT_SPARSE_WEIGHT = 0.5
+DEFAULT_RERANKER_MODEL = "ms-marco-MiniLM-L-12-v2"
 
 
 def get_active_api_key() -> str:

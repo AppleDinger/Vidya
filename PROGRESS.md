@@ -5,8 +5,8 @@
 ---
 
 ## 📍 1. Current State
-- **Current Version:** `v0.3.0` (Google Gemini 1.5 Pro + text-embedding-004 + Model Context Protocol Server)
-- **Status:** Active Development & Protocol Integration
+- **Current Version:** `v0.4.0` (Google Gemini 2.5 Flash + `gemini-embedding-001` + Hybrid BM25/RRF + FlashRank + FastMCP Server)
+- **Status:** Phase 1 Complete & Empirically Verified (Ready for Phase 2: RAGAS Evaluation)
 - **Target Audience:** Technical Recruiters, AI Engineering Teams, External LLM Agents (Cursor / Claude Desktop)
 
 ---
@@ -23,23 +23,24 @@
 - [x] **Streamlit UI with Source Inspectability & Model Selector**: Custom-styled chat interface (`app.py`) featuring conversational bubbles, collapsible expanders detailing raw chunks, page numbers, and model switching (`gemini-1.5-pro` / `gemini-1.5-flash`).
 - [x] **Model Context Protocol (MCP) Server**: Exposing Vidya's vector database via `FastMCP` / `MCPServer` (`src/mcp_server.py`) with standardized tools (`search_documents`, `list_indexed_documents`) compatible with `mcp` 1.x and 2.x.
 - [x] **Agentic Guidelines (`AGENTS.md`)**: Operating manual defining architectural boundaries, type safety, and zero-hallucination standards.
-- [x] **Unit & Sanity Verification Suite**: Automated local test script (`test_sanity.py`) verifying chunking mechanics, metadata retention, and prompt integrity.
+- [x] **Unit & Sanity Verification Suite**: Automated local test script (`test_sanity.py`) verifying chunking mechanics, metadata retention, prompt integrity, MCP server registration, and BM25 + RRF hybrid retrieval.
+- [x] **Agent Tooling Verification (`v0.3.0` → `v0.4.0`)**: Live verification of `list_indexed_documents` and `search_documents` against populated ChromaDB (`165` chunks from `assets/Partially_Hybrid_PQC_Auth.pdf`) with `Rerank Score` metadata and `mcp_config.json.example`.
+- [x] **Empirical Document Q&A Test (`v0.3.0` → `v0.4.0`)**: Validated 20-page research PDF (`assets/Partially_Hybrid_PQC_Auth.pdf`) with live `GEMINI_API_KEY` (`gemini-2.5-flash` + `models/gemini-embedding-001`), confirming `[Page X]` citations, multi-turn history reformulation, and zero-hallucination fallback.
 
 ---
 
 ## 🔄 3. In Progress (Current Phase)
 
-- [ ] **Agent Tooling Verification**: Live verification of tool invocations via FastMCP inspector CLI (`mcp dev src/mcp_server.py`) and standard JSON configuration (`mcp_config.json.example`).
-- [ ] **Empirical Document Q&A Test**: Validating multi-page research PDF retrieval with live `GEMINI_API_KEY`.
+- [ ] **Phase 2 Kickoff (v0.5.0) — RAGAS Automated Evaluation**: Synthetic QA dataset generation and automated Faithfulness / Answer Relevance / Context Recall / Context Precision scoring.
 
 ---
 
 ## 🔮 4. Upcoming Roadmap
 
-### 🚀 Phase 1 (v0.4.0) — Hybrid Search & Retrieval Augmentation
-- [ ] **BM25 Lexical Search Integration**: Add `rank_bm25` sparse keyword retriever alongside dense `text-embedding-004` vectors.
-- [ ] **Reciprocal Rank Fusion (RRF)**: Implement LangChain's `EnsembleRetriever` to intelligently merge sparse keyword and dense semantic scores.
-- [ ] **Context Reranker (FlashRank / Cross-Encoder)**: Second-stage reranking to prioritize highest-relevance chunks before prompt synthesis.
+### ✅ Phase 1 (v0.4.0) — Hybrid Search & Retrieval Augmentation (Completed)
+- [x] **BM25 Lexical Search Integration**: Added `rank_bm25` sparse keyword retriever (`BM25Retriever`) alongside dense `models/gemini-embedding-001` vectors, reconstructed from persisted ChromaDB chunks.
+- [x] **Reciprocal Rank Fusion (RRF)**: Implemented LangChain's `EnsembleRetriever` in `src/chain.py` (`build_hybrid_retriever`) to merge sparse keyword and dense semantic scores with configurable weights.
+- [x] **Context Reranker (FlashRank / Cross-Encoder)**: Integrated `FlashrankRerank` (`ms-marco-MiniLM-L-12-v2`) via `ContextualCompressionRetriever` across both the Streamlit RAG chain and `src/mcp_server.py`, surfacing `relevance_score` in UI and MCP outputs.
 
 ### 📈 Phase 2 (v0.5.0) — RAGAS Automated Evaluation Pipeline
 - [ ] **Synthetic QA Dataset Generation**: Automatic generation of test question-answer pairs from representative technical PDFs.
@@ -57,6 +58,14 @@
 ---
 
 ## 📜 5. Architecture Changelog
+
+### [v0.4.0] — 2026-11-30
+- **Migrated Models:** Updated defaults to `gemini-2.5-flash` (with `gemini-3.1-pro-preview` and `gemini-2.5-flash-lite` in sidebar) and `models/gemini-embedding-001`, plus legacy `.env` alias mapping in `src/config.py`.
+- **Added Hybrid Search & Reranking:** Implemented `build_hybrid_retriever` in `src/chain.py` combining `ChromaDB` dense search + `BM25Retriever` via `EnsembleRetriever` (RRF) and second-stage `FlashrankRerank` (`ms-marco-MiniLM-L-12-v2`).
+- **Resilience Hardening:** Added rate-limit-aware batching (`batch_size=80`, 429 backoff) and `_ResilientGoogleEmbeddings` retry logic in `src/ingestion.py` for large PDFs on Gemini Free Tier.
+- **Upgraded MCP & UI:** Updated `src/mcp_server.py` (`search_documents` now supports `use_hybrid` and `use_reranker` with `Rerank Score`) and `app.py` (sidebar toggles, RRF weight slider, and `relevance_score` badges).
+- **Verified End-to-End:** Passed all 5 offline tests (`test_sanity.py`) and live empirical Q&A + MCP verification on `assets/Partially_Hybrid_PQC_Auth.pdf` (20 pages, 165 chunks).
+- **Synced Docs:** Updated `README.md`, `AGENTS.md`, `.env.example`, and `requirements.txt`.
 
 ### [v0.3.0] — 2026-10-25
 - **Migrated:** Replaced OpenAI LLM and embeddings with **Google Gemini 1.5 Pro** and **Google text-embedding-004** (768 dimensions).

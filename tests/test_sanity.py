@@ -8,7 +8,7 @@ from pathlib import Path
 from langchain_core.documents import Document
 
 # Ensure root directory is on PYTHONPATH
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.config import DEFAULT_CHUNK_SIZE, DEFAULT_CHUNK_OVERLAP
 from src.ingestion import chunk_documents

@@ -143,6 +143,9 @@ if "rag_chain" not in st.session_state:
 if "indexed_docs_info" not in st.session_state:
     st.session_state.indexed_docs_info = None
 
+if "chain_config" not in st.session_state:
+    st.session_state.chain_config = None
+
 
 # ==============================================================================
 # Sidebar: Document Ingestion, Model Controls & Telemetry
@@ -298,6 +301,13 @@ with st.sidebar:
                         # Store in session state
                         st.session_state.vectorstore = vectorstore
                         st.session_state.rag_chain = rag_chain
+                        st.session_state.chain_config = (
+                            selected_llm_model,
+                            retrieval_k,
+                            use_hybrid,
+                            use_reranker,
+                            dense_weight,
+                        )
                         st.session_state.indexed_docs_info = {
                             "files": [f.name for f in uploaded_files],
                             "pages": total_pages,
@@ -313,6 +323,32 @@ with st.sidebar:
 
                     except Exception as e:
                         st.error(f"Error during document ingestion: {str(e)}")
+
+    # Rebuild chain automatically when sidebar model/retrieval settings change
+    current_chain_config = (
+        selected_llm_model,
+        retrieval_k,
+        use_hybrid,
+        use_reranker,
+        dense_weight,
+    )
+    if (
+        st.session_state.vectorstore is not None
+        and user_api_key
+        and st.session_state.chain_config != current_chain_config
+    ):
+        st.session_state.rag_chain = build_rag_chain(
+            vectorstore=st.session_state.vectorstore,
+            retrieval_k=retrieval_k,
+            model_name=selected_llm_model,
+            api_key=user_api_key,
+            use_hybrid=use_hybrid,
+            use_reranker=use_reranker,
+            dense_weight=dense_weight,
+            sparse_weight=sparse_weight,
+            candidate_k=DEFAULT_HYBRID_CANDIDATES_K,
+        )
+        st.session_state.chain_config = current_chain_config
 
     st.markdown("---")
 
@@ -446,18 +482,59 @@ if user_prompt:
         st.chat_message("user").markdown(user_prompt)
         st.session_state.messages.append({"role": "user", "content": user_prompt})
 
-        # 2. Invoke Conversational RAG chain
+        # 2. Invoke Conversational RAG chain (with automatic model fallback on 429/503)
         with st.chat_message("assistant"):
             with st.spinner("Analyzing document embeddings and formulating grounded answer..."):
                 try:
-                    response = st.session_state.rag_chain.invoke(
-                        {
-                            "input": user_prompt,
-                            "chat_history": st.session_state.chat_history,
-                        }
-                    )
+                    active_model = selected_llm_model
+                    payload = {
+                        "input": user_prompt,
+                        "chat_history": st.session_state.chat_history,
+                    }
+                    try:
+                        response = st.session_state.rag_chain.invoke(payload)
+                    except Exception as primary_exc:
+                        err_msg = str(primary_exc)
+                        is_llm_quota = (
+                            any(tok in err_msg for tok in ("429", "RESOURCE_EXHAUSTED", "503", "UNAVAILABLE"))
+                            and "embedding" not in err_msg.lower()
+                            and st.session_state.vectorstore is not None
+                        )
+                        if not is_llm_quota:
+                            raise
 
-                    answer_text = response.get("answer", "No response generated.")
+                        response = None
+                        last_exc = primary_exc
+                        for candidate in AVAILABLE_LLM_MODELS:
+                            if candidate == selected_llm_model:
+                                continue
+                            try:
+                                fallback_chain = build_rag_chain(
+                                    vectorstore=st.session_state.vectorstore,
+                                    retrieval_k=retrieval_k,
+                                    model_name=candidate,
+                                    api_key=user_api_key,
+                                    use_hybrid=use_hybrid,
+                                    use_reranker=use_reranker,
+                                    dense_weight=dense_weight,
+                                    sparse_weight=sparse_weight,
+                                    candidate_k=DEFAULT_HYBRID_CANDIDATES_K,
+                                )
+                                response = fallback_chain.invoke(payload)
+                                st.session_state.rag_chain = fallback_chain
+                                active_model = candidate
+                                st.info(
+                                    f"⚡ Auto-switched from `{selected_llm_model}` to `{candidate}` "
+                                    "due to Free Tier rate/quota limits."
+                                )
+                                break
+                            except Exception as fb_exc:
+                                last_exc = fb_exc
+
+                        if response is None:
+                            raise last_exc
+
+                    answer_text = str(response.get("answer", "No response generated."))
                     retrieved_docs = response.get("context", [])
 
                     # Render answer
@@ -484,10 +561,13 @@ if user_prompt:
                     if "429" in err_str or "RESOURCE_EXHAUSTED" in err_str:
                         error_msg = (
                             f"⚠️ **Rate limit / Free Tier quota reached** for `{selected_llm_model}`. "
-                            "Try switching the **LLM Engine** in the sidebar (e.g., `gemini-3-flash-preview` or `gemini-2.5-flash`) "
-                            "and re-indexing, or wait a moment before retrying."
+                            "Switch the **LLM Engine** in the sidebar (e.g., to `gemini-3-flash-preview`) "
+                            "or wait for the quota window to reset."
                         )
                     else:
                         error_msg = f"An error occurred while answering: {err_str}"
                     st.error(error_msg)
+                    if "429" in err_str or "RESOURCE_EXHAUSTED" in err_str:
+                        with st.expander("Technical Error Details", expanded=False):
+                            st.code(err_str)
                     st.session_state.messages.append({"role": "assistant", "content": error_msg})

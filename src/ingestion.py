@@ -18,6 +18,7 @@ from langchain_google_genai import GoogleGenerativeAIEmbeddings
 from langchain_chroma import Chroma
 
 from src.config import (
+    AVAILABLE_EMBEDDING_MODELS,
     DEFAULT_CHUNK_SIZE,
     DEFAULT_CHUNK_OVERLAP,
     DEFAULT_EMBEDDING_MODEL,
@@ -125,7 +126,10 @@ class _ResilientGoogleEmbeddings(GoogleGenerativeAIEmbeddings):
                     raise
 
 
-def get_embeddings(api_key: Optional[str] = None) -> GoogleGenerativeAIEmbeddings:
+def get_embeddings(
+    api_key: Optional[str] = None,
+    model_name: Optional[str] = None,
+) -> GoogleGenerativeAIEmbeddings:
     """
     Initializes Google Gemini embedding model (default: models/gemini-embedding-001).
     """
@@ -134,38 +138,25 @@ def get_embeddings(api_key: Optional[str] = None) -> GoogleGenerativeAIEmbedding
         raise ValueError("Gemini/Google API key must be provided or configured in .env")
 
     return _ResilientGoogleEmbeddings(
-        model=DEFAULT_EMBEDDING_MODEL,
+        model=model_name or DEFAULT_EMBEDDING_MODEL,
         google_api_key=active_api_key,
     )
 
 
-def create_or_update_vectorstore(
-    chunks: List[Document],
-    persist_directory: str | Path = CHROMA_DIR,
-    collection_name: str = "vidya_collection",
-    api_key: Optional[str] = None,
-    batch_size: int = 80,
-    replace_existing: bool = False,
-) -> Chroma:
-    """
-    Generates Google Gemini embeddings and persists chunks into a ChromaDB vector store.
+def _clear_collection_entries(
+    persist_directory: str | Path,
+    collection_name: str,
+    embeddings: GoogleGenerativeAIEmbeddings,
+) -> None:
+    """Deletes existing collection or entries in Chroma without tripping Windows file locks."""
+    try:
+        import chromadb
 
-    Batches chunks with automatic rate-limit backoff so larger PDFs (>100 chunks)
-    ingest cleanly even under Gemini API Free Tier RPM quotas.
-
-    Args:
-        chunks: List of split Document chunks.
-        persist_directory: Local disk path to store ChromaDB files.
-        collection_name: Unique collection identifier in Chroma.
-        api_key: Gemini/Google API Key (falls back to environment variable).
-        batch_size: Maximum chunks per embedding batch.
-        replace_existing: If True, clears existing documents in the collection before indexing.
-
-    Returns:
-        Configured Chroma vectorstore instance.
-    """
-    embeddings = get_embeddings(api_key=api_key)
-    if replace_existing:
+        client = chromadb.PersistentClient(path=str(persist_directory))
+        existing_names = [col.name for col in client.list_collections()]
+        if collection_name in existing_names:
+            client.delete_collection(collection_name)
+    except Exception:
         try:
             existing = Chroma(
                 persist_directory=str(persist_directory),
@@ -178,42 +169,108 @@ def create_or_update_vectorstore(
         except Exception:
             clear_vectorstore(persist_directory)
 
-    vectorstore: Optional[Chroma] = None
 
-    for start in range(0, len(chunks), batch_size):
-        batch = chunks[start : start + batch_size]
-        for attempt in range(3):
-            try:
-                if vectorstore is None:
-                    vectorstore = Chroma.from_documents(
-                        documents=batch,
-                        embedding=embeddings,
-                        persist_directory=str(persist_directory),
-                        collection_name=collection_name,
-                    )
-                else:
-                    vectorstore.add_documents(batch)
-                break
-            except Exception as exc:
-                is_rate_limit = "429" in str(exc) or "RESOURCE_EXHAUSTED" in str(exc)
-                if is_rate_limit and attempt < 2:
-                    time.sleep(62)
-                else:
-                    raise
+def create_or_update_vectorstore(
+    chunks: List[Document],
+    persist_directory: str | Path = CHROMA_DIR,
+    collection_name: str = "vidya_collection",
+    api_key: Optional[str] = None,
+    batch_size: int = 80,
+    replace_existing: bool = False,
+    embedding_model: Optional[str] = None,
+) -> Chroma:
+    """
+    Generates Google Gemini embeddings and persists chunks into a ChromaDB vector store.
 
-    assert vectorstore is not None
-    return vectorstore
+    Batches chunks with rate-limit backoff for per-minute limits and fast fallback across
+    available Gemini embedding models when a per-day Free Tier limit is exhausted.
+
+    Args:
+        chunks: List of split Document chunks.
+        persist_directory: Local disk path to store ChromaDB files.
+        collection_name: Unique collection identifier in Chroma.
+        api_key: Gemini/Google API Key (falls back to environment variable).
+        batch_size: Maximum chunks per embedding batch.
+        replace_existing: If True, clears existing documents in the collection before indexing.
+        embedding_model: Preferred embedding model (defaults to DEFAULT_EMBEDDING_MODEL).
+
+    Returns:
+        Configured Chroma vectorstore instance.
+    """
+    primary_model = embedding_model or DEFAULT_EMBEDDING_MODEL
+    candidates = (
+        list(dict.fromkeys([primary_model, *AVAILABLE_EMBEDDING_MODELS]))
+        if replace_existing
+        else [primary_model]
+    )
+
+    last_exc: Optional[Exception] = None
+    for candidate_model in candidates:
+        embeddings = get_embeddings(api_key=api_key, model_name=candidate_model)
+        if replace_existing:
+            _clear_collection_entries(persist_directory, collection_name, embeddings)
+
+        vectorstore: Optional[Chroma] = None
+        try:
+            for start in range(0, len(chunks), batch_size):
+                batch = chunks[start : start + batch_size]
+                for attempt in range(3):
+                    try:
+                        if vectorstore is None:
+                            vectorstore = Chroma.from_documents(
+                                documents=batch,
+                                embedding=embeddings,
+                                persist_directory=str(persist_directory),
+                                collection_name=collection_name,
+                                collection_metadata={"embedding_model": candidate_model},
+                            )
+                        else:
+                            vectorstore.add_documents(batch)
+                        break
+                    except Exception as exc:
+                        err_msg = str(exc)
+                        is_daily_limit = "PerDay" in err_msg or "RequestsPerDay" in err_msg
+                        is_rate_limit = "429" in err_msg or "RESOURCE_EXHAUSTED" in err_msg
+                        if is_rate_limit and not is_daily_limit and attempt < 2:
+                            time.sleep(62)
+                        else:
+                            raise
+            assert vectorstore is not None
+            return vectorstore
+        except Exception as exc:
+            last_exc = exc
+            err_msg = str(exc)
+            if replace_existing and ("429" in err_msg or "RESOURCE_EXHAUSTED" in err_msg):
+                continue
+            raise
+
+    assert last_exc is not None
+    raise last_exc
 
 
 def get_vectorstore(
     persist_directory: str | Path = CHROMA_DIR,
     collection_name: str = "vidya_collection",
     api_key: Optional[str] = None,
+    embedding_model: Optional[str] = None,
 ) -> Chroma:
     """
-    Retrieves a reference to an already existing ChromaDB vectorstore using Gemini embeddings.
+    Retrieves a reference to an already existing ChromaDB vectorstore using the
+    embedding model recorded on the collection (or DEFAULT_EMBEDDING_MODEL).
     """
-    embeddings = get_embeddings(api_key=api_key)
+    resolved_model = embedding_model
+    if resolved_model is None and Path(persist_directory).exists():
+        try:
+            import chromadb
+
+            client = chromadb.PersistentClient(path=str(persist_directory))
+            col = client.get_collection(collection_name)
+            if col.metadata and col.metadata.get("embedding_model"):
+                resolved_model = col.metadata["embedding_model"]
+        except Exception:
+            pass
+
+    embeddings = get_embeddings(api_key=api_key, model_name=resolved_model)
 
     return Chroma(
         persist_directory=str(persist_directory),

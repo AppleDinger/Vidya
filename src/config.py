@@ -52,6 +52,11 @@ AVAILABLE_LLM_MODELS = [
 # models/gemini-embedding-001 delivers state-of-the-art retrieval performance
 _raw_embed = os.getenv("GEMINI_EMBEDDING_MODEL", "models/gemini-embedding-001").strip()
 DEFAULT_EMBEDDING_MODEL = _LEGACY_EMBEDDING_ALIASES.get(_raw_embed, _raw_embed)
+AVAILABLE_EMBEDDING_MODELS = [
+    "models/gemini-embedding-001",
+    "models/gemini-embedding-2",
+    "models/gemini-embedding-2-preview",
+]
 DEFAULT_TEMPERATURE = 0.0
 
 # Chunking & Token Budgeting Strategy

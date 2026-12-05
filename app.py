@@ -18,6 +18,7 @@ from src.config import (
     DEFAULT_LLM_MODEL,
     DEFAULT_EMBEDDING_MODEL,
     AVAILABLE_LLM_MODELS,
+    AVAILABLE_EMBEDDING_MODELS,
     is_api_key_configured,
     get_active_api_key,
     UPLOADS_DIR,
@@ -178,6 +179,17 @@ with st.sidebar:
         index=default_idx,
         help="All listed models support Free Tier. Switch between gemini-2.5-flash and gemini-3-flash-preview if a daily quota is reached.",
     )
+    embed_idx = (
+        AVAILABLE_EMBEDDING_MODELS.index(DEFAULT_EMBEDDING_MODEL)
+        if DEFAULT_EMBEDDING_MODEL in AVAILABLE_EMBEDDING_MODELS
+        else 0
+    )
+    selected_embedding_model = st.selectbox(
+        "Embedding Engine",
+        options=AVAILABLE_EMBEDDING_MODELS,
+        index=embed_idx,
+        help="Defaults to gemini-embedding-001; automatically falls back to gemini-embedding-2 when replacing KB if daily quota is reached.",
+    )
 
     uploaded_files = st.file_uploader(
         "Upload Technical / Research PDF(s)",
@@ -283,6 +295,10 @@ with st.sidebar:
                             persist_directory=CHROMA_DIR,
                             api_key=user_api_key,
                             replace_existing=not append_mode,
+                            embedding_model=selected_embedding_model,
+                        )
+                        actual_embed_model = getattr(
+                            vectorstore._embedding_function, "model", selected_embedding_model
                         )
 
                         # Assemble conversational chain
@@ -312,6 +328,7 @@ with st.sidebar:
                             "files": [f.name for f in uploaded_files],
                             "pages": total_pages,
                             "chunks": len(chunks),
+                            "embedding_model": actual_embed_model,
                         }
 
                         # Reset chat messages on new document ingestion
@@ -356,11 +373,14 @@ with st.sidebar:
     st.subheader("📊 System Specs")
     retrieval_label = "Hybrid (BM25 + RRF)" if use_hybrid else "Dense Vector"
     rerank_label = " + FlashRank" if use_reranker else ""
+    active_embed_display = (st.session_state.indexed_docs_info or {}).get(
+        "embedding_model", selected_embedding_model
+    )
     st.markdown(
         f"""
         - **LLM Engine:** `{selected_llm_model}`
         - **Temperature:** `0.0` (Deterministic)
-        - **Embedding Model:** `{DEFAULT_EMBEDDING_MODEL}`
+        - **Embedding Model:** `{active_embed_display}`
         - **Retrieval:** `{retrieval_label}{rerank_label}`
         - **Vector Database:** `ChromaDB` (Persistent)
         """

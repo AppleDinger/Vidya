@@ -20,6 +20,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from src.config import (  # noqa: E402
+    AVAILABLE_EMBEDDING_MODELS,
     AVAILABLE_LLM_MODELS,
     DEFAULT_EMBEDDING_MODEL,
     DEFAULT_LLM_MODEL,
@@ -100,15 +101,17 @@ def check_models_and_quotas(show_all: bool = False) -> None:
             print(f"  [FAIL] {model_name:<28} -> {_format_rate_error(exc)}")
 
     print("\n--- 3. Embedding Model Probe ---")
-    try:
-        emb_resp = client.models.embed_content(
-            model=DEFAULT_EMBEDDING_MODEL,
-            contents="Vidya quota check",
-        )
-        dims = len(emb_resp.embeddings[0].values) if emb_resp.embeddings else "unknown"
-        print(f"  [OK]   {DEFAULT_EMBEDDING_MODEL:<28} -> Active (dims={dims})")
-    except Exception as exc:
-        print(f"  [FAIL] {DEFAULT_EMBEDDING_MODEL:<28} -> {_format_rate_error(exc)}")
+    embed_candidates = list(dict.fromkeys([DEFAULT_EMBEDDING_MODEL, *AVAILABLE_EMBEDDING_MODELS]))
+    for emb_model in embed_candidates:
+        try:
+            emb_resp = client.models.embed_content(
+                model=emb_model,
+                contents="Vidya quota check",
+            )
+            dims = len(emb_resp.embeddings[0].values) if emb_resp.embeddings else "unknown"
+            print(f"  [OK]   {emb_model:<32} -> Active (dims={dims})")
+        except Exception as exc:
+            print(f"  [FAIL] {emb_model:<32} -> {_format_rate_error(exc)}")
 
     print("\n--- 4. Local Token Counter Sanity (count_tokens) ---")
     try:

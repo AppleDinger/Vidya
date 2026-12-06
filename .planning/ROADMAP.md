@@ -28,7 +28,7 @@ Plans:
 
 **Milestone Goal:** Build an automated RAGAS evaluation, scoring, and CI regression benchmarking pipeline to empirically measure and safeguard Vidya's retrieval and zero-hallucination grounding quality.
 
-- [ ] **Phase 2: Synthetic QA Dataset Generation** - Automatic generation of reproducible question-answer-ground-truth pairs from representative technical PDFs
+- [x] **Phase 2: Synthetic QA Dataset Generation** - Automatic generation of reproducible question-answer-ground-truth pairs from representative technical PDFs (completed 2026-12-07)
 - [ ] **Phase 3: Automated Scoring Suite** - Empirical RAGAS evaluation of Faithfulness, Answer Relevance, Context Recall, and Context Precision
 - [ ] **Phase 4: Regression Benchmarking** - CI-integrated threshold harness preventing retrieval or grounding degradation during chunking or model updates
 
@@ -40,7 +40,7 @@ Plans:
   1. Running the dataset generator against a technical PDF (e.g., `assets/Partially_Hybrid_PQC_Auth.pdf`) produces structured question, reference answer, and ground-truth context pairs.
   2. Generated QA artifacts persist cleanly to disk (JSON/JSONL) with source file and 1-indexed page lineage metadata.
   3. Generation handles Gemini rate limits gracefully and runs reproducibly with clear CLI/module entry points.
-**Plans:** 1/1 plans executed
+**Plans:** 1/1 plans complete
 
 Plans:
 - [x] 02-01-PLAN.md — Synthetic QA dataset generator (`src/eval_dataset.py`), config defaults (`src/config.py`), offline unit tests (`tests/test_eval_dataset.py`), and live PQC smoke validation
@@ -79,6 +79,6 @@ Phases execute in numeric order: 2 → 3 → 4
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
 | 1. Hybrid Search & Retrieval Augmentation | v0.4 | 1/1 | Complete | 2026-11-30 |
-| 2. Synthetic QA Dataset Generation | v0.5 | 1/1 | In Progress | - |
+| 2. Synthetic QA Dataset Generation | v0.5 | 1/1 | Complete    | 2026-12-07 |
 | 3. Automated Scoring Suite | v0.5 | 0/TBD | Not started | - |
 | 4. Regression Benchmarking | v0.5 | 0/TBD | Not started | - |

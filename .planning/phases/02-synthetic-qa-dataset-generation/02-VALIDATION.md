@@ -1,9 +1,9 @@
 ---
 phase: "2"
 slug: "synthetic-qa-dataset-generation"
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-12-06"
 ---
 
@@ -38,9 +38,9 @@ created: "2026-12-06"
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 2-01-01 | 01 | 1 | EVAL-01 | T-02-01 | `is_api_key_configured()` gates Gemini calls; clean error on missing key | unit | `.\venv\Scripts\python.exe tests\test_eval_dataset.py` | ❌ W0 | ⬜ pending |
-| 2-01-02 | 01 | 1 | EVAL-02 | T-02-02 | `reference_contexts`, `pages`, `chunk_indices` copied from source `Document.metadata`; no `api_key` in artifacts | unit | `.\venv\Scripts\python.exe tests\test_eval_dataset.py` | ❌ W0 | ⬜ pending |
-| 2-01-03 | 01 | 1 | EVAL-01, EVAL-02 | T-02-03 | Path resolution via `pathlib.Path` + `load_pdf()` existence check; slow live phase-gate smoke (~80s) | smoke (phase-gate, ~80s) | `.\venv\Scripts\python.exe -m src.eval_dataset --pdf assets/Partially_Hybrid_PQC_Auth.pdf --num-samples 12 --seed 42` | ❌ W0 | ⬜ pending |
+| 2-01-01 | 01 | 1 | EVAL-01 | T-02-01 | `is_api_key_configured()` gates Gemini calls; clean error on missing key | unit | `.\venv\Scripts\python.exe tests\test_eval_dataset.py` | ✅ | ✅ green |
+| 2-01-02 | 01 | 1 | EVAL-02 | T-02-02 | `reference_contexts`, `pages`, `chunk_indices` copied from source `Document.metadata`; no `api_key` in artifacts | unit | `.\venv\Scripts\python.exe tests\test_eval_dataset.py` | ✅ | ✅ green |
+| 2-01-03 | 01 | 1 | EVAL-01, EVAL-02 | T-02-03 | Path resolution via `pathlib.Path` + `load_pdf()` existence check; slow live phase-gate smoke (~80s) | smoke (phase-gate, ~80s) | `.\venv\Scripts\python.exe -m src.eval_dataset --pdf assets/Partially_Hybrid_PQC_Auth.pdf --num-samples 12 --seed 42` | ✅ | ✅ green |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -48,8 +48,8 @@ created: "2026-12-06"
 
 ## Wave 0 Requirements
 
-- [ ] `tests/test_eval_dataset.py` — offline unit tests covering `EVAL-01` and `EVAL-02` (mocked LLM structured output, `429` retry/model fallback, missing API key guard, deterministic sampling with `seed`, JSONL + metadata persistence, 1-indexed page/chunk lineage preservation, RAGAS `SingleTurnSample` projection).
-- [ ] `.\venv\Scripts\python.exe -m src.eval_dataset --help` — CLI entrypoint verification without API key configured.
+- [x] `tests/test_eval_dataset.py` — offline unit tests covering `EVAL-01` and `EVAL-02` (mocked LLM structured output, `429` retry/model fallback, missing API key guard, deterministic sampling with `seed`, JSONL + metadata persistence, 1-indexed page/chunk lineage preservation, RAGAS `SingleTurnSample` projection, bibliography-gap proximity guard).
+- [x] `.\venv\Scripts\python.exe -m src.eval_dataset --help` — CLI entrypoint verification without API key configured.
 
 ---
 
@@ -57,17 +57,17 @@ created: "2026-12-06"
 
 | Behavior | Requirement | Why Manual | Test Instructions |
 |----------|-------------|------------|-------------------|
-| Live Gemini QA generation quality & rate-limit resilience on `assets/Partially_Hybrid_PQC_Auth.pdf` | EVAL-01, EVAL-02 | Requires live `GEMINI_API_KEY` quota and semantic spot-check of generated questions/answers against PDF pages | Run `.\venv\Scripts\python.exe -m src.eval_dataset --pdf assets/Partially_Hybrid_PQC_Auth.pdf --num-samples 12` and inspect generated JSONL + `.meta.json` |
+| Live Gemini QA generation quality & rate-limit resilience on `assets/Partially_Hybrid_PQC_Auth.pdf` | EVAL-01, EVAL-02 | Requires live `GEMINI_API_KEY` quota and semantic spot-check of generated questions/answers against PDF pages | Completed & passed in `02-UAT.md` (`2/2` passed; `Partially_Hybrid_PQC_Auth_qa.jsonl` regenerated and verified) |
 
 ---
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Offline feedback latency < 15s (slow live 12-sample smoke check explicitly scoped at ~80s phase-gate)
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [x] Offline feedback latency < 15s (slow live 12-sample smoke check explicitly scoped at ~80s phase-gate)
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** validated 2026-12-07

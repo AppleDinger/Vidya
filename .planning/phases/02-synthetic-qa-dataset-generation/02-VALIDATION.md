@@ -21,16 +21,16 @@ created: "2026-12-06"
 | **Config file** | None (`tests/test_sanity.py` executed directly via `.\venv\Scripts\python.exe tests\test_sanity.py`) |
 | **Quick run command** | `.\venv\Scripts\python.exe tests\test_sanity.py` |
 | **Full suite command** | `.\venv\Scripts\python.exe tests\test_sanity.py; .\venv\Scripts\python.exe tests\test_eval_dataset.py` |
-| **Estimated runtime** | ~5 seconds (offline suite) |
+| **Estimated runtime** | ~5 seconds (offline suite); ~80 seconds (slow live 12-sample phase-gate smoke check) |
 
 ---
 
 ## Sampling Rate
 
-- **After every task commit:** Run `.\venv\Scripts\python.exe tests\test_sanity.py; .\venv\Scripts\python.exe tests\test_eval_dataset.py`
-- **After every plan wave:** Run `.\venv\Scripts\python.exe tests\test_sanity.py; .\venv\Scripts\python.exe tests\test_eval_dataset.py; .\venv\Scripts\python.exe -m src.eval_dataset --help`
-- **Before `/gsd-verify-work`:** Full offline suite green + live smoke run on `assets/Partially_Hybrid_PQC_Auth.pdf`
-- **Max feedback latency:** 15 seconds
+- **After every task commit (fast offline `<15s`):** Run `.\venv\Scripts\python.exe tests\test_sanity.py; .\venv\Scripts\python.exe tests\test_eval_dataset.py`
+- **After every plan wave (fast offline `<15s`):** Run `.\venv\Scripts\python.exe tests\test_sanity.py; .\venv\Scripts\python.exe tests\test_eval_dataset.py; .\venv\Scripts\python.exe -m src.eval_dataset --help`
+- **Phase gate before `/gsd-verify-work` (slow live smoke `~80s`):** Full offline suite green + slow live phase-gate smoke run (`.\venv\Scripts\python.exe -m src.eval_dataset --pdf assets/Partially_Hybrid_PQC_Auth.pdf --num-samples 12 --seed 42`, ~80s due to 12 Gemini calls paced at `DEFAULT_EVAL_REQUEST_DELAY_SECONDS=6.5`)
+- **Max offline feedback latency:** 15 seconds (per-commit and per-wave checks stay well under the 30s Nyquist threshold; the ~80s live API smoke run is explicitly scoped as a phase-gate command)
 
 ---
 
@@ -40,7 +40,7 @@ created: "2026-12-06"
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
 | 2-01-01 | 01 | 1 | EVAL-01 | T-02-01 | `is_api_key_configured()` gates Gemini calls; clean error on missing key | unit | `.\venv\Scripts\python.exe tests\test_eval_dataset.py` | ❌ W0 | ⬜ pending |
 | 2-01-02 | 01 | 1 | EVAL-02 | T-02-02 | `reference_contexts`, `pages`, `chunk_indices` copied from source `Document.metadata`; no `api_key` in artifacts | unit | `.\venv\Scripts\python.exe tests\test_eval_dataset.py` | ❌ W0 | ⬜ pending |
-| 2-01-03 | 01 | 1 | EVAL-01, EVAL-02 | T-02-03 | Path resolution via `pathlib.Path` + `load_pdf()` existence check; live smoke generation | smoke | `.\venv\Scripts\python.exe -m src.eval_dataset --pdf assets/Partially_Hybrid_PQC_Auth.pdf --num-samples 12` | ❌ W0 | ⬜ pending |
+| 2-01-03 | 01 | 1 | EVAL-01, EVAL-02 | T-02-03 | Path resolution via `pathlib.Path` + `load_pdf()` existence check; slow live phase-gate smoke (~80s) | smoke (phase-gate, ~80s) | `.\venv\Scripts\python.exe -m src.eval_dataset --pdf assets/Partially_Hybrid_PQC_Auth.pdf --num-samples 12 --seed 42` | ❌ W0 | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -67,7 +67,7 @@ created: "2026-12-06"
 - [ ] Sampling continuity: no 3 consecutive tasks without automated verify
 - [ ] Wave 0 covers all MISSING references
 - [ ] No watch-mode flags
-- [ ] Feedback latency < 15s
+- [ ] Offline feedback latency < 15s (slow live 12-sample smoke check explicitly scoped at ~80s phase-gate)
 - [ ] `nyquist_compliant: true` set in frontmatter
 
 **Approval:** pending

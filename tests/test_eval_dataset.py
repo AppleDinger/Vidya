@@ -185,7 +185,9 @@ def test_single_hop_tracer_end_to_end_and_jsonl_roundtrip():
             )
 
         assert len(records) == 2, f"Expected 2 records, got {len(records)}"
-        assert mock_llm.schema_calls == [(GeneratedQAItem, "json_schema")]
+        assert mock_llm.schema_calls and all(
+            call == (GeneratedQAItem, "json_schema") for call in mock_llm.schema_calls
+        )
         assert all(isinstance(r, QASampleRecord) for r in records)
         assert records[0].source == "pqc_spec.pdf"
         assert records[0].file_name == "pqc_spec.pdf"

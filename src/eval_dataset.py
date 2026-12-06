@@ -3,7 +3,7 @@ Synthetic QA Dataset Generation Module for Vidya.
 
 Generates reproducible, strictly grounded synthetic question-answer evaluation
 datasets from PDF documents with auditable 1-indexed page and chunk lineage,
-rate-limit resilience, and RAGAS SingleTurnSample schema compatibility.
+Gemini Free Tier rate-limit resilience, and RAGAS SingleTurnSample compatibility.
 """
 
 import argparse
@@ -12,9 +12,11 @@ import json
 import os
 from pathlib import Path
 import random
+import re
 import sys
 import tempfile
-from typing import Any, Dict, List, Literal, Optional, Sequence
+import time
+from typing import Any, Callable, Dict, List, Literal, Optional, Sequence
 
 # Ensure project root is on sys.path for direct script execution
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -41,6 +43,17 @@ from src.config import (
     is_api_key_configured,
 )
 from src.ingestion import chunk_documents, load_pdf
+
+_TRANSIENT_ERROR_TOKENS = (
+    "429",
+    "RESOURCE_EXHAUSTED",
+    "503",
+    "UNAVAILABLE",
+    "500",
+    "INTERNAL",
+)
+_CITATION_TAG_RE = re.compile(r"\[\d+\]")
+_NUMBERED_LINE_RE = re.compile(r"^(?:\[\d+\]|\d+\.)\s+")
 
 
 class GeneratedQAItem(BaseModel):
@@ -103,6 +116,40 @@ def _to_repo_posix_path(path_obj: Path) -> str:
         return path_obj.as_posix()
 
 
+def _is_low_signal_chunk(
+    doc: Document,
+    min_chunk_chars: int = DEFAULT_EVAL_MIN_CHUNK_CHARS,
+) -> bool:
+    """
+    Detects ultra-short, symbol-heavy, or bibliography/citation-list chunks.
+
+    Args:
+        doc: Candidate Document chunk.
+        min_chunk_chars: Minimum character count threshold for substantive text.
+
+    Returns:
+        True if the chunk is low-signal noise, False if substantive.
+    """
+    text = (doc.page_content or "").strip()
+    if len(text) < min_chunk_chars:
+        return True
+
+    alnum_ratio = sum(1 for ch in text if ch.isalnum()) / len(text)
+    if alnum_ratio < 0.4:
+        return True
+
+    if len(_CITATION_TAG_RE.findall(text)) >= 4:
+        return True
+
+    non_empty_lines = [line.strip() for line in text.splitlines() if line.strip()]
+    if len(non_empty_lines) >= 3:
+        numbered_lines = sum(1 for line in non_empty_lines if _NUMBERED_LINE_RE.match(line))
+        if numbered_lines >= len(non_empty_lines) * 0.6:
+            return True
+
+    return False
+
+
 def load_and_prepare_chunks(
     pdf_path: str | Path,
     chunk_size: int = DEFAULT_CHUNK_SIZE,
@@ -148,7 +195,12 @@ def sample_chunk_groups(
     min_chunk_chars: int = DEFAULT_EVAL_MIN_CHUNK_CHARS,
 ) -> List[tuple[List[Document], str]]:
     """
-    Deterministically selects chunk groups and target question types from prepared chunks.
+    Deterministically selects page-stratified chunk groups and question types.
+
+    Buckets surviving chunks by 1-indexed `page`, filters bibliography/low-signal
+    chunks (falling back to all non-empty chunks if needed), and balances
+    single-chunk (`single_hop_factual` / `technical_definition`) with
+    2-3 chunk `multi_context_reasoning` groups using `random.Random(seed)`.
 
     Args:
         chunks: Prepared Document chunks with 1-indexed `page` and `chunk_index` metadata.
@@ -176,21 +228,75 @@ def sample_chunk_groups(
     )
 
     substantive = [
-        doc for doc in sorted_chunks if len(doc.page_content.strip()) >= min_chunk_chars
+        doc for doc in sorted_chunks if not _is_low_signal_chunk(doc, min_chunk_chars=min_chunk_chars)
     ]
     pool = substantive if substantive else sorted_chunks
 
+    if len(pool) == 1:
+        return [([pool[0]], "single_hop_factual")]
+
+    # Bucket positions in `pool` by 1-indexed page for stratified coverage
+    page_buckets: Dict[int, List[int]] = {}
+    for pos, doc in enumerate(pool):
+        page_num = int(doc.metadata.get("page", 1))
+        page_buckets.setdefault(page_num, []).append(pos)
+
     rng = random.Random(seed)
-    selected_indices = list(range(len(pool)))
-    rng.shuffle(selected_indices)
-    chosen_indices = sorted(selected_indices[: min(num_samples, len(pool))])
+    page_keys = sorted(page_buckets.keys())
+    rng.shuffle(page_keys)
+    for page_num in page_keys:
+        rng.shuffle(page_buckets[page_num])
 
-    question_types = ("single_hop_factual", "technical_definition")
+    # Interleave one chunk per page across rounds to maximize page diversity
+    stratified_positions: List[int] = []
+    max_bucket_len = max(len(positions) for positions in page_buckets.values())
+    for round_idx in range(max_bucket_len):
+        for page_num in page_keys:
+            bucket = page_buckets[page_num]
+            if round_idx < len(bucket):
+                stratified_positions.append(bucket[round_idx])
+
+    question_cycle = (
+        "single_hop_factual",
+        "technical_definition",
+        "multi_context_reasoning",
+    )
     groups: List[tuple[List[Document], str]] = []
-    for pos, idx in enumerate(chosen_indices):
-        q_type = question_types[pos % len(question_types)]
-        groups.append(([pool[idx]], q_type))
+    seen_chunk_keys: set[tuple[int, ...]] = set()
+    multi_count = 0
 
+    for idx, anchor_pos in enumerate(stratified_positions):
+        if len(groups) >= num_samples:
+            break
+
+        target_type = question_cycle[idx % len(question_cycle)]
+        if target_type == "multi_context_reasoning":
+            span = 3 if (len(pool) >= 3 and multi_count % 2 == 1) else 2
+            start_pos = min(anchor_pos, len(pool) - span)
+            selected_docs = [pool[pos] for pos in range(start_pos, start_pos + span)]
+            multi_count += 1
+        else:
+            selected_docs = [pool[anchor_pos]]
+
+        sig = tuple(int(doc.metadata.get("chunk_index", 1)) for doc in selected_docs)
+        if sig in seen_chunk_keys:
+            # Fall back to single chunk if multi-context window collided
+            selected_docs = [pool[anchor_pos]]
+            target_type = "single_hop_factual"
+            sig = tuple(int(doc.metadata.get("chunk_index", 1)) for doc in selected_docs)
+            if sig in seen_chunk_keys:
+                continue
+
+        seen_chunk_keys.add(sig)
+        groups.append((selected_docs, target_type))
+
+    # Keep deterministic document order for clean reading/diffing
+    groups.sort(
+        key=lambda item: (
+            int(item[0][0].metadata.get("page", 1)),
+            int(item[0][0].metadata.get("chunk_index", 1)),
+        )
+    )
     return groups
 
 
@@ -238,6 +344,89 @@ def _build_qa_prompt(chunk_group: Sequence[Document], target_question_type: str)
     )
 
 
+def _validate_generated_qa_item(raw_result: Any) -> GeneratedQAItem:
+    """Validates structured LLM output and rejects empty question or reference fields."""
+    item = (
+        raw_result
+        if isinstance(raw_result, GeneratedQAItem)
+        else GeneratedQAItem.model_validate(raw_result)
+    )
+    if not item.user_input.strip() or not item.reference.strip():
+        raise ValueError("LLM returned empty user_input or reference in GeneratedQAItem.")
+    return item
+
+
+def _invoke_structured_with_resilience(
+    prompt: str,
+    model_name: str = DEFAULT_LLM_MODEL,
+    api_key: Optional[str] = None,
+    llm: Optional[Any] = None,
+    max_retries: int = DEFAULT_EVAL_MAX_RETRIES,
+    sleep_fn: Callable[[float], None] = time.sleep,
+) -> tuple[GeneratedQAItem, str]:
+    """
+    Invokes structured Gemini synthesis with bounded retries and PerDay model fallback.
+
+    Detects daily quota exhaustion (`PerDay` / `RequestsPerDay`) to rotate immediately
+    across `AVAILABLE_LLM_MODELS`, while applying bounded exponential backoff on
+    transient `429` / `500` / `503` failures.
+
+    Args:
+        prompt: Formatted synthesis prompt.
+        model_name: Preferred primary Gemini model identifier.
+        api_key: Optional explicit Gemini/Google API key.
+        llm: Optional injected mock/custom LLM client for offline testing.
+        max_retries: Maximum attempts per candidate model on transient errors.
+        sleep_fn: Sleep callable (injectable for fast deterministic unit tests).
+
+    Returns:
+        Tuple of `(GeneratedQAItem, model_name_used)`.
+
+    Raises:
+        ValueError: If structured output contains blank fields.
+        Exception: Re-raises the final error if all candidates/retries fail.
+    """
+    candidates = (
+        [model_name]
+        if llm is not None
+        else list(dict.fromkeys([model_name, *AVAILABLE_LLM_MODELS]))
+    )
+
+    last_exc: Optional[Exception] = None
+    for candidate_model in candidates:
+        active_llm = (
+            llm
+            if llm is not None
+            else get_llm(model_name=candidate_model, temperature=DEFAULT_TEMPERATURE, api_key=api_key)
+        )
+        structured_llm = active_llm.with_structured_output(GeneratedQAItem, method="json_schema")
+
+        for attempt in range(max_retries):
+            try:
+                raw_result = structured_llm.invoke(prompt)
+                return _validate_generated_qa_item(raw_result), candidate_model
+            except ValueError:
+                raise
+            except Exception as exc:
+                last_exc = exc
+                err_msg = str(exc)
+                is_daily_limit = "PerDay" in err_msg or "RequestsPerDay" in err_msg
+                if is_daily_limit:
+                    break
+
+                is_transient = any(token in err_msg for token in _TRANSIENT_ERROR_TOKENS)
+                if is_transient and attempt < max_retries - 1:
+                    delay = min(62.0, float(2 ** (attempt + 2)))
+                    sleep_fn(delay)
+                    continue
+                if is_transient:
+                    break
+                raise
+
+    assert last_exc is not None
+    raise last_exc
+
+
 def generate_eval_dataset(
     pdf_path: str | Path,
     num_samples: int = DEFAULT_EVAL_NUM_SAMPLES,
@@ -249,6 +438,7 @@ def generate_eval_dataset(
     request_delay_seconds: float = DEFAULT_EVAL_REQUEST_DELAY_SECONDS,
     api_key: Optional[str] = None,
     llm: Optional[Any] = None,
+    sleep_fn: Callable[[float], None] = time.sleep,
 ) -> tuple[List[QASampleRecord], Dict[str, Any]]:
     """
     Generates a deterministic, grounded synthetic QA evaluation dataset from a PDF.
@@ -264,6 +454,7 @@ def generate_eval_dataset(
         request_delay_seconds: Inter-request pacing delay in seconds for Free Tier quotas.
         api_key: Optional explicit Gemini/Google API key.
         llm: Optional pre-instantiated LLM stub/client for offline testing.
+        sleep_fn: Sleep callable used for request pacing and retry backoff.
 
     Returns:
         Tuple of `(records, metadata)` where `records` is a list of `QASampleRecord`
@@ -272,7 +463,7 @@ def generate_eval_dataset(
     Raises:
         FileNotFoundError: If `pdf_path` does not exist.
         ValueError: If `num_samples <= 0`, API key is missing (when `llm is None`),
-            or no readable chunks are extracted.
+            no readable chunks are extracted, or LLM output is blank.
     """
     if num_samples <= 0:
         raise ValueError("num_samples must be greater than 0.")
@@ -292,25 +483,25 @@ def generate_eval_dataset(
         min_chunk_chars=min_chunk_chars,
     )
 
-    active_llm = (
-        llm
-        if llm is not None
-        else get_llm(model_name=model_name, temperature=DEFAULT_TEMPERATURE, api_key=api_key)
-    )
-    structured_llm = active_llm.with_structured_output(GeneratedQAItem, method="json_schema")
-
     path_obj = Path(pdf_path)
     records: List[QASampleRecord] = []
     models_used: List[str] = []
+    active_model = model_name
 
     for idx, (chunk_group, target_question_type) in enumerate(groups, start=1):
+        if idx > 1 and request_delay_seconds > 0 and llm is None:
+            sleep_fn(request_delay_seconds)
+
         prompt = _build_qa_prompt(chunk_group=chunk_group, target_question_type=target_question_type)
-        raw_result = structured_llm.invoke(prompt)
-        generated = (
-            raw_result
-            if isinstance(raw_result, GeneratedQAItem)
-            else GeneratedQAItem.model_validate(raw_result)
+        generated, used_model = _invoke_structured_with_resilience(
+            prompt=prompt,
+            model_name=active_model,
+            api_key=api_key,
+            llm=llm,
+            max_retries=DEFAULT_EVAL_MAX_RETRIES,
+            sleep_fn=sleep_fn,
         )
+        active_model = used_model
 
         primary_doc = chunk_group[0]
         pages = sorted({int(doc.metadata.get("page", 1)) for doc in chunk_group})
@@ -318,7 +509,7 @@ def generate_eval_dataset(
         source_name = str(primary_doc.metadata.get("source", path_obj.name))
         file_name = str(primary_doc.metadata.get("file_name", path_obj.name))
 
-        models_used.append(model_name)
+        models_used.append(used_model)
         records.append(
             QASampleRecord(
                 sample_id=f"{path_obj.stem}-q{idx:03d}",
@@ -332,7 +523,7 @@ def generate_eval_dataset(
                 pages=pages,
                 chunk_index=chunk_indices[0],
                 chunk_indices=chunk_indices,
-                generation_model=model_name,
+                generation_model=used_model,
                 seed=seed,
             )
         )

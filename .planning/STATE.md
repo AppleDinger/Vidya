@@ -2,19 +2,19 @@
 gsd_state_version: "1.0"
 milestone: v0.5
 milestone_name: RAGAS Automated Evaluation Pipeline
-current_phase: 2
+current_phase: 02
 current_phase_name: Synthetic QA Dataset Generation
-status: executing
-stopped_at: Initialized `.planning/` from root `PROGRESS.md` (v0.4 archived; v0.5 Phases 2–4 ready for `/gsd-discuss-phase 2` or `/gsd-plan-phase 2`)
-last_updated: "2026-12-06T00:22:45.726Z"
+status: verifying
+stopped_at: Completed 02-01-PLAN.md
+last_updated: "2026-12-06T00:40:17.501Z"
 last_activity: 2026-12-06
-last_activity_desc: Synced completed v0.4 work and initialized v0.5 phases 2–4
-state_head: 1723e8b694d048dceb1f5eb5e20a49161a122b00
+last_activity_desc: Phase 02 execution started
+state_head: ae5aa0fa13a4a24464cf3f27c9273262f9b7b7e3
 progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 1
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -25,14 +25,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-06)
 
 **Core value:** Verifiable, citation-backed document intelligence with strict anti-hallucination guardrails.
-**Current focus:** Phase 2 — Synthetic QA Dataset Generation (v0.5 RAGAS Automated Evaluation Pipeline)
+**Current focus:** Phase 02 — Synthetic QA Dataset Generation
 
 ## Current Position
 
-Phase: 2 (Synthetic QA Dataset Generation) — READY TO EXECUTE
-Plan: 0 of TBD in current phase
-Status: Ready to execute
-Last activity: 2026-12-06 — Synced completed v0.4 work and initialized v0.5 phases 2–4
+Phase: 02 (Synthetic QA Dataset Generation) — EXECUTING
+Plan: 1 of 1
+Status: Phase complete — ready for verification
+Last activity: 2026-12-06 — Phase 02 execution started
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -54,6 +54,11 @@ Progress: [░░░░░░░░░░] 0%
 - Trend: Stable
 
 *Updated after each plan completion*
+**Per-Plan Metrics:**
+
+| Plan | Duration | Tasks | Files |
+|------|----------|-------|-------|
+| Phase 02 P01 | 8 min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -64,6 +69,8 @@ Recent decisions affecting current work:
 
 - [Phase 1]: Hybrid BM25 + ChromaDB RRF (`EnsembleRetriever`) paired with `FlashrankRerank` (`ms-marco-MiniLM-L-12-v2`) and `gemini-2.5-flash` (`temperature=0.0`).
 - [Phase 1]: Batched ingestion (`batch_size=80`) and `_ResilientGoogleEmbeddings` handle Gemini Free Tier `429` / transient `500` errors.
+- [Phase 02]: Used direct structured Gemini synthesis (temperature=0.0) over src/ingestion.py chunks instead of ragas.testset.TestsetGenerator to preserve 1-indexed page/chunk lineage and survive Free Tier quotas.
+- [Phase 02]: Persisted Vidya lineage alongside RAGAS SingleTurnSample fields in UTF-8 JSONL with to_ragas_records() projection for Phase 3 compatibility.
 
 ### Pending Todos
 
@@ -82,6 +89,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-06 05:14
-Stopped at: Initialized `.planning/` from root `PROGRESS.md` (v0.4 archived; v0.5 Phases 2–4 ready for `/gsd-discuss-phase 2` or `/gsd-plan-phase 2`)
+Last session: 2026-12-06T00:40:17.449Z
+Stopped at: Completed 02-01-PLAN.md
 Resume file: None

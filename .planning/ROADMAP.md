@@ -40,10 +40,10 @@ Plans:
   1. Running the dataset generator against a technical PDF (e.g., `assets/Partially_Hybrid_PQC_Auth.pdf`) produces structured question, reference answer, and ground-truth context pairs.
   2. Generated QA artifacts persist cleanly to disk (JSON/JSONL) with source file and 1-indexed page lineage metadata.
   3. Generation handles Gemini rate limits gracefully and runs reproducibly with clear CLI/module entry points.
-**Plans:** 1 plan
+**Plans:** 1/1 plans executed
 
 Plans:
-- [ ] 02-01-PLAN.md — Synthetic QA dataset generator (`src/eval_dataset.py`), config defaults (`src/config.py`), offline unit tests (`tests/test_eval_dataset.py`), and live PQC smoke validation
+- [x] 02-01-PLAN.md — Synthetic QA dataset generator (`src/eval_dataset.py`), config defaults (`src/config.py`), offline unit tests (`tests/test_eval_dataset.py`), and live PQC smoke validation
 
 #### Phase 3: Automated Scoring Suite
 **Goal**: Empirically evaluate Vidya's responses and retrieved contexts using RAGAS *Faithfulness*, *Answer Relevance*, *Context Recall*, and *Context Precision*.
@@ -79,6 +79,6 @@ Phases execute in numeric order: 2 → 3 → 4
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
 | 1. Hybrid Search & Retrieval Augmentation | v0.4 | 1/1 | Complete | 2026-11-30 |
-| 2. Synthetic QA Dataset Generation | v0.5 | 0/TBD | Not started | - |
+| 2. Synthetic QA Dataset Generation | v0.5 | 1/1 | In Progress | - |
 | 3. Automated Scoring Suite | v0.5 | 0/TBD | Not started | - |
 | 4. Regression Benchmarking | v0.5 | 0/TBD | Not started | - |

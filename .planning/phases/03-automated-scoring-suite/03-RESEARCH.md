@@ -289,9 +289,9 @@ retrieved_docs = output["context"]  # List[Document] with page, chunk_index, rel
 |---|-------|---------|---------------|
 | — | All core technical claims were verified against `ragas==0.4.4` wheel source, `./venv`, and `src/*.py`. | — | — |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Live Gemini Free Tier Quota Budget for Full 3-Mode × 12-Sample Run**
+1. **Live Gemini Free Tier Quota Budget for Full 3-Mode × 12-Sample Run** — **RESOLVED:** Addressed by D-03, D-04, D-13, and D-14 (`RunConfig(max_workers=1)`, `--request-delay`, `AVAILABLE_LLM_MODELS` fallback, `--max-samples`, and partial artifact persistence).
    - What we know: Full 3-mode run = 36 RAG chain inferences + ~360 RAGAS judge LLM calls (`AnswerRelevancy` strictness=3 + `Faithfulness` + `ContextRecall` + `ContextPrecision`). Free Tier `gemini-2.5-flash` has RPM/RPD limits.
    - Recommendation: Support `--request-delay`, `RunConfig(max_workers=1)`, `AVAILABLE_LLM_MODELS` fallback, and partial artifact persistence (D-14) so even if RPD is hit on a later mode, prior modes/samples are saved cleanly; validate with `--max-samples` first if needed before running full 12-sample baseline.
 

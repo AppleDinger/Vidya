@@ -56,7 +56,10 @@ Plans:
 **Plans:** 2 plans
 
 Plans:
+**Wave 1**
 - [ ] 03-01-PLAN.md — Gate & install `ragas>=0.4.0,<0.5.0`, configure Phase 3 paths/constants (`src/config.py`, `.gitignore`), and build end-to-end scoring tracer (`src/eval_scoring.py` + offline `tests/test_eval_scoring.py`)
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 03-02-PLAN.md — Expand `src/eval_scoring.py` to 3-mode comparison, multi-level aggregations, Free Tier resilience, and full CLI, plus live PQC baseline scoring run
 
 #### Phase 4: Regression Benchmarking

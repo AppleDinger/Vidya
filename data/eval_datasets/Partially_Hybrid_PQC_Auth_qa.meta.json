@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "source_pdf": "assets/Partially_Hybrid_PQC_Auth.pdf",
+  "file_name": "Partially_Hybrid_PQC_Auth.pdf",
+  "seed": 42,
+  "generation_model": "gemini-2.5-flash",
+  "models_used": [
+    "gemini-2.5-flash"
+  ],
+  "chunk_size": 1000,
+  "chunk_overlap": 200,
+  "min_chunk_chars": 150,
+  "num_samples": 12,
+  "total_chunks_extracted": 165,
+  "output_jsonl": "data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl",
+  "generated_at": "2026-12-06T00:38:47.126852+00:00"
+}

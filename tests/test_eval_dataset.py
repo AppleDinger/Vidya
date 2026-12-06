@@ -2,12 +2,12 @@
 Offline Unit & Tracer Verification Suite for Vidya Synthetic QA Generation.
 
 Validates EVAL-01 and EVAL-02 contracts (config defaults, API key gating,
-deterministic sampling, mocked structured generation, JSONL/.meta.json
-round-trips, and RAGAS projection) completely offline without Gemini calls.
+deterministic page-stratified sampling, bibliography filtering, multi-context
+lineage, 429/PerDay resilience, JSONL/.meta.json round-trips, idempotency,
+atomic persistence, UTF-8/POSIX encoding, and RAGAS projection) completely offline.
 """
 
 import json
-import os
 import sys
 import tempfile
 from pathlib import Path
@@ -25,6 +25,7 @@ from src.eval_dataset import (
     QASampleRecord,
     generate_eval_dataset,
     load_qa_dataset,
+    sample_chunk_groups,
     save_qa_dataset,
     to_ragas_records,
 )
@@ -42,7 +43,7 @@ class _MockStructuredRunnable:
         self.prompts.append(prompt)
         self.calls += 1
         if self.responses:
-            item = self.responses[(self.calls - 1) % len(self.responses)]
+            item = self.responses[self.calls - 1] if self.calls - 1 < len(self.responses) else self.responses[-1]
             if isinstance(item, Exception):
                 raise item
             return item
@@ -66,8 +67,54 @@ class _MockStructuredLLM:
         return self.runnable
 
 
+def _make_sample_corpus() -> list[Document]:
+    """Builds a multi-page technical Document corpus including a bibliography chunk."""
+    docs = []
+    chunk_idx = 1
+    for page in range(1, 7):
+        for offset in range(2):
+            docs.append(
+                Document(
+                    page_content=(
+                        f"Section {page}.{offset + 1}: Partially hybrid PQC authentication integrates "
+                        f"ML-KEM-768 encapsulation with X25519 ECDHE key exchange on page {page}. "
+                        f"Deterministic HKDF transcript binding prevents downgrade attacks across handshakes."
+                    ),
+                    metadata={
+                        "source": "pqc_paper.pdf",
+                        "file_name": "pqc_paper.pdf",
+                        "page": page,
+                        "chunk_index": chunk_idx,
+                        "total_chunks": 13,
+                    },
+                )
+            )
+            chunk_idx += 1
+
+    # Add a dense bibliography chunk on page 7
+    docs.append(
+        Document(
+            page_content=(
+                "[1] NIST FIPS 203 Module-Lattice-Based Key-Encapsulation Mechanism Standard. "
+                "[2] NIST FIPS 204 ML-DSA Digital Signature Standard. "
+                "[3] RFC 8446 Transport Layer Security Protocol Version 1.3. "
+                "[4] Bernstein et al., Post-Quantum Cryptography, Springer 2009. "
+                "[5] Schwabe et al., Kyber and Dilithium benchmarks."
+            ),
+            metadata={
+                "source": "pqc_paper.pdf",
+                "file_name": "pqc_paper.pdf",
+                "page": 7,
+                "chunk_index": chunk_idx,
+                "total_chunks": 13,
+            },
+        )
+    )
+    return docs
+
+
 def test_config_eval_defaults():
-    print("[1/4] Verifying Phase 2 config defaults and EVAL_DATASETS_DIR...")
+    print("[1/8] Verifying Phase 2 config defaults and EVAL_DATASETS_DIR...")
     assert config.EVAL_DATASETS_DIR == config.DATA_DIR / "eval_datasets"
     assert config.EVAL_DATASETS_DIR.exists()
     assert config.DEFAULT_TEMPERATURE == 0.0
@@ -81,7 +128,7 @@ def test_config_eval_defaults():
 
 
 def test_missing_api_key_raises_without_llm():
-    print("[2/4] Verifying API key gating fails cleanly without Gemini calls...")
+    print("[2/8] Verifying API key gating fails cleanly without Gemini calls...")
     with patch.object(eval_dataset, "is_api_key_configured", return_value=False):
         with patch.object(eval_dataset, "get_llm") as mock_get_llm:
             raised = False
@@ -101,7 +148,7 @@ def test_missing_api_key_raises_without_llm():
 
 
 def test_single_hop_tracer_end_to_end_and_jsonl_roundtrip():
-    print("[3/4] Running single-hop tracer end-to-end and JSONL/.meta.json round-trip...")
+    print("[3/8] Running single-hop tracer end-to-end and JSONL/.meta.json round-trip...")
     mock_pages = [
         Document(
             page_content=(
@@ -163,7 +210,7 @@ def test_single_hop_tracer_end_to_end_and_jsonl_roundtrip():
 
 
 def test_ragas_projection_strips_extra_fields():
-    print("[4/4] Verifying to_ragas_records() strips Vidya lineage fields...")
+    print("[4/8] Verifying to_ragas_records() strips Vidya lineage fields...")
     sample = QASampleRecord(
         sample_id="doc-q001",
         user_input="What is ML-KEM-768?",
@@ -188,6 +235,256 @@ def test_ragas_projection_strips_extra_fields():
     print("      RAGAS projection fields verified.")
 
 
+def test_stratified_sampling_determinism_and_multicontext():
+    print("[5/8] Verifying deterministic page-stratified and multi-context sampling...")
+    corpus = _make_sample_corpus()
+    run1 = sample_chunk_groups(corpus, num_samples=6, seed=42, min_chunk_chars=150)
+    run2 = sample_chunk_groups(corpus, num_samples=6, seed=42, min_chunk_chars=150)
+
+    sig1 = [([int(d.metadata["page"]) for d in grp], [int(d.metadata["chunk_index"]) for d in grp], qt) for grp, qt in run1]
+    sig2 = [([int(d.metadata["page"]) for d in grp], [int(d.metadata["chunk_index"]) for d in grp], qt) for grp, qt in run2]
+    assert sig1 == sig2, "Repeated sampling with same seed must produce identical groups"
+    assert len(run1) == 6, f"Expected 6 groups, got {len(run1)}"
+
+    unique_pages = {pg for pages, _, _ in sig1 for pg in pages}
+    assert len(unique_pages) >= 4, f"Expected stratified multi-page spread, got pages {unique_pages}"
+
+    q_types = {qt for _, _, qt in sig1}
+    assert "multi_context_reasoning" in q_types, f"Expected multi_context_reasoning group, got {q_types}"
+    assert any(qt in q_types for qt in ("single_hop_factual", "technical_definition")), q_types
+
+    multi_groups = [grp for grp, qt in run1 if qt == "multi_context_reasoning"]
+    assert any(2 <= len(grp) <= 3 for grp in multi_groups), "Multi-context groups must span 2-3 chunks"
+    assert all(7 not in pages for pages, _, _ in sig1), "Bibliography chunk on page 7 should be filtered"
+    print("      Stratified determinism and multi-context grouping verified.")
+
+
+def test_low_signal_filtering_and_empty_single_chunk_guards():
+    print("[6/8] Verifying bibliography filtering, fallback, and empty/single-chunk guards...")
+    assert hasattr(eval_dataset, "_is_low_signal_chunk"), "_is_low_signal_chunk helper must exist"
+    is_low_signal = getattr(eval_dataset, "_is_low_signal_chunk")
+
+    short_doc = Document(page_content="Too short.", metadata={"page": 1, "chunk_index": 1})
+    bib_doc = Document(
+        page_content=(
+            "[1] NIST FIPS 203. [2] NIST FIPS 204. [3] RFC 8446. "
+            "[4] IEEE S&P 2024. [5] Crypto 2023 proceedings."
+        ),
+        metadata={"page": 19, "chunk_index": 2},
+    )
+    good_doc = Document(
+        page_content=(
+            "Partially hybrid authentication combines post-quantum KEM encapsulation with "
+            "classical signature verification so existing PKI roots remain interoperable "
+            "during staged enterprise migration."
+        ),
+        metadata={"page": 3, "chunk_index": 3},
+    )
+    assert is_low_signal(short_doc, min_chunk_chars=150) is True
+    assert is_low_signal(bib_doc, min_chunk_chars=150) is True
+    assert is_low_signal(good_doc, min_chunk_chars=150) is False
+
+    # Fallback when all chunks are short
+    fallback_groups = sample_chunk_groups([short_doc], num_samples=3, seed=42, min_chunk_chars=150)
+    assert len(fallback_groups) == 1, "Single-chunk document must clamp sample count to 1"
+
+    # Error on empty chunks or num_samples <= 0
+    for bad_num in (0, -2):
+        try:
+            sample_chunk_groups([good_doc], num_samples=bad_num, seed=42)
+            assert False, f"Expected ValueError for num_samples={bad_num}"
+        except ValueError:
+            pass
+
+    try:
+        sample_chunk_groups([], num_samples=2, seed=42)
+        assert False, "Expected ValueError for empty chunks"
+    except ValueError:
+        pass
+
+    # Missing PDF -> FileNotFoundError; 0-chunk PDF -> ValueError
+    try:
+        generate_eval_dataset("nonexistent_missing_file.pdf", num_samples=2, llm=_MockStructuredLLM())
+        assert False, "Expected FileNotFoundError for missing PDF"
+    except FileNotFoundError:
+        pass
+
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        empty_pdf = Path(tmp_dir) / "empty.pdf"
+        empty_pdf.write_bytes(b"%PDF-1.4\n")
+        with patch.object(
+            eval_dataset,
+            "load_pdf",
+            return_value=[Document(page_content="   \n  ", metadata={"page": 1})],
+        ):
+            try:
+                generate_eval_dataset(empty_pdf, num_samples=2, llm=_MockStructuredLLM())
+                assert False, "Expected ValueError when PDF yields 0 text chunks"
+            except ValueError:
+                pass
+    print("      Low-signal filtering and empty/single-chunk guards verified.")
+
+
+def test_resilient_invocation_retry_and_perday_model_fallback():
+    print("[7/8] Verifying 429/503 retry backoff and PerDay model rotation...")
+    assert hasattr(eval_dataset, "_invoke_structured_with_resilience"), (
+        "_invoke_structured_with_resilience helper must exist"
+    )
+    invoke_resilient = getattr(eval_dataset, "_invoke_structured_with_resilience")
+
+    # Scenario A: Transient 429 then 503 then success on primary model
+    transient_llm = _MockStructuredLLM(
+        responses=[
+            RuntimeError("429 RESOURCE_EXHAUSTED: rate limit per minute"),
+            RuntimeError("503 UNAVAILABLE: backend overloaded"),
+            GeneratedQAItem(
+                user_input="How is hybrid key derivation performed?",
+                reference="HKDF combines X25519 and ML-KEM-768 shared secrets [Page 2].",
+                question_type="single_hop_factual",
+            ),
+        ]
+    )
+    sleep_calls = []
+    with patch.object(eval_dataset, "get_llm", return_value=transient_llm):
+        item, used_model = invoke_resilient(
+            prompt="test prompt",
+            model_name=config.AVAILABLE_LLM_MODELS[0],
+            api_key="dummy-key",
+            max_retries=3,
+            sleep_fn=sleep_calls.append,
+        )
+    assert used_model == config.AVAILABLE_LLM_MODELS[0]
+    assert "HKDF" in item.reference
+    assert len(sleep_calls) == 2 and all(delay > 0 for delay in sleep_calls)
+
+    # Scenario B: Daily quota error rotates immediately to fallback model without 60s sleep
+    primary_llm = _MockStructuredLLM(
+        responses=[RuntimeError("429 RESOURCE_EXHAUSTED: GenerateRequestsPerDayPerProjectPerModel-FreeTier")]
+    )
+    fallback_llm = _MockStructuredLLM(
+        responses=[
+            GeneratedQAItem(
+                user_input="What fallback model succeeded?",
+                reference="Fallback model produced grounded answer [Page 3].",
+                question_type="technical_definition",
+            )
+        ]
+    )
+    created_models = []
+    fallback_sleeps = []
+
+    def _fake_get_llm(model_name, temperature=0.0, api_key=None):
+        assert temperature == 0.0
+        created_models.append(model_name)
+        return primary_llm if model_name == config.AVAILABLE_LLM_MODELS[0] else fallback_llm
+
+    with patch.object(eval_dataset, "get_llm", side_effect=_fake_get_llm):
+        item2, used_model2 = invoke_resilient(
+            prompt="test prompt",
+            model_name=config.AVAILABLE_LLM_MODELS[0],
+            api_key="dummy-key",
+            max_retries=3,
+            sleep_fn=fallback_sleeps.append,
+        )
+    assert created_models[:2] == config.AVAILABLE_LLM_MODELS[:2]
+    assert used_model2 == config.AVAILABLE_LLM_MODELS[1]
+    assert fallback_sleeps == [], "PerDay quota errors must rotate immediately without sleeping"
+    assert "Fallback model" in item2.reference
+    print("      429/503 retry and PerDay model fallback verified.")
+
+
+def test_idempotency_atomic_write_utf8_and_secret_hygiene():
+    print("[8/8] Verifying idempotency, atomic writes, UTF-8 encoding, and zero secret leakage...")
+    secret_sentinel = "AIzaSyFAKE_TEST_SECRET_VALUE_999"
+    utf8_text = (
+        "Vidya (विद्या) evaluates post-quantum ML-KEM-768 keys — ensuring café-grade UTF-8 "
+        "fidelity across multi-page citations and preserving exact non-ASCII symbols like α, β, γ "
+        "without corrupting JSONL serialization on Windows."
+    )
+    utf8_pages = [
+        Document(
+            page_content=utf8_text,
+            metadata={"source": "utf8_spec.pdf", "file_name": "utf8_spec.pdf", "page": 1},
+        )
+    ]
+
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        tmp_path = Path(tmp_dir)
+        fake_pdf = tmp_path / "utf8_spec.pdf"
+        fake_pdf.write_bytes(b"%PDF-1.4\n")
+        out_jsonl = tmp_path / "utf8_spec_qa.jsonl"
+
+        llm1 = _MockStructuredLLM(
+            responses=[
+                GeneratedQAItem(
+                    user_input="What non-ASCII symbols appear in Vidya (विद्या)?",
+                    reference="Vidya (विद्या) preserves α, β, γ symbols [Page 1].",
+                    question_type="single_hop_factual",
+                )
+            ]
+        )
+        llm2 = _MockStructuredLLM(
+            responses=[
+                GeneratedQAItem(
+                    user_input="What non-ASCII symbols appear in Vidya (विद्या)?",
+                    reference="Vidya (विद्या) preserves α, β, γ symbols [Page 1].",
+                    question_type="single_hop_factual",
+                )
+            ]
+        )
+
+        with patch.object(eval_dataset, "load_pdf", return_value=utf8_pages):
+            rec1, meta1 = generate_eval_dataset(
+                fake_pdf, num_samples=1, seed=42, request_delay_seconds=0.0, api_key=secret_sentinel, llm=llm1
+            )
+            save_qa_dataset(rec1, out_jsonl, metadata={**meta1, "api_key": secret_sentinel})
+            first_bytes = out_jsonl.read_text(encoding="utf-8")
+
+            rec2, meta2 = generate_eval_dataset(
+                fake_pdf, num_samples=1, seed=42, request_delay_seconds=0.0, api_key=secret_sentinel, llm=llm2
+            )
+            save_qa_dataset(rec2, out_jsonl, metadata={**meta2, "GEMINI_API_KEY": secret_sentinel})
+            second_bytes = out_jsonl.read_text(encoding="utf-8")
+
+        assert first_bytes == second_bytes, "Repeated deterministic runs must overwrite idempotently"
+        assert len(second_bytes.splitlines()) == 1, "Idempotent overwrite must not duplicate lines"
+        assert "विद्या" in second_bytes and "α, β, γ" in second_bytes
+        meta_raw = out_jsonl.with_suffix(".meta.json").read_text(encoding="utf-8")
+        assert secret_sentinel not in second_bytes and secret_sentinel not in meta_raw
+        assert "GEMINI_API_KEY" not in meta_raw
+
+        # Empty LLM output must be rejected
+        empty_output_llm = _MockStructuredLLM(
+            responses=[
+                GeneratedQAItem(
+                    user_input="   ",
+                    reference="Non-empty [Page 1].",
+                    question_type="single_hop_factual",
+                )
+            ]
+        )
+        with patch.object(eval_dataset, "load_pdf", return_value=utf8_pages):
+            try:
+                generate_eval_dataset(
+                    fake_pdf, num_samples=1, seed=42, request_delay_seconds=0.0, llm=empty_output_llm
+                )
+                assert False, "Expected ValueError on blank LLM user_input"
+            except ValueError:
+                pass
+
+        # Atomic write failure must leave original file intact and no .tmp files behind
+        with patch.object(eval_dataset.os, "replace", side_effect=OSError("simulated disk error")):
+            try:
+                save_qa_dataset(rec1, out_jsonl, metadata=meta1)
+                assert False, "Expected OSError during simulated atomic replace failure"
+            except OSError:
+                pass
+        assert out_jsonl.read_text(encoding="utf-8") == second_bytes
+        leftover_tmps = [p for p in tmp_path.iterdir() if p.suffix == ".tmp"]
+        assert not leftover_tmps, f"Temporary files leaked after failed write: {leftover_tmps}"
+    print("      Idempotency, atomic save, UTF-8 encoding, and secret hygiene verified.")
+
+
 if __name__ == "__main__":
     print("========================================")
     print("Running Vidya Evaluation Dataset Tests")
@@ -197,6 +494,10 @@ if __name__ == "__main__":
         test_missing_api_key_raises_without_llm()
         test_single_hop_tracer_end_to_end_and_jsonl_roundtrip()
         test_ragas_projection_strips_extra_fields()
+        test_stratified_sampling_determinism_and_multicontext()
+        test_low_signal_filtering_and_empty_single_chunk_guards()
+        test_resilient_invocation_retry_and_perday_model_fallback()
+        test_idempotency_atomic_write_utf8_and_secret_hygiene()
         print("\nAll evaluation dataset tests passed successfully!")
     except Exception as exc:
         print(f"\nEvaluation dataset test failed: {exc}")

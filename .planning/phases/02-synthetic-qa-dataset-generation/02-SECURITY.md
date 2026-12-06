@@ -63,3 +63,11 @@ No accepted risks.
 - [x] `status: verified` set in frontmatter
 
 **Approval:** verified 2026-12-06
+
+## Security Audit 2026-12-06
+
+| Metric | Count |
+|---|---|
+| Threats found | 5 |
+| Closed | 5 |
+| Open | 0 |

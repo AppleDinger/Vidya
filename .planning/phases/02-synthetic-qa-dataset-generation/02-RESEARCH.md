@@ -313,12 +313,11 @@ class _GeneratedQAItem(BaseModel):
 | A2 | Default inter-request pacing delay of `~4–6.5s` between Gemini calls keeps generation within Free Tier `5–10 RPM` limits on `gemini-2.5-flash`. | Architecture Patterns / Common Pitfalls | Low: Google's Free Tier RPM/RPD caps vary dynamically per account/model `[CITED: ai.google.dev]`; mitigated by configurable `request_delay` + exponential backoff + `AVAILABLE_LLM_MODELS` fallback. |
 | A3 | Generated JSONL datasets under `data/eval_datasets/` should be trackable in git (not excluded by `.gitignore`, unlike `data/chroma_db/` and `data/uploads/`). | Architecture Patterns / Security Domain | Low: if the user prefers generated datasets gitignored, adding `data/eval_datasets/` to `.gitignore` is a 1-line edit; planner should confirm or commit a small curated/generated reference dataset for Phase 3/4. |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Default sample count & git tracking for `data/eval_datasets/`**
+1. **Default sample count & git tracking for `data/eval_datasets/` — RESOLVED**
    - What we know: `.gitignore` currently ignores `data/chroma_db/`, `data/uploads/`, and `*.pdf`, not `data/` generally `[VERIFIED: .gitignore:19-22]`.
-   - What's unclear: Should Phase 2 commit a generated golden/synthetic dataset (e.g., `data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl` with 12–15 samples) to git so Phase 3 & Phase 4 CI have a stable input artifact, or generate it on demand?
-   - Recommendation: Make `output_path` configurable (defaulting to `EVAL_DATASETS_DIR / f"{pdf_path.stem}_qa.jsonl"` in `src/config.py`) and run a live verification against `assets/Partially_Hybrid_PQC_Auth.pdf` during Phase 2 execution.
+   - Resolution: **RESOLVED** — Phase 2 uses `EVAL_DATASETS_DIR` (`data/eval_datasets/`) with configurable `output_path` (`EVAL_DATASETS_DIR / f"{pdf_path.stem}_qa.jsonl"`) and `num_samples` (`DEFAULT_EVAL_NUM_SAMPLES = 12`), and produces/tracks the 12-sample reference dataset `data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl` + `.meta.json` during live verification so Phases 3 and 4 have a reproducible baseline artifact.
 
 ## Environment Availability
 

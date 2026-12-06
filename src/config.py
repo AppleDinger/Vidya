@@ -14,11 +14,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
 CHROMA_DIR = DATA_DIR / "chroma_db"
 UPLOADS_DIR = DATA_DIR / "uploads"
+EVAL_DATASETS_DIR = DATA_DIR / "eval_datasets"
 
 # Ensure data directories exist
 DATA_DIR.mkdir(exist_ok=True)
 CHROMA_DIR.mkdir(exist_ok=True)
 UPLOADS_DIR.mkdir(exist_ok=True)
+EVAL_DATASETS_DIR.mkdir(exist_ok=True)
 
 # Load environment variables from .env file
 load_dotenv(dotenv_path=BASE_DIR / ".env")
@@ -72,6 +74,14 @@ DEFAULT_RERANK_TOP_N = 4
 DEFAULT_DENSE_WEIGHT = 0.5
 DEFAULT_SPARSE_WEIGHT = 0.5
 DEFAULT_RERANKER_MODEL = "ms-marco-MiniLM-L-12-v2"
+
+# Synthetic QA Dataset Generation Parameters (Phase 2 / v0.5.0)
+DEFAULT_EVAL_NUM_SAMPLES = 12
+DEFAULT_EVAL_SEED = 42
+DEFAULT_EVAL_MIN_CHUNK_CHARS = 150
+DEFAULT_EVAL_REQUEST_DELAY_SECONDS = 6.5
+DEFAULT_EVAL_MAX_RETRIES = 3
+DEFAULT_EVAL_SCHEMA_VERSION = "1.0"
 
 
 def get_active_api_key() -> str:

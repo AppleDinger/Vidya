@@ -53,10 +53,11 @@ Plans:
   1. Evaluation runner executes Vidya's retrieval and synthesis chain over the synthetic QA dataset and computes all four RAGAS metrics.
   2. Output includes per-question diagnostic scores and aggregate summary metrics.
   3. Scoring supports comparing dense-only, hybrid BM25+RRF, and FlashRank-reranked configurations.
-**Plans**: TBD
+**Plans:** 2 plans
 
 Plans:
-- [ ] 03-01: TBD
+- [ ] 03-01-PLAN.md — Gate & install `ragas>=0.4.0,<0.5.0`, configure Phase 3 paths/constants (`src/config.py`, `.gitignore`), and build end-to-end scoring tracer (`src/eval_scoring.py` + offline `tests/test_eval_scoring.py`)
+- [ ] 03-02-PLAN.md — Expand `src/eval_scoring.py` to 3-mode comparison, multi-level aggregations, Free Tier resilience, and full CLI, plus live PQC baseline scoring run
 
 #### Phase 4: Regression Benchmarking
 **Goal**: Establish a CI-integrated regression benchmark harness that blocks retrieval or grounding quality degradation across chunking, prompt, or model updates.

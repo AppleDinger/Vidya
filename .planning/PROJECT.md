@@ -30,10 +30,10 @@ Verifiable, citation-backed document intelligence with strict anti-hallucination
 - ✓ **Model Context Protocol Server (`v0.2.0` → `v0.4.0`)**: Stdio MCP server (`src/mcp_server.py`) supporting `mcp` 1.x (`FastMCP`) and 2.x (`MCPServer`), exposing `search_documents` (with `use_hybrid`, `use_reranker`, `Rerank Score`) and `list_indexed_documents`, plus `mcp_config.json.example`.
 - ✓ **Hybrid Search & Cross-Encoder Reranking (`v0.4.0`, Phase 1)**: Persistent `BM25Retriever` reconstruction (`get_all_documents_from_vectorstore`), Reciprocal Rank Fusion via `EnsembleRetriever` (`build_hybrid_retriever`), and second-stage `FlashrankRerank` (`ms-marco-MiniLM-L-12-v2`).
 - ✓ **Verification & Empirical Q&A (`v0.1.0` → `v0.4.0`, Phase 1)**: Offline sanity suite (`tests/test_sanity.py`) and live empirical verification of 20-page `assets/Partially_Hybrid_PQC_Auth.pdf` (165 chunks) via both Streamlit RAG chain and MCP tools.
+- ✓ **Synthetic QA Dataset Generation (`v0.5.0`, Phase 2)**: Deterministic, strictly grounded QA synthesis (`src/eval_dataset.py`), centralized `EVAL_DATASETS_DIR`/`DEFAULT_EVAL_*` config (`src/config.py`), offline test suite (`tests/test_eval_dataset.py`), and validated 12-sample PQC dataset (`data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl`) — Phase 2.
 
 ### Active
 
-- [ ] **Synthetic QA Dataset Generation (`v0.5.0`, Phase 2)**: Automatically generate reproducible test question-answer pairs from representative technical PDFs.
 - [ ] **Automated RAGAS Scoring Suite (`v0.5.0`, Phase 3)**: Empirically score *Faithfulness*, *Answer Relevance*, *Context Recall*, and *Context Precision* across retrieval configurations.
 - [ ] **CI Regression Benchmarking (`v0.5.0`, Phase 4)**: Automated threshold-enforcing benchmark harness integrated into testing/CI to prevent retrieval or grounding regressions.
 

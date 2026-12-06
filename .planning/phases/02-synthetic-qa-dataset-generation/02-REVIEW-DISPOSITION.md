@@ -5,11 +5,11 @@ titles: json
 findings:
   - id: WR-01
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "`sample_chunk_groups` deduplicates by `chunk_index` metadata instead of pool position, dropping samples when `chunk_index` is absent or duplicated"
   - id: WR-02
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "`multi_context_reasoning` windows ignore original `chunk_index` gaps, pairing unrelated sections across filtered bibliography blocks"
   - id: WR-03
     severity: warning
@@ -39,17 +39,17 @@ findings:
     severity: info
     disposition: open
     title: "Direct test runner swallows assertion tracebacks on failure"
-open: 9
+open: 7
 total: 9
-recorded: 2026-12-06T00:44:54.540Z
+recorded: 2026-12-06T17:58:00.000Z
 ---
 
 # Phase 02: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | open | - |
-| WR-02 | warning | open | - |
+| WR-01 | warning | fixed | src/eval_dataset.py (pool-position dedup + multi_count ordering) |
+| WR-02 | warning | fixed | src/eval_dataset.py (_is_proximate_window + _select_multi_context_positions) |
 | WR-03 | warning | open | - |
 | WR-04 | warning | open | - |
 | WR-05 | warning | open | - |

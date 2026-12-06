@@ -487,6 +487,82 @@ def test_idempotency_atomic_write_utf8_and_secret_hygiene():
     print("      Idempotency, atomic save, UTF-8 encoding, and secret hygiene verified.")
 
 
+def test_multicontext_proximity_never_bridges_bibliography_gaps():
+    print("[9/9] Verifying multi-context proximity and bibliography-gap guard (WR-01/WR-02)...")
+    # Section A (chunks 1, 2) -> filtered bibliography (chunks 3..10) -> Section B (chunks 11, 12)
+    section_a1 = Document(
+        page_content=(
+            "Partially hybrid key exchange binds ML-KEM-768 shared secrets with ECDSA "
+            "ephemeral parameters in initial vehicular handshake packets on page one."
+        ),
+        metadata={"page": 1, "chunk_index": 1, "source": "doc.pdf", "file_name": "doc.pdf"},
+    )
+    section_a2 = Document(
+        page_content=(
+            "Funding acknowledgements and classical signature fallback rules precede the "
+            "bibliography list at the end of the main protocol specification section."
+        ),
+        metadata={"page": 2, "chunk_index": 2, "source": "doc.pdf", "file_name": "doc.pdf"},
+    )
+    bib_chunks = [
+        Document(
+            page_content=(
+                f"[{i}] Reference entry {i}: NIST FIPS 203. [{i+10}] IEEE 1609.2. "
+                f"[{i+20}] RFC 8446. [{i+30}] Crypto Proceedings."
+            ),
+            metadata={"page": 3, "chunk_index": i, "source": "doc.pdf", "file_name": "doc.pdf"},
+        )
+        for i in range(3, 11)
+    ]
+    section_b1 = Document(
+        page_content=(
+            "Appendix A defines formal digital signature experiments Expt_eUF and "
+            "oracle query bounds for existential unforgeability security proofs."
+        ),
+        metadata={"page": 4, "chunk_index": 11, "source": "doc.pdf", "file_name": "doc.pdf"},
+    )
+    section_b2 = Document(
+        page_content=(
+            "Appendix A additionally specifies second pre-image resistance bounds for "
+            "truncated cryptographic hash functions used across certificate digests."
+        ),
+        metadata={"page": 4, "chunk_index": 12, "source": "doc.pdf", "file_name": "doc.pdf"},
+    )
+
+    corpus = [section_a1, section_a2, *bib_chunks, section_b1, section_b2]
+    groups = sample_chunk_groups(corpus, num_samples=4, seed=42, min_chunk_chars=120)
+    for grp, qt in groups:
+        if qt == "multi_context_reasoning":
+            indices = [int(doc.metadata["chunk_index"]) for doc in grp]
+            max_gap = max(b - a for a, b in zip(indices, indices[1:]))
+            assert max_gap <= 2, f"Multi-context group bridged gap: {indices}"
+            assert not (set(indices) & {1, 2} and set(indices) & {11, 12}), (
+                f"Multi-context group mixed Section A and Appendix B across bibliography: {indices}"
+            )
+
+    # Isolated chunks separated by large chunk_index gaps on both sides must fall back to single_hop_factual
+    isolated_corpus = [
+        Document(page_content=section_a1.page_content, metadata={"page": 1, "chunk_index": 1}),
+        Document(page_content=section_b1.page_content, metadata={"page": 5, "chunk_index": 20}),
+        Document(page_content=section_b2.page_content, metadata={"page": 9, "chunk_index": 40}),
+    ]
+    isolated_groups = sample_chunk_groups(isolated_corpus, num_samples=3, seed=42, min_chunk_chars=120)
+    assert len(isolated_groups) == 3
+    assert all(qt != "multi_context_reasoning" and len(grp) == 1 for grp, qt in isolated_groups), (
+        f"Expected single-chunk fallback for isolated chunks, got {isolated_groups}"
+    )
+
+    # Chunks without chunk_index metadata must not collide in seen_positions (WR-01)
+    no_idx_docs = [
+        Document(page_content=section_a1.page_content, metadata={"page": 1}),
+        Document(page_content=section_a2.page_content, metadata={"page": 2}),
+        Document(page_content=section_b1.page_content, metadata={"page": 3}),
+    ]
+    no_idx_groups = sample_chunk_groups(no_idx_docs, num_samples=3, seed=42, min_chunk_chars=120)
+    assert len(no_idx_groups) == 3, f"Expected 3 groups without chunk_index collision, got {len(no_idx_groups)}"
+    print("      Multi-context proximity and bibliography-gap guard verified.")
+
+
 if __name__ == "__main__":
     print("========================================")
     print("Running Vidya Evaluation Dataset Tests")
@@ -500,6 +576,7 @@ if __name__ == "__main__":
         test_low_signal_filtering_and_empty_single_chunk_guards()
         test_resilient_invocation_retry_and_perday_model_fallback()
         test_idempotency_atomic_write_utf8_and_secret_hygiene()
+        test_multicontext_proximity_never_bridges_bibliography_gaps()
         print("\nAll evaluation dataset tests passed successfully!")
     except Exception as exc:
         print(f"\nEvaluation dataset test failed: {exc}")

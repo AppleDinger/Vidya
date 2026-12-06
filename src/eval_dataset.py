@@ -188,6 +188,77 @@ def load_and_prepare_chunks(
     return non_empty_chunks
 
 
+def _is_proximate_window(
+    candidate_docs: Sequence[Document],
+    candidate_positions: Sequence[int],
+    max_chunk_gap: int = 2,
+) -> bool:
+    """
+    Checks whether consecutive chunks in a candidate window are proximate in source order.
+
+    Prevents `multi_context_reasoning` windows from bridging across filtered
+    bibliography/reference blocks or unrelated document sections. Uses 1-indexed
+    `chunk_index` metadata when available, falling back to pool positions.
+
+    Args:
+        candidate_docs: Candidate contiguous slice from the filtered chunk pool.
+        candidate_positions: Corresponding positions of `candidate_docs` in the pool.
+        max_chunk_gap: Maximum allowed `chunk_index` delta between adjacent chunks.
+
+    Returns:
+        True if the window has at least 2 chunks and every adjacent pair is
+        ordered with delta in `[0, max_chunk_gap]`.
+    """
+    if len(candidate_docs) < 2:
+        return False
+
+    if all("chunk_index" in doc.metadata for doc in candidate_docs):
+        indices = [int(doc.metadata["chunk_index"]) for doc in candidate_docs]
+    else:
+        indices = list(candidate_positions)
+
+    return all(0 <= nxt - cur <= max_chunk_gap for cur, nxt in zip(indices, indices[1:]))
+
+
+def _select_multi_context_positions(
+    pool: Sequence[Document],
+    anchor_pos: int,
+    desired_span: int,
+    seen_positions: set[tuple[int, ...]],
+    max_chunk_gap: int = 2,
+) -> Optional[tuple[int, ...]]:
+    """
+    Selects an unseen, chunk-proximate 2-3 chunk window containing `anchor_pos`.
+
+    Tries forward, backward, and (for span 3) centered windows at `desired_span`,
+    then span 2 if `desired_span == 3`, returning None if no proximate window exists.
+    """
+    candidate_spans = [desired_span] + ([2] if desired_span == 3 else [])
+    for span in candidate_spans:
+        if len(pool) < span:
+            continue
+
+        raw_starts = [
+            min(anchor_pos, len(pool) - span),
+            anchor_pos - span + 1,
+        ]
+        if span == 3:
+            raw_starts.append(anchor_pos - 1)
+
+        tried_starts: set[int] = set()
+        for start in raw_starts:
+            if start < 0 or start + span > len(pool) or start in tried_starts:
+                continue
+            tried_starts.add(start)
+            positions = tuple(range(start, start + span))
+            if positions in seen_positions:
+                continue
+            docs = [pool[pos] for pos in positions]
+            if _is_proximate_window(docs, positions, max_chunk_gap=max_chunk_gap):
+                return positions
+    return None
+
+
 def sample_chunk_groups(
     chunks: Sequence[Document],
     num_samples: int = DEFAULT_EVAL_NUM_SAMPLES,
@@ -262,7 +333,7 @@ def sample_chunk_groups(
         "multi_context_reasoning",
     )
     groups: List[tuple[List[Document], str]] = []
-    seen_chunk_keys: set[tuple[int, ...]] = set()
+    seen_positions: set[tuple[int, ...]] = set()
     multi_count = 0
 
     for idx, anchor_pos in enumerate(stratified_positions):
@@ -270,24 +341,27 @@ def sample_chunk_groups(
             break
 
         target_type = question_cycle[idx % len(question_cycle)]
+        selected_positions: Optional[tuple[int, ...]] = None
         if target_type == "multi_context_reasoning":
-            span = 3 if (len(pool) >= 3 and multi_count % 2 == 1) else 2
-            start_pos = min(anchor_pos, len(pool) - span)
-            selected_docs = [pool[pos] for pos in range(start_pos, start_pos + span)]
-            multi_count += 1
-        else:
-            selected_docs = [pool[anchor_pos]]
+            desired_span = 3 if (len(pool) >= 3 and multi_count % 2 == 1) else 2
+            selected_positions = _select_multi_context_positions(
+                pool=pool,
+                anchor_pos=anchor_pos,
+                desired_span=desired_span,
+                seen_positions=seen_positions,
+            )
+            if selected_positions is not None:
+                multi_count += 1
+            else:
+                target_type = "single_hop_factual"
 
-        sig = tuple(int(doc.metadata.get("chunk_index", 1)) for doc in selected_docs)
-        if sig in seen_chunk_keys:
-            # Fall back to single chunk if multi-context window collided
-            selected_docs = [pool[anchor_pos]]
-            target_type = "single_hop_factual"
-            sig = tuple(int(doc.metadata.get("chunk_index", 1)) for doc in selected_docs)
-            if sig in seen_chunk_keys:
+        if selected_positions is None:
+            selected_positions = (anchor_pos,)
+            if selected_positions in seen_positions:
                 continue
 
-        seen_chunk_keys.add(sig)
+        seen_positions.add(selected_positions)
+        selected_docs = [pool[pos] for pos in selected_positions]
         groups.append((selected_docs, target_type))
 
     # Keep deterministic document order for clean reading/diffing

@@ -14,8 +14,8 @@ Requirements for the `v0.5` **RAGAS Automated Evaluation Pipeline** milestone. E
 
 ### Automated Scoring Suite
 
-- [ ] **EVAL-03**: Automated evaluation runner computes RAGAS *Faithfulness*, *Answer Relevance*, *Context Recall*, and *Context Precision* scores against Vidya's retrieval and Gemini synthesis pipeline.
-- [ ] **EVAL-04**: Evaluation suite produces per-sample diagnostics and aggregate score summaries supporting comparison across retrieval modes (dense-only vs. hybrid BM25+RRF vs. FlashRank reranked).
+- [x] **EVAL-03**: Automated evaluation runner computes RAGAS *Faithfulness*, *Answer Relevance*, *Context Recall*, and *Context Precision* scores against Vidya's retrieval and Gemini synthesis pipeline.
+- [x] **EVAL-04**: Evaluation suite produces per-sample diagnostics and aggregate score summaries supporting comparison across retrieval modes (dense-only vs. hybrid BM25+RRF vs. FlashRank reranked).
 
 ### Regression Benchmarking
 
@@ -50,8 +50,8 @@ Deferred beyond `v0.5` per `PROGRESS.md` roadmap:
 |-------------|-------|--------|
 | EVAL-01 | Phase 2 | Complete |
 | EVAL-02 | Phase 2 | Complete |
-| EVAL-03 | Phase 3 | Pending |
-| EVAL-04 | Phase 3 | Pending |
+| EVAL-03 | Phase 3 | Complete |
+| EVAL-04 | Phase 3 | Complete |
 | EVAL-05 | Phase 4 | Pending |
 | EVAL-06 | Phase 4 | Pending |
 

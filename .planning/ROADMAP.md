@@ -53,14 +53,14 @@ Plans:
   1. Evaluation runner executes Vidya's retrieval and synthesis chain over the synthetic QA dataset and computes all four RAGAS metrics.
   2. Output includes per-question diagnostic scores and aggregate summary metrics.
   3. Scoring supports comparing dense-only, hybrid BM25+RRF, and FlashRank-reranked configurations.
-**Plans:** 1/2 plans executed
+**Plans:** 2/2 plans executed
 
 Plans:
 **Wave 1**
 - [x] 03-01-PLAN.md — Gate & install `ragas>=0.4.0,<0.5.0`, configure Phase 3 paths/constants (`src/config.py`, `.gitignore`), and build end-to-end scoring tracer (`src/eval_scoring.py` + offline `tests/test_eval_scoring.py`)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 03-02-PLAN.md — Expand `src/eval_scoring.py` to 3-mode comparison, multi-level aggregations, Free Tier resilience, and full CLI, plus live PQC baseline scoring run
+- [x] 03-02-PLAN.md — Expand `src/eval_scoring.py` to 3-mode comparison, multi-level aggregations, Free Tier resilience, and full CLI, plus live PQC baseline scoring run
 
 #### Phase 4: Regression Benchmarking
 **Goal**: Establish a CI-integrated regression benchmark harness that blocks retrieval or grounding quality degradation across chunking, prompt, or model updates.
@@ -84,5 +84,5 @@ Phases execute in numeric order: 2 → 3 → 4
 |-------|-----------|----------------|--------|-----------|
 | 1. Hybrid Search & Retrieval Augmentation | v0.4 | 1/1 | Complete | 2026-11-30 |
 | 2. Synthetic QA Dataset Generation | v0.5 | 1/1 | Complete    | 2026-12-07 |
-| 3. Automated Scoring Suite | v0.5 | 1/2 | In Progress | - |
+| 3. Automated Scoring Suite | v0.5 | 2/2 | In Progress | - |
 | 4. Regression Benchmarking | v0.5 | 0/TBD | Not started | - |

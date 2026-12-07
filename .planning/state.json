@@ -16,7 +16,7 @@
     {
       "number": "3",
       "name": "Automated Scoring Suite",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "number": "4",
@@ -26,8 +26,8 @@
   ],
   "next": {
     "command": "/gsd-progress --next",
-    "label": "Advance to the next step (plan phase 3)",
-    "reason": "Phase 2 of 3 — needs a plan"
+    "label": "Advance to the next step",
+    "reason": "Phase 2 of 3 · 33% · executing"
   },
-  "updated_at": "2026-12-06T20:16:53.681Z"
+  "updated_at": "2026-12-07T16:26:48.749Z"
 }

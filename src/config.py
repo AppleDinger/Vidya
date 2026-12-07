@@ -15,12 +15,15 @@ DATA_DIR = BASE_DIR / "data"
 CHROMA_DIR = DATA_DIR / "chroma_db"
 UPLOADS_DIR = DATA_DIR / "uploads"
 EVAL_DATASETS_DIR = DATA_DIR / "eval_datasets"
+EVAL_RESULTS_DIR = DATA_DIR / "eval_results"
+EVAL_CHROMA_DIR = DATA_DIR / "eval_chroma_db"
 
 # Ensure data directories exist
 DATA_DIR.mkdir(exist_ok=True)
 CHROMA_DIR.mkdir(exist_ok=True)
 UPLOADS_DIR.mkdir(exist_ok=True)
 EVAL_DATASETS_DIR.mkdir(exist_ok=True)
+EVAL_RESULTS_DIR.mkdir(exist_ok=True)
 
 # Load environment variables from .env file
 load_dotenv(dotenv_path=BASE_DIR / ".env")
@@ -82,6 +85,18 @@ DEFAULT_EVAL_MIN_CHUNK_CHARS = 150
 DEFAULT_EVAL_REQUEST_DELAY_SECONDS = 6.5
 DEFAULT_EVAL_MAX_RETRIES = 3
 DEFAULT_EVAL_SCHEMA_VERSION = "1.0"
+
+# Automated RAGAS Scoring Suite Parameters (Phase 3 / v0.5.0)
+DEFAULT_EVAL_DATASET_PATH = EVAL_DATASETS_DIR / "Partially_Hybrid_PQC_Auth_qa.jsonl"
+DEFAULT_EVAL_MAX_WORKERS = 1
+DEFAULT_EVAL_RAGAS_TIMEOUT = 180
+DEFAULT_EVAL_RAGAS_MAX_RETRIES = 5
+DEFAULT_EVAL_RAGAS_MAX_WAIT = 60
+EVAL_RETRIEVAL_MODES = {
+    "dense_only": {"use_hybrid": False, "use_reranker": False},
+    "hybrid_rrf": {"use_hybrid": True, "use_reranker": False},
+    "hybrid_reranked": {"use_hybrid": True, "use_reranker": True},
+}
 
 
 def get_active_api_key() -> str:

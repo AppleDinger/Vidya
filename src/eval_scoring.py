@@ -305,7 +305,7 @@ def _build_ragas_metrics() -> List[Any]:
     """Instantiates the 4 reference-grounded RAGAS 0.4.x evaluation metrics."""
     return [
         Faithfulness(),
-        AnswerRelevancy(),
+        AnswerRelevancy(strictness=1),
         ContextRecall(),
         ContextPrecision(),
     ]

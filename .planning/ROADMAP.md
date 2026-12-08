@@ -70,10 +70,11 @@ Plans:
   1. Benchmark harness compares current RAGAS scores against configurable baseline thresholds and exits non-zero on regression.
   2. Automated test/CI workflow executes offline structural checks cleanly without leaking secrets and supports live/manual evaluation runs when `GEMINI_API_KEY` is configured.
   3. Benchmark results and threshold rules are documented for repeatable use prior to `v0.6` deployment.
-**Plans**: TBD
+**Plans**: 1/2 plans executed
 
 Plans:
-- [ ] 04-01: TBD
+- [ ] 04-02-PLAN.md
+- [x] 04-01: TBD
 
 ## Progress
 
@@ -85,4 +86,4 @@ Phases execute in numeric order: 2 → 3 → 4
 | 1. Hybrid Search & Retrieval Augmentation | v0.4 | 1/1 | Complete | 2026-11-30 |
 | 2. Synthetic QA Dataset Generation | v0.5 | 1/1 | Complete    | 2026-12-07 |
 | 3. Automated Scoring Suite | v0.5 | 2/2 | Complete    | 2026-12-07 |
-| 4. Regression Benchmarking | v0.5 | 0/TBD | Not started | - |
+| 4. Regression Benchmarking | v0.5 | 1/2 | In Progress | - |

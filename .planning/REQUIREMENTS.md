@@ -19,7 +19,7 @@ Requirements for the `v0.5` **RAGAS Automated Evaluation Pipeline** milestone. E
 
 ### Regression Benchmarking
 
-- [ ] **EVAL-05**: Regression benchmark harness enforces configurable minimum RAGAS metric thresholds to detect retrieval or grounding degradation across chunking, prompt, or model changes.
+- [x] **EVAL-05**: Regression benchmark harness enforces configurable minimum RAGAS metric thresholds to detect retrieval or grounding degradation across chunking, prompt, or model changes.
 - [ ] **EVAL-06**: CI-integrated test/benchmark workflow runs deterministic offline validation plus threshold checks and reports clear pass/fail exit codes.
 
 ## Future Requirements
@@ -52,7 +52,7 @@ Deferred beyond `v0.5` per `PROGRESS.md` roadmap:
 | EVAL-02 | Phase 2 | Complete |
 | EVAL-03 | Phase 3 | Complete |
 | EVAL-04 | Phase 3 | Complete |
-| EVAL-05 | Phase 4 | Pending |
+| EVAL-05 | Phase 4 | Complete |
 | EVAL-06 | Phase 4 | Pending |
 
 **Coverage:**

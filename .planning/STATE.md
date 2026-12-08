@@ -5,17 +5,17 @@ milestone_name: RAGAS Automated Evaluation Pipeline
 current_phase: 04
 current_phase_name: Regression Benchmarking
 status: executing
-stopped_at: Phase 04 context gathered
-last_updated: "2026-12-08T11:39:42.062Z"
-last_activity: 2026-12-07
-last_activity_desc: Phase 03 complete, transitioned to Phase 4
-state_head: 6da3cd2d42ac5abfe7a2fd4bf36dcc5e5af353ff
+stopped_at: Completed 04-01-PLAN.md
+last_updated: "2026-12-08T12:36:50.878Z"
+last_activity: 2026-12-08
+last_activity_desc: Phase 04 execution started
+state_head: 95ecb4cc790ee98fecc0f70c1b04bc6b2fd1a224
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 5
-  completed_plans: 3
-  percent: 60
+  completed_plans: 4
+  percent: 67
 ---
 
 # Project State
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-07)
 
 **Core value:** Verifiable, citation-backed document intelligence with strict anti-hallucination guardrails.
-**Current focus:** Phase 03 — Automated Scoring Suite
+**Current focus:** Phase 04 — Regression Benchmarking
 
 ## Current Position
 
-Phase: 04 (Regression Benchmarking) — READY TO EXECUTE
-Plan: Not started
+Phase: 04 (Regression Benchmarking) — EXECUTING
+Plan: 2 of 2
 Status: Ready to execute
-Last activity: 2026-12-07 — Phase 03 complete, transitioned to Phase 4
+Last activity: 2026-12-08 — Phase 04 execution started
 
-Progress: [██████░░░░] 60%
+Progress: [███████░░░] 67%
 
 ## Performance Metrics
 
@@ -63,6 +63,7 @@ Progress: [██████░░░░] 60%
 | Phase 02 P01 | 8 min | 3 tasks | 5 files |
 | Phase 03 P01 | 6 min | 2 tasks | 5 files |
 | Phase 03 P02 | 88 min | 2 tasks | 4 files |
+| Phase 04 P01 | 6 min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -78,6 +79,7 @@ Recent decisions affecting current work:
 - [Phase 03]: Pinned ragas>=0.4.0,<0.5.0 (0.4.4) and imported metrics from ragas.metrics for evaluate() compatibility
 - [Phase 03]: Isolated evaluation ChromaDB in data/eval_chroma_db/ with .eval_index_meta.json reuse guard
 - [Phase 03]: Configured AnswerRelevancy(strictness=1) for Gemini single-candidate compatibility
+- [Phase 04]: Calibrated per-mode DEFAULT_EVAL_THRESHOLDS against Phase 3 PQC baseline and gated metric validity via valid_ratio >= 0.75
 
 ### Pending Todos
 
@@ -96,6 +98,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-08T11:27:41.215Z
-Stopped at: Phase 04 context gathered
-Resume file: .planning/phases/04-regression-benchmarking/04-CONTEXT.md
+Last session: 2026-12-08T12:36:50.074Z
+Stopped at: Completed 04-01-PLAN.md
+Resume file: None

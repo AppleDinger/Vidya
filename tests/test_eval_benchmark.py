@@ -7,10 +7,13 @@ atomic JSON/Markdown reporting, threshold overrides, mode filtering, and
 --live API key gating + secret redaction) completely offline.
 """
 
+import io
 import json
 import sys
 import tempfile
+from contextlib import redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
 # Ensure root directory is on PYTHONPATH
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -105,6 +108,226 @@ def test_tracer_regression_fails():
     print("      Regression failure tracer passed.")
 
 
+def test_thresholds_override_and_validation():
+    print("[4/9] Verifying load_thresholds_override() merge and validation...")
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp_path = Path(tmpdir)
+        valid_path = tmp_path / "thresholds_valid.json"
+        valid_path.write_text(
+            json.dumps({"hybrid_reranked": {"context_precision": 0.72}}),
+            encoding="utf-8",
+        )
+        merged = eval_benchmark.load_thresholds_override(valid_path)
+        assert merged["hybrid_reranked"]["context_precision"] == 0.72
+        assert merged["hybrid_reranked"]["faithfulness"] == config.DEFAULT_EVAL_THRESHOLDS["hybrid_reranked"]["faithfulness"]
+        assert merged["dense_only"]["faithfulness"] == config.DEFAULT_EVAL_THRESHOLDS["dense_only"]["faithfulness"]
+
+        invalid_cases = [
+            json.dumps(["not", "a", "dict"]),
+            json.dumps({"dense_only": "not_a_dict"}),
+            json.dumps({"dense_only": {"faithfulness": True}}),
+            json.dumps({"dense_only": {"faithfulness": "0.85"}}),
+            json.dumps({"dense_only": {"faithfulness": -0.1}}),
+            json.dumps({"dense_only": {"faithfulness": 1.2}}),
+        ]
+        for idx, raw in enumerate(invalid_cases):
+            bad_path = tmp_path / f"bad_{idx}.json"
+            bad_path.write_text(raw, encoding="utf-8")
+            raised = False
+            try:
+                eval_benchmark.load_thresholds_override(bad_path)
+            except ValueError:
+                raised = True
+            assert raised, f"Expected ValueError for invalid thresholds case {idx}: {raw}"
+    print("      Threshold override merge and validation verified.")
+
+
+def test_modes_filtering_and_unknown_mode():
+    print("[5/9] Verifying --modes subset filtering and unknown mode rejection...")
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp_path = Path(tmpdir)
+        out_json = tmp_path / "subset_benchmark_report.json"
+
+        exit_code = eval_benchmark.main([
+            "--report", str(config.DEFAULT_EVAL_BASELINE_REPORT_PATH),
+            "--baseline", str(config.DEFAULT_EVAL_BASELINE_REPORT_PATH),
+            "--modes", "dense_only,hybrid_rrf",
+            "--output", str(out_json),
+        ])
+        assert exit_code == 0
+        parsed = json.loads(out_json.read_text(encoding="utf-8"))
+        assert parsed["modes_checked"] == ["dense_only", "hybrid_rrf"]
+        assert parsed["total_checks"] == 8
+
+        bad_exit = eval_benchmark.main([
+            "--report", str(config.DEFAULT_EVAL_BASELINE_REPORT_PATH),
+            "--modes", "dense_only,unknown_mode",
+            "--output", str(tmp_path / "bad_modes.json"),
+        ])
+        assert bad_exit == 1
+    print("      Mode subset filtering and unknown mode rejection verified.")
+
+
+def test_relative_drop_regression_fails():
+    print("[6/9] Verifying relative-drop regression fails even above floor...")
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp_path = Path(tmpdir)
+        cand_path = tmp_path / "cand_drop.json"
+        out_json = tmp_path / "drop_benchmark_report.json"
+
+        payload = json.loads(
+            config.DEFAULT_EVAL_BASELINE_REPORT_PATH.read_text(encoding="utf-8")
+        )
+        # hybrid_rrf faithfulness baseline is 1.0000, floor is 0.90.
+        # Setting actual to 0.92 passes floor (>= 0.90) but drops -0.08 (< -0.05).
+        payload["summaries"]["hybrid_rrf"]["metrics"]["faithfulness"]["mean"] = 0.92
+        cand_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+
+        exit_code = eval_benchmark.main([
+            "--report", str(cand_path),
+            "--baseline", str(config.DEFAULT_EVAL_BASELINE_REPORT_PATH),
+            "--output", str(out_json),
+        ])
+        assert exit_code == 1
+        parsed = json.loads(out_json.read_text(encoding="utf-8"))
+        assert parsed["passed"] is False
+        failed = [c for c in parsed["checks"] if not c["passed"]]
+        assert len(failed) == 1
+        assert failed[0]["mode"] == "hybrid_rrf"
+        assert failed[0]["metric"] == "faithfulness"
+        assert "regression delta" in failed[0]["reason"]
+    print("      Relative-drop regression failure verified.")
+
+
+def test_valid_ratio_gating():
+    print("[7/9] Verifying min_valid_ratio gating...")
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp_path = Path(tmpdir)
+        cand_path = tmp_path / "cand_ratio.json"
+        out_json = tmp_path / "ratio_benchmark_report.json"
+
+        payload = json.loads(
+            config.DEFAULT_EVAL_BASELINE_REPORT_PATH.read_text(encoding="utf-8")
+        )
+        # Keep mean high (0.95) but drop valid_count to 6/12 = 0.50 < 0.75
+        payload["summaries"]["dense_only"]["metrics"]["faithfulness"]["mean"] = 0.95
+        payload["summaries"]["dense_only"]["metrics"]["faithfulness"]["valid_count"] = 6
+        payload["summaries"]["dense_only"]["metrics"]["faithfulness"]["failed_count"] = 6
+        cand_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+
+        exit_code = eval_benchmark.main([
+            "--report", str(cand_path),
+            "--baseline", str(config.DEFAULT_EVAL_BASELINE_REPORT_PATH),
+            "--output", str(out_json),
+        ])
+        assert exit_code == 1
+        parsed = json.loads(out_json.read_text(encoding="utf-8"))
+        failed = [c for c in parsed["checks"] if not c["passed"]]
+        assert len(failed) == 1
+        assert "valid_ratio" in failed[0]["reason"]
+    print("      min_valid_ratio gating verified.")
+
+
+def test_cli_bounds_and_floor_only_baseline():
+    print("[8/9] Verifying CLI bounds validation and --baseline none floor-only mode...")
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp_path = Path(tmpdir)
+        out_json = tmp_path / "floor_only_benchmark_report.json"
+
+        assert eval_benchmark.main([
+            "--report", str(config.DEFAULT_EVAL_BASELINE_REPORT_PATH),
+            "--min-valid-ratio", "0",
+            "--output", str(tmp_path / "b1.json"),
+        ]) == 1
+        assert eval_benchmark.main([
+            "--report", str(config.DEFAULT_EVAL_BASELINE_REPORT_PATH),
+            "--min-valid-ratio", "1.5",
+            "--output", str(tmp_path / "b2.json"),
+        ]) == 1
+        assert eval_benchmark.main([
+            "--report", str(config.DEFAULT_EVAL_BASELINE_REPORT_PATH),
+            "--max-regression", "-0.1",
+            "--output", str(tmp_path / "b3.json"),
+        ]) == 1
+        assert eval_benchmark.main([
+            "--report", str(config.DEFAULT_EVAL_BASELINE_REPORT_PATH),
+            "--baseline", str(tmp_path / "nonexistent_baseline.json"),
+            "--output", str(tmp_path / "b4.json"),
+        ]) == 1
+
+        # --baseline none runs floor-only checks with delta=None
+        exit_code = eval_benchmark.main([
+            "--report", str(config.DEFAULT_EVAL_BASELINE_REPORT_PATH),
+            "--baseline", "none",
+            "--output", str(out_json),
+        ])
+        assert exit_code == 0
+        parsed = json.loads(out_json.read_text(encoding="utf-8"))
+        assert parsed["baseline_path"] is None
+        assert all(c["baseline"] is None and c["delta"] is None for c in parsed["checks"])
+    print("      CLI bounds validation and floor-only mode verified.")
+
+
+def test_live_gating_and_secret_redaction():
+    print("[9/9] Verifying --live API key gating, mocked delegation, and secret redaction...")
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp_path = Path(tmpdir)
+        out_json = tmp_path / "live_benchmark_report.json"
+
+        # 1. Unconfigured API key must fail before calling run_evaluation()
+        with patch.object(eval_benchmark, "is_api_key_configured", return_value=False), \
+             patch.object(eval_benchmark, "run_evaluation") as mock_run:
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                exit_code = eval_benchmark.main([
+                    "--live",
+                    "--baseline", str(config.DEFAULT_EVAL_BASELINE_REPORT_PATH),
+                    "--output", str(out_json),
+                ])
+            assert exit_code == 1
+            assert not mock_run.called, "run_evaluation() must not be called when API key is unconfigured"
+            assert "GEMINI_API_KEY" in buf.getvalue()
+
+        # 2. Configured API key delegates to run_evaluation() and evaluates the returned report
+        baseline_report = eval_benchmark.load_eval_report(config.DEFAULT_EVAL_BASELINE_REPORT_PATH)
+        with patch.object(eval_benchmark, "is_api_key_configured", return_value=True), \
+             patch.object(
+                 eval_benchmark,
+                 "run_evaluation",
+                 return_value=(baseline_report, tmp_path / "live_eval.json", tmp_path / "live_eval.md"),
+             ) as mock_run:
+            exit_code = eval_benchmark.main([
+                "--live",
+                "--max-samples", "2",
+                "--k", "4",
+                "--baseline", str(config.DEFAULT_EVAL_BASELINE_REPORT_PATH),
+                "--output", str(out_json),
+            ])
+            assert exit_code == 0
+            assert mock_run.called
+            assert out_json.exists()
+
+        # 3. Secrets in exception messages must be redacted
+        with patch.object(eval_benchmark, "is_api_key_configured", return_value=True), \
+             patch.object(
+                 eval_benchmark,
+                 "run_evaluation",
+                 side_effect=RuntimeError("Auth failed for AIzaSyFakeKey1234567890 and GEMINI_API_KEY=secret_tok_99"),
+             ):
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                exit_code = eval_benchmark.main([
+                    "--live",
+                    "--output", str(out_json),
+                ])
+            output = buf.getvalue()
+            assert exit_code == 1
+            assert "AIzaSyFakeKey1234567890" not in output
+            assert "secret_tok_99" not in output
+            assert "[REDACTED]" in output
+    print("      --live gating, mocked delegation, and secret redaction verified.")
+
+
 if __name__ == "__main__":
     print("========================================")
     print("Running Vidya Regression Benchmark Tests")
@@ -113,6 +336,12 @@ if __name__ == "__main__":
         test_config_constants()
         test_tracer_baseline_passes()
         test_tracer_regression_fails()
+        test_thresholds_override_and_validation()
+        test_modes_filtering_and_unknown_mode()
+        test_relative_drop_regression_fails()
+        test_valid_ratio_gating()
+        test_cli_bounds_and_floor_only_baseline()
+        test_live_gating_and_secret_redaction()
         print("\nAll regression benchmark tests passed successfully!")
     except Exception as exc:
         print(f"\nRegression benchmark test failed: {exc}")

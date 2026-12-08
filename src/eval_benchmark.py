@@ -7,6 +7,7 @@ ratios, persisting atomic strict-JSON and Markdown benchmark reports.
 """
 
 import argparse
+import copy
 from datetime import datetime, timezone
 import json
 import math
@@ -24,10 +25,15 @@ from pydantic import BaseModel
 from src.config import (
     DEFAULT_EVAL_BASELINE_REPORT_PATH,
     DEFAULT_EVAL_BENCHMARK_REPORT_PATH,
+    DEFAULT_EVAL_DATASET_PATH,
     DEFAULT_EVAL_MAX_REGRESSION_DELTA,
     DEFAULT_EVAL_MIN_VALID_RATIO,
     DEFAULT_EVAL_SCHEMA_VERSION,
     DEFAULT_EVAL_THRESHOLDS,
+    DEFAULT_LLM_MODEL,
+    DEFAULT_RETRIEVAL_K,
+    EVAL_CHROMA_DIR,
+    EVAL_RETRIEVAL_MODES,
     is_api_key_configured,
 )
 from src.eval_dataset import _atomic_write_text, _to_repo_posix_path
@@ -79,6 +85,58 @@ def load_eval_report(report_path: str | Path) -> EvalReport:
     if not path.exists():
         raise FileNotFoundError(f"Evaluation report does not exist: {path}")
     return EvalReport.model_validate_json(path.read_text(encoding="utf-8"))
+
+
+def load_thresholds_override(thresholds_path: str | Path) -> Dict[str, Dict[str, float]]:
+    """
+    Loads a JSON thresholds override file, validates structure and numeric bounds
+    in [0.0, 1.0], and merges onto a deep copy of `DEFAULT_EVAL_THRESHOLDS`.
+    """
+    path = Path(thresholds_path)
+    if not path.exists():
+        raise FileNotFoundError(f"Thresholds override file does not exist: {path}")
+
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"Invalid JSON in thresholds override file {path}: {exc}") from exc
+
+    if not isinstance(raw, dict):
+        raise ValueError("Thresholds override JSON must be a top-level object mapping mode -> metrics.")
+
+    merged = copy.deepcopy(DEFAULT_EVAL_THRESHOLDS)
+    for mode, metric_map in raw.items():
+        if not isinstance(mode, str) or not isinstance(metric_map, dict):
+            raise ValueError(
+                f"Thresholds entry for mode '{mode}' must be an object mapping metric -> float."
+            )
+        target_mode = merged.setdefault(mode, {})
+        for metric, value in metric_map.items():
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise ValueError(
+                    f"Threshold for {mode}.{metric} must be a number in [0.0, 1.0], got {type(value).__name__}"
+                )
+            numeric = float(value)
+            if math.isnan(numeric) or math.isinf(numeric) or numeric < 0.0 or numeric > 1.0:
+                raise ValueError(
+                    f"Threshold for {mode}.{metric} must be a finite number in [0.0, 1.0], got {value}"
+                )
+            target_mode[str(metric)] = round(numeric, 6)
+
+    return merged
+
+
+def _parse_modes_arg(raw_modes: Optional[Sequence[str]]) -> Optional[List[str]]:
+    """Parses space- or comma-separated mode tokens from CLI arguments."""
+    if not raw_modes:
+        return None
+    parsed: List[str] = []
+    for token in raw_modes:
+        for part in token.split(","):
+            cleaned = part.strip()
+            if cleaned:
+                parsed.append(cleaned)
+    return parsed or None
 
 
 def _validate_gate_bounds(max_regression_delta: float, min_valid_ratio: float) -> None:
@@ -323,10 +381,114 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         default=DEFAULT_EVAL_MIN_VALID_RATIO,
         help="Minimum required valid_count / total_count ratio per metric in (0.0, 1.0].",
     )
+    parser.add_argument(
+        "--thresholds",
+        type=str,
+        default=None,
+        help="Optional JSON file overriding DEFAULT_EVAL_THRESHOLDS.",
+    )
+    parser.add_argument(
+        "--modes",
+        nargs="+",
+        default=None,
+        help=f"Optional subset of retrieval modes to check ({', '.join(EVAL_RETRIEVAL_MODES.keys())}).",
+    )
+    parser.add_argument(
+        "--live",
+        action="store_true",
+        help="Run live RAGAS evaluation via run_evaluation() before benchmark gating (requires GEMINI_API_KEY).",
+    )
+    parser.add_argument(
+        "--dataset",
+        type=str,
+        default=str(DEFAULT_EVAL_DATASET_PATH),
+        help="Path to the synthetic QA evaluation JSONL dataset (used with --live).",
+    )
+    parser.add_argument(
+        "--max-samples",
+        type=int,
+        default=None,
+        help="Maximum number of QA samples to evaluate (used with --live).",
+    )
+    parser.add_argument(
+        "--k",
+        "--retrieval-k",
+        dest="k",
+        type=int,
+        default=DEFAULT_RETRIEVAL_K,
+        help="Number of chunks retrieved per query (used with --live).",
+    )
+    parser.add_argument(
+        "--judge-model",
+        type=str,
+        default=DEFAULT_LLM_MODEL,
+        help="Gemini model used for RAG inference and RAGAS judging (used with --live).",
+    )
+    parser.add_argument(
+        "--pdf",
+        type=str,
+        default=None,
+        help="Optional override path to source PDF (used with --live).",
+    )
+    parser.add_argument(
+        "--chroma-dir",
+        type=str,
+        default=str(EVAL_CHROMA_DIR),
+        help="Isolated ChromaDB directory for evaluation indexing (used with --live).",
+    )
+    parser.add_argument(
+        "--rebuild-index",
+        action="store_true",
+        help="Force rebuild of the isolated evaluation ChromaDB index (used with --live).",
+    )
     args = parser.parse_args(argv)
 
     try:
-        candidate = load_eval_report(args.report)
+        _validate_gate_bounds(args.max_regression, args.min_valid_ratio)
+        thresholds = (
+            load_thresholds_override(args.thresholds)
+            if args.thresholds
+            else None
+        )
+        selected_modes = _parse_modes_arg(args.modes)
+
+        if args.live:
+            if not is_api_key_configured():
+                raise RuntimeError(
+                    "GEMINI_API_KEY (or GOOGLE_API_KEY) is not configured. "
+                    "Set GEMINI_API_KEY in .env or environment variables before running --live benchmark evaluation."
+                )
+            live_modes = selected_modes or list(EVAL_RETRIEVAL_MODES.keys())
+            invalid_live_modes = [m for m in live_modes if m not in EVAL_RETRIEVAL_MODES]
+            if invalid_live_modes:
+                raise ValueError(
+                    f"Unknown retrieval mode(s): {invalid_live_modes}. "
+                    f"Valid modes: {list(EVAL_RETRIEVAL_MODES.keys())}"
+                )
+            candidate, live_json_path, _ = run_evaluation(
+                dataset_path=args.dataset,
+                modes=live_modes,
+                max_samples=args.max_samples,
+                retrieval_k=args.k,
+                judge_model=args.judge_model,
+                pdf_path=args.pdf,
+                chroma_dir=args.chroma_dir,
+                rebuild_index=args.rebuild_index,
+            )
+            report_path: str | Path = live_json_path
+        else:
+            candidate = load_eval_report(args.report)
+            report_path = args.report
+
+        if selected_modes:
+            available_modes = set(candidate.modes_evaluated) | set(candidate.summaries.keys())
+            unknown_modes = [m for m in selected_modes if m not in available_modes]
+            if unknown_modes:
+                raise ValueError(
+                    f"Unknown or unevaluated retrieval mode(s): {unknown_modes}. "
+                    f"Available modes: {sorted(available_modes)}"
+                )
+
         baseline_arg = (args.baseline or "").strip()
         if baseline_arg.lower() in {"", "none"}:
             baseline = None
@@ -337,9 +499,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
         report = evaluate_benchmark(
             candidate=candidate,
-            report_path=args.report,
+            report_path=report_path,
             baseline=baseline,
             baseline_path=baseline_path,
+            thresholds=thresholds,
+            modes=selected_modes,
             max_regression_delta=args.max_regression,
             min_valid_ratio=args.min_valid_ratio,
         )

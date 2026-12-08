@@ -30,7 +30,7 @@ Plans:
 
 - [x] **Phase 2: Synthetic QA Dataset Generation** - Automatic generation of reproducible question-answer-ground-truth pairs from representative technical PDFs (completed 2026-12-07)
 - [x] **Phase 3: Automated Scoring Suite** - Empirical RAGAS evaluation of Faithfulness, Answer Relevance, Context Recall, and Context Precision (completed 2026-12-07)
-- [ ] **Phase 4: Regression Benchmarking** - CI-integrated threshold harness preventing retrieval or grounding degradation during chunking or model updates
+- [x] **Phase 4: Regression Benchmarking** - CI-integrated threshold harness preventing retrieval or grounding degradation during chunking or model updates (completed 2026-12-08)
 
 #### Phase 2: Synthetic QA Dataset Generation
 **Goal**: Automatically generate reproducible synthetic question-answer evaluation datasets with page lineage from representative technical PDFs.
@@ -70,7 +70,7 @@ Plans:
   1. Benchmark harness compares current RAGAS scores against configurable baseline thresholds and exits non-zero on regression.
   2. Automated test/CI workflow executes offline structural checks cleanly without leaking secrets and supports live/manual evaluation runs when `GEMINI_API_KEY` is configured.
   3. Benchmark results and threshold rules are documented for repeatable use prior to `v0.6` deployment.
-**Plans**: 2/2 plans executed
+**Plans**: 2/2 plans complete
 
 Plans:
 - [x] 04-02-PLAN.md
@@ -86,4 +86,4 @@ Phases execute in numeric order: 2 → 3 → 4
 | 1. Hybrid Search & Retrieval Augmentation | v0.4 | 1/1 | Complete | 2026-11-30 |
 | 2. Synthetic QA Dataset Generation | v0.5 | 1/1 | Complete    | 2026-12-07 |
 | 3. Automated Scoring Suite | v0.5 | 2/2 | Complete    | 2026-12-07 |
-| 4. Regression Benchmarking | v0.5 | 2/2 | In Progress | - |
+| 4. Regression Benchmarking | v0.5 | 2/2 | Complete    | 2026-12-08 |

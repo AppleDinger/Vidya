@@ -4,17 +4,17 @@ milestone: v0.5
 milestone_name: RAGAS Automated Evaluation Pipeline
 current_phase: 04
 current_phase_name: Regression Benchmarking
-status: executing
-stopped_at: Completed 04-01-PLAN.md
-last_updated: "2026-12-08T12:36:50.878Z"
+status: verifying
+stopped_at: Completed 04-02-PLAN.md
+last_updated: "2026-12-08T12:41:51.030Z"
 last_activity: 2026-12-08
 last_activity_desc: Phase 04 execution started
-state_head: 95ecb4cc790ee98fecc0f70c1b04bc6b2fd1a224
+state_head: 6822fe99a042e6e0be09675c64eb6e2c6c7010af
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 5
-  completed_plans: 4
+  completed_plans: 5
   percent: 67
 ---
 
@@ -31,7 +31,7 @@ See: .planning/PROJECT.md (updated 2026-12-07)
 
 Phase: 04 (Regression Benchmarking) — EXECUTING
 Plan: 2 of 2
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-12-08 — Phase 04 execution started
 
 Progress: [███████░░░] 67%
@@ -64,6 +64,7 @@ Progress: [███████░░░] 67%
 | Phase 03 P01 | 6 min | 2 tasks | 5 files |
 | Phase 03 P02 | 88 min | 2 tasks | 4 files |
 | Phase 04 P01 | 6 min | 2 tasks | 3 files |
+| Phase 04 P02 | 3 min | 2 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -80,6 +81,7 @@ Recent decisions affecting current work:
 - [Phase 03]: Isolated evaluation ChromaDB in data/eval_chroma_db/ with .eval_index_meta.json reuse guard
 - [Phase 03]: Configured AnswerRelevancy(strictness=1) for Gemini single-candidate compatibility
 - [Phase 04]: Calibrated per-mode DEFAULT_EVAL_THRESHOLDS against Phase 3 PQC baseline and gated metric validity via valid_ratio >= 0.75
+- [Phase 04]: Added optional pdf_url input and pre-flight PDF check to live-ragas-benchmark CI job because *.pdf is gitignored
 
 ### Pending Todos
 
@@ -98,6 +100,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-08T12:36:50.074Z
-Stopped at: Completed 04-01-PLAN.md
+Last session: 2026-12-08T12:41:50.170Z
+Stopped at: Completed 04-02-PLAN.md
 Resume file: None

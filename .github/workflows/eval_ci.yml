@@ -1,0 +1,128 @@
+name: Vidya Evaluation & Regression CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      run_live_eval:
+        description: "Run live Gemini RAGAS evaluation (uses GEMINI_API_KEY secret)"
+        type: boolean
+        default: false
+      max_samples:
+        description: "Max QA samples for live evaluation"
+        type: string
+        default: "12"
+      pdf_url:
+        description: "Optional HTTPS URL to download Partially_Hybrid_PQC_Auth.pdf (*.pdf is gitignored)"
+        type: string
+        default: ""
+
+jobs:
+  offline-validation:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+          cache-dependency-path: "requirements.txt"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run offline test suite
+        run: |
+          python tests/test_sanity.py
+          python tests/test_eval_dataset.py
+          python tests/test_eval_scoring.py
+          python tests/test_eval_benchmark.py
+
+      - name: Run baseline threshold benchmark
+        run: |
+          python src/eval_benchmark.py \
+            --report data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json \
+            --baseline data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json \
+            --output "${{ runner.temp }}/eval_benchmark_report.json"
+
+      - name: Upload offline benchmark artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: offline-benchmark-report
+          path: |
+            ${{ runner.temp }}/eval_benchmark_report.json
+            ${{ runner.temp }}/eval_benchmark_summary.md
+
+  live-ragas-benchmark:
+    if: github.event_name == 'workflow_dispatch' && inputs.run_live_eval == true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+          cache-dependency-path: "requirements.txt"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Verify GEMINI_API_KEY secret is configured
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "ERROR: GEMINI_API_KEY repository secret is not configured. Aborting live evaluation."
+            exit 1
+          fi
+          echo "GEMINI_API_KEY secret is present (value redacted)."
+
+      - name: Download or verify target PDF
+        env:
+          PDF_URL: ${{ inputs.pdf_url }}
+        run: |
+          mkdir -p assets
+          if [ -n "$PDF_URL" ]; then
+            curl -fsSL "$PDF_URL" -o assets/Partially_Hybrid_PQC_Auth.pdf
+          fi
+          if [ ! -f assets/Partially_Hybrid_PQC_Auth.pdf ]; then
+            echo "ERROR: assets/Partially_Hybrid_PQC_Auth.pdf not found (*.pdf is gitignored). Provide pdf_url input for live workflow_dispatch runs."
+            exit 1
+          fi
+
+      - name: Run live RAGAS regression benchmark
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python src/eval_benchmark.py \
+            --live \
+            --max-samples "${{ inputs.max_samples }}" \
+            --baseline data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json \
+            --output "${{ runner.temp }}/live_benchmark_report.json"
+
+      - name: Upload live benchmark artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-benchmark-report
+          path: |
+            ${{ runner.temp }}/live_benchmark_report.json
+            ${{ runner.temp }}/live_benchmark_summary.md

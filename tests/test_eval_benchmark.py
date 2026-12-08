@@ -15,6 +15,8 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
+import yaml
+
 # Ensure root directory is on PYTHONPATH
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
@@ -328,6 +330,72 @@ def test_live_gating_and_secret_redaction():
     print("      --live gating, mocked delegation, and secret redaction verified.")
 
 
+def test_ci_workflow_yaml():
+    print("[10/10] Verifying .github/workflows/eval_ci.yml structure and security guards...")
+    workflow_path = PROJECT_ROOT / ".github" / "workflows" / "eval_ci.yml"
+    assert workflow_path.exists(), f"Missing CI workflow: {workflow_path}"
+
+    raw_text = workflow_path.read_text(encoding="utf-8")
+    workflow = yaml.safe_load(raw_text)
+    assert isinstance(workflow, dict), "eval_ci.yml must parse to a YAML mapping"
+
+    # PyYAML 1.1 parses bare `on:` as boolean True
+    triggers = workflow.get("on") or workflow.get(True)
+    assert isinstance(triggers, dict), "eval_ci.yml must define 'on' triggers"
+    assert "push" in triggers, "push trigger missing"
+    assert "pull_request" in triggers, "pull_request trigger missing"
+    assert "workflow_dispatch" in triggers, "workflow_dispatch trigger missing"
+    assert "pull_request_target" not in triggers, "pull_request_target must NOT be used"
+
+    jobs = workflow.get("jobs", {})
+    assert "offline-validation" in jobs, "offline-validation job missing"
+    assert "live-ragas-benchmark" in jobs, "live-ragas-benchmark job missing"
+
+    offline_job = jobs["offline-validation"]
+    offline_serialized = yaml.safe_dump(offline_job)
+    assert "secrets.GEMINI_API_KEY" not in offline_serialized, (
+        "offline-validation must not reference secrets.GEMINI_API_KEY"
+    )
+    setup_steps = [
+        s for s in offline_job.get("steps", [])
+        if str(s.get("uses", "")).startswith("actions/setup-python@")
+    ]
+    assert setup_steps and setup_steps[0].get("with", {}).get("cache") == "pip", (
+        "offline-validation must enable pip caching on actions/setup-python"
+    )
+    offline_runs = "\n".join(str(s.get("run", "")) for s in offline_job.get("steps", []))
+    for script in (
+        "tests/test_sanity.py",
+        "tests/test_eval_dataset.py",
+        "tests/test_eval_scoring.py",
+        "tests/test_eval_benchmark.py",
+        "src/eval_benchmark.py",
+    ):
+        assert script in offline_runs, f"offline-validation must run {script}"
+    assert any(
+        str(s.get("uses", "")).startswith("actions/upload-artifact@")
+        for s in offline_job.get("steps", [])
+    ), "offline-validation must upload benchmark artifacts"
+
+    live_job = jobs["live-ragas-benchmark"]
+    live_if = str(live_job.get("if", ""))
+    assert "workflow_dispatch" in live_if, (
+        "live-ragas-benchmark must be gated on workflow_dispatch"
+    )
+    live_serialized = yaml.safe_dump(live_job)
+    assert "secrets.GEMINI_API_KEY" in live_serialized, (
+        "live-ragas-benchmark must reference secrets.GEMINI_API_KEY"
+    )
+    for line in raw_text.splitlines():
+        if "echo" in line and "$GEMINI_API_KEY" in line:
+            raise AssertionError(f"Workflow must never echo $GEMINI_API_KEY: {line}")
+    assert any(
+        str(s.get("uses", "")).startswith("actions/upload-artifact@")
+        for s in live_job.get("steps", [])
+    ), "live-ragas-benchmark must upload benchmark artifacts"
+    print("      CI workflow YAML structure and security guards verified.")
+
+
 if __name__ == "__main__":
     print("========================================")
     print("Running Vidya Regression Benchmark Tests")
@@ -342,6 +410,7 @@ if __name__ == "__main__":
         test_valid_ratio_gating()
         test_cli_bounds_and_floor_only_baseline()
         test_live_gating_and_secret_redaction()
+        test_ci_workflow_yaml()
         print("\nAll regression benchmark tests passed successfully!")
     except Exception as exc:
         print(f"\nRegression benchmark test failed: {exc}")

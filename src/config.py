@@ -98,6 +98,39 @@ EVAL_RETRIEVAL_MODES = {
     "hybrid_reranked": {"use_hybrid": True, "use_reranker": True},
 }
 
+# Regression Benchmarking Parameters (Phase 4 / v0.5.0)
+DEFAULT_EVAL_BASELINE_REPORT_PATH = EVAL_RESULTS_DIR / "Partially_Hybrid_PQC_Auth_eval_report.json"
+DEFAULT_EVAL_BENCHMARK_REPORT_PATH = EVAL_RESULTS_DIR / "Partially_Hybrid_PQC_Auth_benchmark_report.json"
+DEFAULT_EVAL_BENCHMARK_SUMMARY_PATH = EVAL_RESULTS_DIR / "Partially_Hybrid_PQC_Auth_benchmark_summary.md"
+DEFAULT_EVAL_MAX_REGRESSION_DELTA = 0.05
+DEFAULT_EVAL_MIN_VALID_RATIO = 0.75
+DEFAULT_EVAL_THRESHOLDS = {
+    "dense_only": {
+        "faithfulness": 0.85,
+        "answer_relevancy": 0.75,
+        "context_recall": 0.75,
+        "context_precision": 0.55,
+    },
+    "hybrid_rrf": {
+        "faithfulness": 0.90,
+        "answer_relevancy": 0.80,
+        "context_recall": 0.85,
+        "context_precision": 0.65,
+    },
+    "hybrid_reranked": {
+        "faithfulness": 0.90,
+        "answer_relevancy": 0.80,
+        "context_recall": 0.85,
+        "context_precision": 0.70,
+    },
+    "default": {
+        "faithfulness": 0.85,
+        "answer_relevancy": 0.75,
+        "context_recall": 0.75,
+        "context_precision": 0.55,
+    },
+}
+
 
 def get_active_api_key() -> str:
     """Returns the active Gemini or Google API key from environment."""

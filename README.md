@@ -154,7 +154,7 @@ Vidya/
 ├── .env.example              # Environment variables template
 ├── .gitignore                # Security filters (blocks .env, venv, and vector stores)
 ├── AGENTS.md                 # Agentic operating guidelines & architectural boundaries
-├── PROGRESS.md               # Development milestones & engineering changelog
+├── SRS.md                    # Software Requirements Specification & milestone roadmap
 ├── README.md                 # System documentation & architectural spec
 ├── app.py                    # Streamlit frontend with hybrid controls & chunk inspector
 ├── mcp_config.json.example   # Example MCP client configuration for Cursor / Claude Desktop

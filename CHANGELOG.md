@@ -4,6 +4,45 @@ All notable changes to **Vidya** are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+> **GSD Sync Policy:** This changelog and [SRS.md](SRS.md) are updated at the completion of every GSD phase and milestone (enforced via `GEMINI.md` and `.planning/PROJECT.md`).
+
+---
+
+## [Unreleased] — v0.5.0 RAGAS Automated Evaluation Pipeline
+
+### Phase 3: Automated Scoring Suite — 2026-12-07 / 2026-12-08
+*(Commits `5ac3c8b`..`7f5f5d5`; Requirements `EVAL-03`, `EVAL-04`)*
+
+#### Added
+- **Automated RAGAS Scoring Suite (`src/eval_scoring.py`)**: Implemented single-turn RAG evaluation (`chat_history=[]`) across 3 retrieval modes (`dense_only`, `hybrid_rrf`, `hybrid_reranked`) using `ragas==0.4.4` (`Faithfulness`, `AnswerRelevancy(strictness=1)`, `ContextRecall`, `ContextPrecision`) wrapped with `LangchainLLMWrapper` and `LangchainEmbeddingsWrapper`.
+- **Isolated Evaluation Vectorstore (`src/eval_scoring.py`, `.gitignore`)**: Added `ensure_eval_vectorstore()` managing an isolated ChromaDB index in `data/eval_chroma_db/` (gitignored) with `.eval_index_meta.json` parameter reuse and `--rebuild-index` support.
+- **Multi-Level Aggregations & Resilience (`src/eval_scoring.py`)**: Added per-mode `mean`/`min`/`max`/`valid_count`/`failed_count` stats, `deltas_vs_dense_only`, `by_question_type` breakdowns, `lowest_scoring_samples`, `NaN`/mid-run failure tolerance (`_sanitize_score`, `_redact_secrets`), Free Tier `429`/`500`/`503` exponential backoff, and `PerDay` `AVAILABLE_LLM_MODELS` rotation.
+- **Full Scoring CLI (`src/eval_scoring.py`)**: Added `--dataset`, `--modes`, `--max-samples`, `--output`, `--request-delay`, `--judge-model`, `--k`, `--pdf`, `--chroma-dir`, and `--rebuild-index` flags with sibling `.meta.json` manifest loading.
+- **Phase 3 Configuration (`src/config.py`)**: Added `EVAL_RESULTS_DIR`, `EVAL_CHROMA_DIR`, `DEFAULT_EVAL_DATASET_PATH`, `DEFAULT_EVAL_MAX_WORKERS=1`, `DEFAULT_EVAL_RAGAS_TIMEOUT`, `DEFAULT_EVAL_RAGAS_MAX_RETRIES`, `DEFAULT_EVAL_RAGAS_MAX_WAIT`, and `EVAL_RETRIEVAL_MODES`.
+- **Dependencies (`requirements.txt`)**: Human-verified and pinned `ragas>=0.4.0,<0.5.0` (`0.4.4`).
+- **Offline Scoring Tests (`tests/test_eval_scoring.py`)**: Added 9 offline unit and mocked integration tests covering config/gitignore, pre-flight API key gating, single-mode tracer, RAGAS imports, 3-mode comparison/aggregations, `NaN`/error resilience, rate-limit retry/fallback, vectorstore cache/rebuild, and CLI validation.
+- **Live PQC Baseline Reports (`data/eval_results/`)**: Generated secret-free, `allow_nan=False` 12-sample 3-mode baseline reports (`Partially_Hybrid_PQC_Auth_eval_report.json` and `Partially_Hybrid_PQC_Auth_eval_summary.md`):
+  - `dense_only`: Faithfulness `0.9167`, Answer Relevancy `0.7918`, Context Recall `0.8333`, Context Precision `0.6181` (48/48 valid)
+  - `hybrid_rrf`: Faithfulness `1.0000` (`+0.0833`), Answer Relevancy `0.8646` (`+0.0728`), Context Recall `0.9167` (`+0.0833`), Context Precision `0.7060` (`+0.0880`) (48/48 valid)
+  - `hybrid_reranked`: Faithfulness `0.9722` (`+0.0556`), Answer Relevancy `0.8794` (`+0.0877`), Context Recall `0.9545` (`+0.1212`), Context Precision `0.7955` (`+0.1774`) (45/48 valid)
+- **Phase 3 Governance & Verification (`.planning/phases/03-automated-scoring-suite/`)**: Completed verification (`03-VERIFICATION.md`, 11/11 must-haves), UAT (`03-UAT.md`, 8/8 passed), API coverage matrix (`03-COVERAGE.md`, 9 capabilities), ASVS L1 security audit (`03-SECURITY.md`, 7/7 threats closed), and Nyquist validation (`03-VALIDATION.md`).
+
+### Phase 2: Synthetic QA Dataset Generation — 2026-12-07
+*(Commits up to `7088ec3`; Requirements `EVAL-01`, `EVAL-02`)*
+
+#### Added
+- **Synthetic QA Dataset Generator (`src/eval_dataset.py`)**: Implemented deterministic page-stratified and proximate multi-context chunk sampling (`max_chunk_gap <= 2`) with bibliography/low-signal filtering, structured Gemini synthesis (`temperature=0.0`, `ChatGoogleGenerativeAI.with_structured_output`), `to_ragas_records()` projection, and atomic UTF-8 JSONL + `.meta.json` persistence (`_atomic_write_text`).
+- **Rate-Limit Resilience (`src/eval_dataset.py`)**: Added sequential inter-request pacing, bounded exponential backoff on transient `429`/`500`/`503` errors, and immediate model rotation across `AVAILABLE_LLM_MODELS` on `PerDay`/`RequestsPerDay` quota exhaustion.
+- **Phase 2 Configuration (`src/config.py`)**: Added `EVAL_DATASETS_DIR` and `DEFAULT_EVAL_*` generation/rate-limit defaults.
+- **Offline Dataset Tests (`tests/test_eval_dataset.py`)**: Added 9 offline tests covering config defaults, API key gating, end-to-end tracer, `to_ragas_records()` projection, deterministic sampling, bibliography filtering, retry/rotation, atomic writes/secret hygiene, and proximity guards.
+- **Baseline PQC Evaluation Dataset (`data/eval_datasets/`)**: Generated and committed `Partially_Hybrid_PQC_Auth_qa.jsonl` and `.meta.json` (12 validated samples with 1-indexed page/chunk lineage).
+- **Phase 2 Governance & Verification (`.planning/phases/02-synthetic-qa-dataset-generation/`)**: Completed verification (`02-VERIFICATION.md`), UAT (`02-UAT.md`), security audit (`02-SECURITY.md`), and Nyquist validation (`02-VALIDATION.md`).
+
+### Planned (Upcoming in `v0.5.0`+)
+- **Phase 4 (`v0.5.0`) — Regression Benchmarking (`EVAL-05`, `EVAL-06`)**: CI-integrated threshold harness preventing retrieval or grounding degradation during chunking, prompt, or model updates.
+- **`v0.6.0` — Cloud Deployment & Containerization (`DEPLOY-01`, `DEPLOY-02`)**: Streamlit Community Cloud deployment with encrypted secrets, `Dockerfile`, and `docker-compose.yml`.
+- **`v0.7.0` — Portfolio Demonstration Asset (`PORT-01`, `PORT-02`)**: Recorded interactive walkthrough and recruiter showcase.
+
 ---
 
 ## [0.4.0] — 2026-11-30
@@ -16,7 +55,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - Batched `create_or_update_vectorstore()` (`batch_size=80`) with automatic `429 RESOURCE_EXHAUSTED` backoff so multi-page PDFs (>100 chunks) ingest reliably under Gemini API Free Tier RPM limits.
   - Added `_ResilientGoogleEmbeddings` with exponential backoff and fresh client retry for transient `500 INTERNAL` / `429` `embed_query` errors.
 - **Hybrid Controls & Score Inspector (`app.py`)**: Added sidebar toggles for Hybrid Search (BM25 + RRF) and FlashRank Reranker, a Dense vs. Sparse RRF weight slider, extracted `render_source_chunks()`, and surfaced `Rerank Score` badges in the collapsible source inspector.
-- **Hybrid Unit Tests (`test_sanity.py`)**: Added `test_hybrid_retriever_rrf()` verifying BM25 + RRF exact technical term ranking offline.
+- **Hybrid Unit Tests (`tests/test_sanity.py`)**: Added `test_hybrid_retriever_rrf()` verifying BM25 + RRF exact technical term ranking offline.
 - **Sample Verification Corpus (`assets/Partially_Hybrid_PQC_Auth.pdf`)**: Empirically verified 20-page (165-chunk) ingestion, `[Page X]` citations, multi-turn history reformulation, zero-hallucination fallback, and live MCP tool responses.
 
 ### Changed
@@ -26,7 +65,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - Added `_LEGACY_LLM_ALIASES` and `_LEGACY_EMBEDDING_ALIASES` in `src/config.py` to automatically upgrade deprecated `.env` model entries.
 - **MCP Server Upgrade (`src/mcp_server.py`)**: Updated `search_documents(query, k=4, use_hybrid=True, use_reranker=True)` to use `build_hybrid_retriever()` and display `Rerank Score` (handling `numpy.float32` via `float()`).
 - **Dependencies (`requirements.txt`)**: Added `rank_bm25>=0.2.2` and `flashrank>=0.2.9`.
-- **Documentation Sync (`README.md`, `AGENTS.md`, `PROGRESS.md`)**: Replaced remaining OpenAI references with Google Gemini 2.5 + `models/gemini-embedding-001`, updated the Mermaid architecture diagram for Hybrid RAG, documented FastMCP integration, and marked `v0.3.0` In Progress and `v0.4.0` Phase 1 tasks as complete.
+- **Documentation Sync (`README.md`, `AGENTS.md`, `PROGRESS.md`)**: Replaced remaining OpenAI references with Google Gemini 2.5 + `models/gemini-embedding-001`, updated the Mermaid architecture diagram for Hybrid RAG, documented FastMCP integration, and marked Phase 1 tasks as complete.
 
 ---
 

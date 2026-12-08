@@ -31,10 +31,10 @@ Verifiable, citation-backed document intelligence with strict anti-hallucination
 - ✓ **Hybrid Search & Cross-Encoder Reranking (`v0.4.0`, Phase 1)**: Persistent `BM25Retriever` reconstruction (`get_all_documents_from_vectorstore`), Reciprocal Rank Fusion via `EnsembleRetriever` (`build_hybrid_retriever`), and second-stage `FlashrankRerank` (`ms-marco-MiniLM-L-12-v2`).
 - ✓ **Verification & Empirical Q&A (`v0.1.0` → `v0.4.0`, Phase 1)**: Offline sanity suite (`tests/test_sanity.py`) and live empirical verification of 20-page `assets/Partially_Hybrid_PQC_Auth.pdf` (165 chunks) via both Streamlit RAG chain and MCP tools.
 - ✓ **Synthetic QA Dataset Generation (`v0.5.0`, Phase 2)**: Deterministic, strictly grounded QA synthesis (`src/eval_dataset.py`), centralized `EVAL_DATASETS_DIR`/`DEFAULT_EVAL_*` config (`src/config.py`), offline test suite (`tests/test_eval_dataset.py`), and validated 12-sample PQC dataset (`data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl`) — Phase 2.
+- ✓ **Automated RAGAS Scoring Suite (`v0.5.0`, Phase 3)**: Empirically evaluated `dense_only`, `hybrid_rrf`, and `hybrid_reranked` across *Faithfulness*, *Answer Relevance*, *Context Recall*, and *Context Precision* (`src/eval_scoring.py`, `ragas==0.4.4`, `tests/test_eval_scoring.py`, and tracked baseline reports in `data/eval_results/`) — Phase 3.
 
 ### Active
 
-- [ ] **Automated RAGAS Scoring Suite (`v0.5.0`, Phase 3)**: Empirically score *Faithfulness*, *Answer Relevance*, *Context Recall*, and *Context Precision* across retrieval configurations.
 - [ ] **CI Regression Benchmarking (`v0.5.0`, Phase 4)**: Automated threshold-enforcing benchmark harness integrated into testing/CI to prevent retrieval or grounding regressions.
 
 ### Out of Scope
@@ -74,18 +74,20 @@ Verifiable, citation-backed document intelligence with strict anti-hallucination
 
 This document evolves at phase transitions and milestone boundaries.
 
-**After each phase transition** (via `/gsd-transition`):
+**After each phase transition** (via `/gsd-transition` or phase completion):
 1. Requirements invalidated? → Move to Out of Scope with reason
 2. Requirements validated? → Move to Validated with phase reference
 3. New requirements emerged? → Add to Active
 4. Decisions to log? → Add to Key Decisions
 5. "What This Is" still accurate? → Update if drifted
+6. Sync `CHANGELOG.md` (dated phase entry under `[Unreleased]`) and `SRS.md` (requirement statuses & milestone table) per `GEMINI.md`
 
 **After each milestone** (via `/gsd-complete-milestone`):
 1. Full review of all sections
 2. Core Value check — still the right priority?
 3. Audit Out of Scope — reasons still valid?
 4. Update Context with current state
+5. Promote `[Unreleased]` in `CHANGELOG.md` to a versioned release heading and update `SRS.md` baseline version
 
 ---
-*Last updated: 2026-12-07 after Phase 2*
+*Last updated: 2026-12-08 after Phase 3*

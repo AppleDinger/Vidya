@@ -153,24 +153,77 @@ Use [`mcp_config.json.example`](file:///c:/Users/ramhm/Desktop/Ram_imp/Vidya/mcp
 Vidya/
 ├── .env.example              # Environment variables template
 ├── .gitignore                # Security filters (blocks .env, venv, and vector stores)
+├── .github/
+│   └── workflows/
+│       └── eval_ci.yml       # Offline CI (push/PR) + manual live workflow_dispatch
 ├── AGENTS.md                 # Agentic operating guidelines & architectural boundaries
+├── CHANGELOG.md              # Keep a Changelog per-phase & milestone history
 ├── SRS.md                    # Software Requirements Specification & milestone roadmap
 ├── README.md                 # System documentation & architectural spec
 ├── app.py                    # Streamlit frontend with hybrid controls & chunk inspector
 ├── mcp_config.json.example   # Example MCP client configuration for Cursor / Claude Desktop
 ├── requirements.txt          # Pinned production dependencies
-├── test_sanity.py            # Offline sanity & hybrid retrieval unit tests
 ├── assets/                   # Sample PDFs for empirical verification
 ├── src/
 │   ├── __init__.py
-│   ├── config.py             # Centralized settings, Gemini defaults & hybrid parameters
+│   ├── config.py             # Centralized settings, Gemini defaults, hybrid & eval thresholds
 │   ├── ingestion.py          # PDF extraction, chunking, and ChromaDB persistence
 │   ├── chain.py              # Hybrid retriever (BM25 + RRF + FlashRank) & grounded QA chain
-│   └── mcp_server.py         # FastMCP server exposing document tools to external agents
+│   ├── mcp_server.py         # FastMCP server exposing document tools to external agents
+│   ├── eval_dataset.py       # Synthetic QA dataset generator & lineage-preserving CLI
+│   ├── eval_scoring.py       # 3-mode RAGAS scoring suite & atomic report generator
+│   └── eval_benchmark.py     # Regression benchmark harness & CI threshold gate CLI
+├── tests/
+│   ├── test_sanity.py        # Offline sanity & hybrid retrieval unit tests
+│   ├── test_eval_dataset.py  # Offline synthetic QA dataset generator tests
+│   ├── test_eval_scoring.py  # Offline RAGAS scoring suite tests
+│   └── test_eval_benchmark.py# Offline regression benchmark & CI workflow YAML tests
 └── data/
     ├── chroma_db/            # Persistent vector database storage (git-ignored)
+    ├── eval_chroma_db/       # Isolated evaluation vector store (git-ignored)
+    ├── eval_datasets/        # Tracked synthetic QA datasets (JSONL + .meta.json)
+    ├── eval_results/         # Tracked RAGAS eval & benchmark baseline reports
     └── uploads/              # Local scratch space for uploaded files
 ```
+
+---
+
+## 📊 Evaluation & Regression Benchmarking
+
+Vidya includes an automated RAGAS evaluation and regression-gating pipeline (`v0.5.0`) to prevent retrieval or grounding degradation across chunking, prompt, or model changes.
+
+### Threshold & Regression Policy (`src/config.py`)
+- **Calibrated Per-Mode Floors (`DEFAULT_EVAL_THRESHOLDS`):**
+  - `dense_only`: `faithfulness >= 0.85`, `answer_relevancy >= 0.75`, `context_recall >= 0.75`, `context_precision >= 0.55`
+  - `hybrid_rrf`: `faithfulness >= 0.90`, `answer_relevancy >= 0.80`, `context_recall >= 0.85`, `context_precision >= 0.65`
+  - `hybrid_reranked`: `faithfulness >= 0.90`, `answer_relevancy >= 0.80`, `context_recall >= 0.85`, `context_precision >= 0.70`
+- **Relative Regression Guard (`DEFAULT_EVAL_MAX_REGRESSION_DELTA = 0.05`):** When comparing against a baseline `EvalReport`, any drop exceeding `0.05` (`delta < -0.05`) fails the gate even if the absolute floor is met.
+- **Metric Validity Ratio (`DEFAULT_EVAL_MIN_VALID_RATIO = 0.75`):** Each metric must have `valid_count / (valid_count + failed_count) >= 0.75` and a non-null `mean` so transient single-sample API skips do not mask systemic failures.
+- **Tracked PQC Baseline:** `data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json` and `Partially_Hybrid_PQC_Auth_benchmark_summary.md` record a **PASS** (`12/12` checks) against the Phase 3 PQC baseline.
+
+### CLI Usage (`src/eval_benchmark.py`)
+
+```bash
+# 1. Offline baseline threshold check (zero API calls, exits 0 on PASS / 1 on FAIL)
+python src/eval_benchmark.py \
+  --report data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json \
+  --baseline data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json \
+  --output data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json
+
+# 2. Filter retrieval modes and supply custom JSON threshold overrides
+python src/eval_benchmark.py \
+  --report data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json \
+  --modes hybrid_rrf,hybrid_reranked \
+  --thresholds path/to/thresholds.json \
+  --output data/eval_results/custom_benchmark_report.json
+
+# 3. Live Gemini RAGAS re-scoring + benchmark gate (requires GEMINI_API_KEY)
+python src/eval_benchmark.py --live --max-samples 12 --output data/eval_results/live_benchmark_report.json
+```
+
+### GitHub Actions CI/CD (`.github/workflows/eval_ci.yml`)
+- **`offline-validation` (automatic on `push` to `main` and `pull_request`):** Runs with `permissions: contents: read`, `pip` caching, and zero secret access. Executes all 4 offline test suites (`tests/test_sanity.py`, `tests/test_eval_dataset.py`, `tests/test_eval_scoring.py`, `tests/test_eval_benchmark.py`), runs `src/eval_benchmark.py` against the tracked PQC baseline, and uploads the benchmark JSON/Markdown artifacts.
+- **`live-ragas-benchmark` (manual `workflow_dispatch` with `run_live_eval: true`):** Preserves Free Tier Gemini quota by running live RAGAS scoring only on manual dispatch. Verifies `secrets.GEMINI_API_KEY` presence without echoing it, validates PDF availability (or downloads via optional `pdf_url` input), and uploads live benchmark artifacts.
 
 ---
 

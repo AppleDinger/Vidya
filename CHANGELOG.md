@@ -10,6 +10,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased] — v0.5.0 RAGAS Automated Evaluation Pipeline
 
+### Phase 4: Regression Benchmarking — 2026-12-08
+*(Requirements `EVAL-05`, `EVAL-06`)*
+
+#### Added
+- **Regression Benchmark Harness & CLI (`src/eval_benchmark.py`)**: Implemented Pydantic v2 `BenchmarkCheckRecord` and `BenchmarkReport` schemas, `load_eval_report()`, `load_thresholds_override()`, `evaluate_benchmark()` (enforcing per-mode floors, relative-drop regression delta, and `min_valid_ratio` gating), `render_benchmark_markdown()` (7-column comparison table + `PASS`/`FAIL` banner + `## Failed Checks`), `save_benchmark_report()` (atomic UTF-8 + `allow_nan=False`), and CLI (`--report`, `--baseline`, `--thresholds`, `--modes`, `--max-regression`, `--min-valid-ratio`, `--output`, `--live` with `is_api_key_configured()` gating and `_redact_secrets()` error sanitization).
+- **Phase 4 Configuration (`src/config.py`)**: Added calibrated per-mode `DEFAULT_EVAL_THRESHOLDS` (`dense_only`, `hybrid_rrf`, `hybrid_reranked`, `default`), `DEFAULT_EVAL_MAX_REGRESSION_DELTA` (`0.05`), `DEFAULT_EVAL_MIN_VALID_RATIO` (`0.75`), `DEFAULT_EVAL_BASELINE_REPORT_PATH`, `DEFAULT_EVAL_BENCHMARK_REPORT_PATH`, and `DEFAULT_EVAL_BENCHMARK_SUMMARY_PATH`.
+- **GitHub Actions CI/CD Workflow (`.github/workflows/eval_ci.yml`)**: Added `offline-validation` job (`push` to `main` and `pull_request` with `permissions: contents: read`, `pip` caching, zero secret access, all 4 offline test suites, baseline threshold check, and artifact upload) plus manual `workflow_dispatch` `live-ragas-benchmark` job with secret-presence guard (`secrets.GEMINI_API_KEY`, never echoed), PDF pre-flight check / optional `pdf_url`, and artifact upload.
+- **Offline Benchmark & CI Tests (`tests/test_eval_benchmark.py`)**: Added 10 offline unit, CLI integration, and PyYAML structural tests verifying config constants, PQC baseline pass (`12/12`), floor/null-metric failures, threshold overrides, mode filtering, relative-drop regression, `min_valid_ratio` gating, CLI bounds / `--baseline none`, mocked `--live` delegation + secret redaction, and `.github/workflows/eval_ci.yml` security invariants.
+- **Tracked PQC Benchmark Baseline Reports (`data/eval_results/`)**: Generated secret-free, `allow_nan=False` baseline benchmark reports (`Partially_Hybrid_PQC_Auth_benchmark_report.json` and `Partially_Hybrid_PQC_Auth_benchmark_summary.md`) recording **PASS** (`12/12` checks passed across `dense_only`, `hybrid_rrf`, and `hybrid_reranked`).
+- **Documentation Sync (`README.md`, `SRS.md`)**: Added `Evaluation & Regression Benchmarking` section and updated Project Structure in `README.md`; updated `SRS.md` (`v0.5.0`, `src/eval_benchmark.py` module boundary, `FR-11` `Implemented`, `NFR-05`, and Section 5 Phase 4 `Complete`).
+
 ### Phase 3: Automated Scoring Suite — 2026-12-07 / 2026-12-08
 *(Commits `5ac3c8b`..`7f5f5d5`; Requirements `EVAL-03`, `EVAL-04`)*
 
@@ -39,7 +50,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Phase 2 Governance & Verification (`.planning/phases/02-synthetic-qa-dataset-generation/`)**: Completed verification (`02-VERIFICATION.md`), UAT (`02-UAT.md`), security audit (`02-SECURITY.md`), and Nyquist validation (`02-VALIDATION.md`).
 
 ### Planned (Upcoming in `v0.5.0`+)
-- **Phase 4 (`v0.5.0`) — Regression Benchmarking (`EVAL-05`, `EVAL-06`)**: CI-integrated threshold harness preventing retrieval or grounding degradation during chunking, prompt, or model updates.
 - **`v0.6.0` — Cloud Deployment & Containerization (`DEPLOY-01`, `DEPLOY-02`)**: Streamlit Community Cloud deployment with encrypted secrets, `Dockerfile`, and `docker-compose.yml`.
 - **`v0.7.0` — Portfolio Demonstration Asset (`PORT-01`, `PORT-02`)**: Recorded interactive walkthrough and recruiter showcase.
 

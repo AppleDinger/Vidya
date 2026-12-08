@@ -1,9 +1,9 @@
 # Software Requirements Specification (SRS) — Vidya
 
 **Project:** Vidya (विद्या) — Document Intelligence & Conversational RAG Platform  
-**Version Baseline:** `v0.5.0-dev` (Phases 1–3 Complete; Phase 4 Planned)  
+**Version Baseline:** `v0.5.0` (Phases 1–4 Complete)  
 **Target Audience:** Technical Recruiters, AI Engineering Teams, External LLM Agents (Cursor / Claude Desktop)  
-**Last Synced:** 2026-12-08 (Post-Phase 3: Automated Scoring Suite)
+**Last Synced:** 2026-12-08 (Post-Phase 4: Regression Benchmarking)
 
 ---
 
@@ -33,6 +33,7 @@ Vidya enforces strict separation of concerns across its Python modules:
 | `src/mcp_server.py` | Stdio Model Context Protocol server (`FastMCP` / `MCPServer`) exposing `search_documents` and `list_indexed_documents`. |
 | `src/eval_dataset.py` | Deterministic, lineage-preserving synthetic QA dataset generator (`QASampleRecord`, `load_qa_dataset`, `to_ragas_records`, `_atomic_write_text`) and CLI. |
 | `src/eval_scoring.py` | Automated 3-mode RAGAS evaluation suite (`ragas.evaluate()`), isolated eval ChromaDB manager (`ensure_eval_vectorstore`), multi-level aggregations, Free Tier resilience, and atomic JSON/Markdown reporting. |
+| `src/eval_benchmark.py` | Regression benchmark harness (`BenchmarkReport`, `evaluate_benchmark`, `render_benchmark_markdown`) enforcing calibrated per-mode floors, relative-drop delta, and `min_valid_ratio` gating with optional `--live` delegation and CI exit codes. |
 
 ### 2.2 Default Technology Stack
 - **Runtime:** Python 3.10+
@@ -60,10 +61,10 @@ Vidya enforces strict separation of concerns across its Python modules:
 - **FR-07 (Streamlit Chat & Source Inspector):** `app.py` provides conversational chat, model switching, hybrid/reranker toggles, RRF weight slider, and collapsible expanders showing raw chunks, page numbers, and `Rerank Score` badges.
 - **FR-08 (Model Context Protocol Server):** `src/mcp_server.py` exposes `search_documents(query, k=4, use_hybrid=True, use_reranker=True)` and `list_indexed_documents` over stdio, compatible with Cursor and Claude Desktop (`mcp_config.json.example`).
 
-### 3.4 Automated RAGAS Evaluation Pipeline (`v0.5.0` — Phases 2 & 3 Implemented, Phase 4 Planned)
+### 3.4 Automated RAGAS Evaluation Pipeline (`v0.5.0` — Implemented)
 - **FR-09 (`EVAL-01`, `EVAL-02` — Synthetic QA Dataset Generation, Implemented):** `src/eval_dataset.py` deterministically samples page-stratified and proximate multi-context chunks (excluding low-signal/bibliography blocks), synthesizes structured QA pairs (`single_hop_factual`, `multi_context_reasoning`, `technical_definition`) at `temperature=0.0`, and atomically persists UTF-8 JSONL + `.meta.json` manifests with `to_ragas_records()` projection.
 - **FR-10 (`EVAL-03`, `EVAL-04` — Automated Scoring Suite, Implemented):** `src/eval_scoring.py` evaluates single-turn RAG responses across `dense_only`, `hybrid_rrf`, and `hybrid_reranked` modes using an isolated `data/eval_chroma_db/` index (`.eval_index_meta.json` reuse guard) and RAGAS 0.4.4 (`Faithfulness`, `AnswerRelevancy(strictness=1)`, `ContextRecall`, `ContextPrecision`), computing per-mode stats, deltas vs. `dense_only`, per-`question_type` breakdowns, and lowest-scoring diagnostics persisted atomically as secret-free JSON (`allow_nan=False`) and Markdown.
-- **FR-11 (`EVAL-05`, `EVAL-06` — CI Regression Benchmarking, Planned — Phase 4):** A threshold-enforcing benchmark harness will compare current RAGAS scores against Phase 3 baseline metrics, run deterministic offline structural checks plus optional live evaluation in CI, and exit non-zero on retrieval or grounding regressions.
+- **FR-11 (`EVAL-05`, `EVAL-06` — CI Regression Benchmarking, Implemented):** `src/eval_benchmark.py` enforces calibrated per-mode `DEFAULT_EVAL_THRESHOLDS`, relative-drop regression delta (`DEFAULT_EVAL_MAX_REGRESSION_DELTA = 0.05`), and metric validity ratio (`DEFAULT_EVAL_MIN_VALID_RATIO = 0.75`) against Phase 3 baseline reports (or `--live` `run_evaluation()` runs), persisting atomic JSON/Markdown benchmark reports and integrating with `.github/workflows/eval_ci.yml` for deterministic `push`/`pull_request` offline CI and secret-guarded `workflow_dispatch` live runs.
 
 ### 3.5 Cloud Deployment & Portfolio Assets (`v0.6.0`–`v0.7.0` — Planned)
 - **FR-12 (`DEPLOY-01`, `DEPLOY-02` — Cloud Deployment & Containerization, `v0.6.0`):**
@@ -81,7 +82,7 @@ Vidya enforces strict separation of concerns across its Python modules:
 - **NFR-02 (Secrets & Data Hygiene):** `.env`, API keys (`AIza...`, `GEMINI_API_KEY`, `GOOGLE_API_KEY`), `data/chroma_db/`, and `data/eval_chroma_db/` must never be committed to git. All GenAI/RAGAS entry points must gate on `is_api_key_configured()` before external calls, and persisted diagnostic errors must redact credential patterns.
 - **NFR-03 (Free Tier Resilience):** Ingestion and evaluation pipelines must pace requests, apply bounded exponential backoff on transient `429`/`500`/`503`/`RESOURCE_EXHAUSTED` errors, and rotate across `AVAILABLE_LLM_MODELS` on `PerDay`/`RequestsPerDay` quota exhaustion.
 - **NFR-04 (Atomic & Strict Persistence):** Evaluation datasets and reports must be written atomically (`NamedTemporaryFile` + `os.fsync` + `os.replace`) with UTF-8 encoding and `allow_nan=False`.
-- **NFR-05 (Offline Testability):** Core modules must be verifiable via fast offline test suites (`tests/test_sanity.py`, `tests/test_eval_dataset.py`, `tests/test_eval_scoring.py`) using deterministic mocks without network or API key dependencies.
+- **NFR-05 (Offline Testability):** Core modules must be verifiable via fast offline test suites (`tests/test_sanity.py`, `tests/test_eval_dataset.py`, `tests/test_eval_scoring.py`, `tests/test_eval_benchmark.py`) using deterministic mocks without network or API key dependencies.
 
 ---
 
@@ -93,7 +94,7 @@ Vidya enforces strict separation of concerns across its Python modules:
 | `v0.4.0` | **Phase 1:** Hybrid Search (BM25 + RRF), FlashRank Reranking, Gemini 2.5 Migration | Shipped | 2026-11-30 |
 | `v0.5.0` | **Phase 2:** Synthetic QA Dataset Generation (`EVAL-01`, `EVAL-02`) | Complete | 2026-12-07 |
 | `v0.5.0` | **Phase 3:** Automated Scoring Suite (`EVAL-03`, `EVAL-04`) | Complete | 2026-12-07 |
-| `v0.5.0` | **Phase 4:** Regression Benchmarking (`EVAL-05`, `EVAL-06`) | Planned | Pending |
+| `v0.5.0` | **Phase 4:** Regression Benchmarking (`EVAL-05`, `EVAL-06`) | Complete | 2026-12-08 |
 | `v0.6.0` | Cloud Deployment & Containerization (`DEPLOY-01`, `DEPLOY-02`) | Planned | Future |
 | `v0.7.0` | Portfolio Demonstration Asset (`PORT-01`, `PORT-02`) | Planned | Future |
 

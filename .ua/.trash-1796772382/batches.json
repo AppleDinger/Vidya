@@ -1,0 +1,727 @@
+{
+  "schemaVersion": 1,
+  "algorithm": "louvain",
+  "totalFiles": 31,
+  "totalBatches": 6,
+  "exportsByPath": {
+    "app.py": [
+      "render_source_chunks"
+    ],
+    "data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl": [],
+    "mcp_config.json.example": [],
+    "src/__init__.py": [],
+    "src/chain.py": [
+      "get_llm",
+      "build_hybrid_retriever",
+      "build_rag_chain"
+    ],
+    "src/config.py": [
+      "get_active_api_key",
+      "is_api_key_configured"
+    ],
+    "src/eval_benchmark.py": [
+      "BenchmarkCheckRecord",
+      "BenchmarkReport",
+      "load_eval_report",
+      "load_thresholds_override",
+      "_parse_modes_arg",
+      "_validate_gate_bounds",
+      "evaluate_benchmark",
+      "render_benchmark_markdown",
+      "save_benchmark_report",
+      "main"
+    ],
+    "src/eval_dataset.py": [
+      "GeneratedQAItem",
+      "QASampleRecord",
+      "_ensure_active_api_key",
+      "_to_repo_posix_path",
+      "_is_low_signal_chunk",
+      "load_and_prepare_chunks",
+      "_is_proximate_window",
+      "_select_multi_context_positions",
+      "sample_chunk_groups",
+      "_build_qa_prompt",
+      "_validate_generated_qa_item",
+      "_invoke_structured_with_resilience",
+      "generate_eval_dataset",
+      "_atomic_write_text",
+      "save_qa_dataset",
+      "load_qa_dataset",
+      "to_ragas_records",
+      "main"
+    ],
+    "src/eval_scoring.py": [
+      "RetrievedChunkLineage",
+      "SampleScoreRecord",
+      "MetricAggregateStats",
+      "ModeAggregateSummary",
+      "EvalReport",
+      "_ensure_active_api_key",
+      "_sanitize_score",
+      "_redact_secrets",
+      "_invoke_with_resilience",
+      "_to_repo_posix_path",
+      "ensure_eval_vectorstore",
+      "_build_ragas_metrics",
+      "_compute_metric_stats",
+      "aggregate_eval_results",
+      "_extract_metric_score",
+      "score_retrieval_mode",
+      "render_eval_markdown",
+      "save_eval_report",
+      "_load_dataset_manifest",
+      "_resolve_source_pdf",
+      "_compute_deltas_vs_dense_only",
+      "_count_valid_scores",
+      "run_evaluation",
+      "_parse_modes_arg",
+      "main"
+    ],
+    "src/ingestion.py": [
+      "load_pdf",
+      "chunk_documents",
+      "_ResilientGoogleEmbeddings",
+      "get_embeddings",
+      "_clear_collection_entries",
+      "create_or_update_vectorstore",
+      "get_vectorstore",
+      "get_all_documents_from_vectorstore",
+      "clear_vectorstore"
+    ],
+    "src/mcp_server.py": [
+      "_ensure_active_api_key",
+      "search_documents",
+      "list_indexed_documents"
+    ],
+    "tests/check_gemini_quota.py": [
+      "_format_rate_error",
+      "check_models_and_quotas"
+    ],
+    "tests/test_eval_benchmark.py": [
+      "test_config_constants",
+      "test_tracer_baseline_passes",
+      "test_tracer_regression_fails",
+      "test_thresholds_override_and_validation",
+      "test_modes_filtering_and_unknown_mode",
+      "test_relative_drop_regression_fails",
+      "test_valid_ratio_gating",
+      "test_cli_bounds_and_floor_only_baseline",
+      "test_live_gating_and_secret_redaction",
+      "test_ci_workflow_yaml"
+    ],
+    "tests/test_eval_dataset.py": [
+      "_MockStructuredRunnable",
+      "_MockStructuredLLM",
+      "_make_sample_corpus",
+      "test_config_eval_defaults",
+      "test_missing_api_key_raises_without_llm",
+      "test_single_hop_tracer_end_to_end_and_jsonl_roundtrip",
+      "test_ragas_projection_strips_extra_fields",
+      "test_stratified_sampling_determinism_and_multicontext",
+      "test_low_signal_filtering_and_empty_single_chunk_guards",
+      "test_resilient_invocation_retry_and_perday_model_fallback",
+      "test_idempotency_atomic_write_utf8_and_secret_hygiene",
+      "test_multicontext_proximity_never_bridges_bibliography_gaps"
+    ],
+    "tests/test_eval_scoring.py": [
+      "_MockRAGChain",
+      "_MockEvaluateResult",
+      "_MockVectorStore",
+      "test_config_and_gitignore",
+      "test_preflight_api_key_gate",
+      "test_tracer_end_to_end_single_mode",
+      "test_ragas_imports_and_metric_names",
+      "_make_sample_records",
+      "test_three_mode_comparison_and_aggregations",
+      "test_nan_and_midrun_failure_resilience",
+      "test_rate_limit_retry_and_perday_model_fallback",
+      "test_eval_vectorstore_cache_and_rebuild",
+      "test_cli_flags_and_meta_manifest"
+    ],
+    "tests/test_sanity.py": [
+      "test_chunking_and_metadata",
+      "test_prompts",
+      "test_imports",
+      "test_mcp_server",
+      "test_hybrid_retriever_rrf"
+    ]
+  },
+  "batches": [
+    {
+      "batchIndex": 1,
+      "files": [
+        {
+          "path": "src/config.py",
+          "language": "python",
+          "sizeLines": 144,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/eval_benchmark.py",
+          "language": "python",
+          "sizeLines": 524,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/eval_dataset.py",
+          "language": "python",
+          "sizeLines": 864,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/eval_scoring.py",
+          "language": "python",
+          "sizeLines": 952,
+          "fileCategory": "code"
+        },
+        {
+          "path": "tests/check_gemini_quota.py",
+          "language": "python",
+          "sizeLines": 135,
+          "fileCategory": "code"
+        },
+        {
+          "path": "tests/test_eval_benchmark.py",
+          "language": "python",
+          "sizeLines": 417,
+          "fileCategory": "code"
+        },
+        {
+          "path": "tests/test_eval_dataset.py",
+          "language": "python",
+          "sizeLines": 583,
+          "fileCategory": "code"
+        },
+        {
+          "path": "tests/test_eval_scoring.py",
+          "language": "python",
+          "sizeLines": 633,
+          "fileCategory": "code"
+        }
+      ],
+      "batchImportData": {
+        "src/config.py": [],
+        "src/eval_benchmark.py": [
+          "src/config.py",
+          "src/eval_dataset.py",
+          "src/eval_scoring.py"
+        ],
+        "src/eval_dataset.py": [
+          "src/chain.py",
+          "src/config.py",
+          "src/ingestion.py"
+        ],
+        "src/eval_scoring.py": [
+          "src/chain.py",
+          "src/config.py",
+          "src/eval_dataset.py",
+          "src/ingestion.py"
+        ],
+        "tests/check_gemini_quota.py": [
+          "src/config.py"
+        ],
+        "tests/test_eval_benchmark.py": [
+          "src/config.py",
+          "src/eval_benchmark.py",
+          "src/eval_scoring.py"
+        ],
+        "tests/test_eval_dataset.py": [
+          "src/config.py",
+          "src/eval_dataset.py"
+        ],
+        "tests/test_eval_scoring.py": [
+          "src/config.py",
+          "src/eval_dataset.py",
+          "src/eval_scoring.py"
+        ]
+      },
+      "neighborMap": {
+        "src/config.py": [
+          {
+            "path": "app.py",
+            "batchIndex": 2,
+            "symbols": [
+              "render_source_chunks"
+            ]
+          },
+          {
+            "path": "src/chain.py",
+            "batchIndex": 2,
+            "symbols": [
+              "get_llm",
+              "build_hybrid_retriever",
+              "build_rag_chain"
+            ]
+          },
+          {
+            "path": "src/ingestion.py",
+            "batchIndex": 2,
+            "symbols": [
+              "load_pdf",
+              "chunk_documents",
+              "_ResilientGoogleEmbeddings",
+              "get_embeddings",
+              "_clear_collection_entries",
+              "create_or_update_vectorstore",
+              "get_vectorstore",
+              "get_all_documents_from_vectorstore",
+              "clear_vectorstore"
+            ]
+          },
+          {
+            "path": "src/mcp_server.py",
+            "batchIndex": 2,
+            "symbols": [
+              "_ensure_active_api_key",
+              "search_documents",
+              "list_indexed_documents"
+            ]
+          },
+          {
+            "path": "tests/test_sanity.py",
+            "batchIndex": 2,
+            "symbols": [
+              "test_chunking_and_metadata",
+              "test_prompts",
+              "test_imports",
+              "test_mcp_server",
+              "test_hybrid_retriever_rrf"
+            ]
+          }
+        ],
+        "src/eval_dataset.py": [
+          {
+            "path": "src/chain.py",
+            "batchIndex": 2,
+            "symbols": [
+              "get_llm",
+              "build_hybrid_retriever",
+              "build_rag_chain"
+            ]
+          },
+          {
+            "path": "src/ingestion.py",
+            "batchIndex": 2,
+            "symbols": [
+              "load_pdf",
+              "chunk_documents",
+              "_ResilientGoogleEmbeddings",
+              "get_embeddings",
+              "_clear_collection_entries",
+              "create_or_update_vectorstore",
+              "get_vectorstore",
+              "get_all_documents_from_vectorstore",
+              "clear_vectorstore"
+            ]
+          }
+        ],
+        "src/eval_scoring.py": [
+          {
+            "path": "src/chain.py",
+            "batchIndex": 2,
+            "symbols": [
+              "get_llm",
+              "build_hybrid_retriever",
+              "build_rag_chain"
+            ]
+          },
+          {
+            "path": "src/ingestion.py",
+            "batchIndex": 2,
+            "symbols": [
+              "load_pdf",
+              "chunk_documents",
+              "_ResilientGoogleEmbeddings",
+              "get_embeddings",
+              "_clear_collection_entries",
+              "create_or_update_vectorstore",
+              "get_vectorstore",
+              "get_all_documents_from_vectorstore",
+              "clear_vectorstore"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "batchIndex": 2,
+      "files": [
+        {
+          "path": "app.py",
+          "language": "python",
+          "sizeLines": 593,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/chain.py",
+          "language": "python",
+          "sizeLines": 226,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/ingestion.py",
+          "language": "python",
+          "sizeLines": 324,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/mcp_server.py",
+          "language": "python",
+          "sizeLines": 163,
+          "fileCategory": "code"
+        },
+        {
+          "path": "tests/test_sanity.py",
+          "language": "python",
+          "sizeLines": 123,
+          "fileCategory": "code"
+        }
+      ],
+      "batchImportData": {
+        "app.py": [
+          "src/chain.py",
+          "src/config.py",
+          "src/ingestion.py"
+        ],
+        "src/chain.py": [
+          "src/config.py",
+          "src/ingestion.py"
+        ],
+        "src/ingestion.py": [
+          "src/config.py"
+        ],
+        "src/mcp_server.py": [
+          "src/chain.py",
+          "src/config.py",
+          "src/ingestion.py"
+        ],
+        "tests/test_sanity.py": [
+          "src/chain.py",
+          "src/config.py",
+          "src/ingestion.py"
+        ]
+      },
+      "neighborMap": {
+        "app.py": [
+          {
+            "path": "src/config.py",
+            "batchIndex": 1,
+            "symbols": [
+              "get_active_api_key",
+              "is_api_key_configured"
+            ]
+          }
+        ],
+        "src/chain.py": [
+          {
+            "path": "src/config.py",
+            "batchIndex": 1,
+            "symbols": [
+              "get_active_api_key",
+              "is_api_key_configured"
+            ]
+          },
+          {
+            "path": "src/eval_dataset.py",
+            "batchIndex": 1,
+            "symbols": [
+              "GeneratedQAItem",
+              "QASampleRecord",
+              "_ensure_active_api_key",
+              "_to_repo_posix_path",
+              "_is_low_signal_chunk",
+              "load_and_prepare_chunks",
+              "_is_proximate_window",
+              "_select_multi_context_positions",
+              "sample_chunk_groups",
+              "_build_qa_prompt",
+              "_validate_generated_qa_item",
+              "_invoke_structured_with_resilience",
+              "generate_eval_dataset",
+              "_atomic_write_text",
+              "save_qa_dataset",
+              "load_qa_dataset",
+              "to_ragas_records",
+              "main"
+            ]
+          },
+          {
+            "path": "src/eval_scoring.py",
+            "batchIndex": 1,
+            "symbols": [
+              "RetrievedChunkLineage",
+              "SampleScoreRecord",
+              "MetricAggregateStats",
+              "ModeAggregateSummary",
+              "EvalReport",
+              "_ensure_active_api_key",
+              "_sanitize_score",
+              "_redact_secrets",
+              "_invoke_with_resilience",
+              "_to_repo_posix_path",
+              "ensure_eval_vectorstore",
+              "_build_ragas_metrics",
+              "_compute_metric_stats",
+              "aggregate_eval_results",
+              "_extract_metric_score",
+              "score_retrieval_mode",
+              "render_eval_markdown",
+              "save_eval_report",
+              "_load_dataset_manifest",
+              "_resolve_source_pdf",
+              "_compute_deltas_vs_dense_only",
+              "_count_valid_scores",
+              "run_evaluation",
+              "_parse_modes_arg",
+              "main"
+            ]
+          }
+        ],
+        "src/ingestion.py": [
+          {
+            "path": "src/config.py",
+            "batchIndex": 1,
+            "symbols": [
+              "get_active_api_key",
+              "is_api_key_configured"
+            ]
+          },
+          {
+            "path": "src/eval_dataset.py",
+            "batchIndex": 1,
+            "symbols": [
+              "GeneratedQAItem",
+              "QASampleRecord",
+              "_ensure_active_api_key",
+              "_to_repo_posix_path",
+              "_is_low_signal_chunk",
+              "load_and_prepare_chunks",
+              "_is_proximate_window",
+              "_select_multi_context_positions",
+              "sample_chunk_groups",
+              "_build_qa_prompt",
+              "_validate_generated_qa_item",
+              "_invoke_structured_with_resilience",
+              "generate_eval_dataset",
+              "_atomic_write_text",
+              "save_qa_dataset",
+              "load_qa_dataset",
+              "to_ragas_records",
+              "main"
+            ]
+          },
+          {
+            "path": "src/eval_scoring.py",
+            "batchIndex": 1,
+            "symbols": [
+              "RetrievedChunkLineage",
+              "SampleScoreRecord",
+              "MetricAggregateStats",
+              "ModeAggregateSummary",
+              "EvalReport",
+              "_ensure_active_api_key",
+              "_sanitize_score",
+              "_redact_secrets",
+              "_invoke_with_resilience",
+              "_to_repo_posix_path",
+              "ensure_eval_vectorstore",
+              "_build_ragas_metrics",
+              "_compute_metric_stats",
+              "aggregate_eval_results",
+              "_extract_metric_score",
+              "score_retrieval_mode",
+              "render_eval_markdown",
+              "save_eval_report",
+              "_load_dataset_manifest",
+              "_resolve_source_pdf",
+              "_compute_deltas_vs_dense_only",
+              "_count_valid_scores",
+              "run_evaluation",
+              "_parse_modes_arg",
+              "main"
+            ]
+          }
+        ],
+        "src/mcp_server.py": [
+          {
+            "path": "src/config.py",
+            "batchIndex": 1,
+            "symbols": [
+              "get_active_api_key",
+              "is_api_key_configured"
+            ]
+          }
+        ],
+        "tests/test_sanity.py": [
+          {
+            "path": "src/config.py",
+            "batchIndex": 1,
+            "symbols": [
+              "get_active_api_key",
+              "is_api_key_configured"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "batchIndex": 3,
+      "files": [
+        {
+          "path": ".github/workflows/eval_ci.yml",
+          "language": "yaml",
+          "sizeLines": 128,
+          "fileCategory": "infra"
+        }
+      ],
+      "batchImportData": {
+        ".github/workflows/eval_ci.yml": []
+      },
+      "neighborMap": {}
+    },
+    {
+      "batchIndex": 4,
+      "files": [
+        {
+          "path": ".env.example",
+          "language": "config",
+          "sizeLines": 25,
+          "fileCategory": "config"
+        },
+        {
+          "path": "CHANGELOG.md",
+          "language": "markdown",
+          "sizeLines": 116,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "GEMINI.md",
+          "language": "markdown",
+          "sizeLines": 22,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "LICENSE.md",
+          "language": "markdown",
+          "sizeLines": 661,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "README.md",
+          "language": "markdown",
+          "sizeLines": 259,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "SRS.md",
+          "language": "markdown",
+          "sizeLines": 101,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "repomix-output.xml",
+          "language": "xml",
+          "sizeLines": 348314,
+          "fileCategory": "config"
+        },
+        {
+          "path": "requirements.txt",
+          "language": "txt",
+          "sizeLines": 12,
+          "fileCategory": "docs"
+        }
+      ],
+      "batchImportData": {
+        ".env.example": [],
+        "CHANGELOG.md": [],
+        "GEMINI.md": [],
+        "LICENSE.md": [],
+        "README.md": [],
+        "SRS.md": [],
+        "repomix-output.xml": [],
+        "requirements.txt": []
+      },
+      "neighborMap": {}
+    },
+    {
+      "batchIndex": 5,
+      "files": [
+        {
+          "path": "data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json",
+          "language": "json",
+          "sizeLines": 175,
+          "fileCategory": "config"
+        },
+        {
+          "path": "data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_summary.md",
+          "language": "markdown",
+          "sizeLines": 26,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json",
+          "language": "json",
+          "sizeLines": 2313,
+          "fileCategory": "config"
+        },
+        {
+          "path": "data/eval_results/Partially_Hybrid_PQC_Auth_eval_summary.md",
+          "language": "markdown",
+          "sizeLines": 53,
+          "fileCategory": "docs"
+        }
+      ],
+      "batchImportData": {
+        "data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json": [],
+        "data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_summary.md": [],
+        "data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json": [],
+        "data/eval_results/Partially_Hybrid_PQC_Auth_eval_summary.md": []
+      },
+      "neighborMap": {}
+    },
+    {
+      "batchIndex": 6,
+      "files": [
+        {
+          "path": ".ua/tmp/ua-scan-files.json",
+          "language": "json",
+          "sizeLines": 6435,
+          "fileCategory": "config"
+        },
+        {
+          "path": "data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl",
+          "language": "jsonl",
+          "sizeLines": 12,
+          "fileCategory": "code"
+        },
+        {
+          "path": "data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.meta.json",
+          "language": "json",
+          "sizeLines": 17,
+          "fileCategory": "config"
+        },
+        {
+          "path": "mcp_config.json.example",
+          "language": "example",
+          "sizeLines": 12,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/__init__.py",
+          "language": "python",
+          "sizeLines": 4,
+          "fileCategory": "code"
+        }
+      ],
+      "batchImportData": {
+        ".ua/tmp/ua-scan-files.json": [],
+        "data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl": [],
+        "data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.meta.json": [],
+        "mcp_config.json.example": [],
+        "src/__init__.py": []
+      },
+      "neighborMap": {}
+    }
+  ]
+}

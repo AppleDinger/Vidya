@@ -1,0 +1,172 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 3,
+  "filesSkipped": [
+    "data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl",
+    "mcp_config.json.example"
+  ],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 3,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 1,
+      "failed": 0,
+      "skipped": 2
+    }
+  },
+  "results": [
+    {
+      "path": ".ua/tmp/ua-scan-files.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 216,
+      "nonEmptyLines": 216,
+      "sections": [
+        {
+          "heading": "scriptCompleted",
+          "level": 1,
+          "line": 2
+        },
+        {
+          "heading": "contentDigest",
+          "level": 1,
+          "line": 3
+        },
+        {
+          "heading": "files",
+          "level": 1,
+          "line": 4
+        },
+        {
+          "heading": "totalFiles",
+          "level": 1,
+          "line": 192
+        },
+        {
+          "heading": "filteredByIgnore",
+          "level": 1,
+          "line": 193
+        },
+        {
+          "heading": "estimatedComplexity",
+          "level": 1,
+          "line": 194
+        },
+        {
+          "heading": "failures",
+          "level": 1,
+          "line": 195
+        },
+        {
+          "heading": "stats",
+          "level": 1,
+          "line": 196
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 8
+      }
+    },
+    {
+      "path": "data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.meta.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 17,
+      "nonEmptyLines": 17,
+      "sections": [
+        {
+          "heading": "schema_version",
+          "level": 1,
+          "line": 2
+        },
+        {
+          "heading": "source_pdf",
+          "level": 1,
+          "line": 3
+        },
+        {
+          "heading": "file_name",
+          "level": 1,
+          "line": 4
+        },
+        {
+          "heading": "seed",
+          "level": 1,
+          "line": 5
+        },
+        {
+          "heading": "generation_model",
+          "level": 1,
+          "line": 6
+        },
+        {
+          "heading": "models_used",
+          "level": 1,
+          "line": 7
+        },
+        {
+          "heading": "chunk_size",
+          "level": 1,
+          "line": 10
+        },
+        {
+          "heading": "chunk_overlap",
+          "level": 1,
+          "line": 11
+        },
+        {
+          "heading": "min_chunk_chars",
+          "level": 1,
+          "line": 12
+        },
+        {
+          "heading": "num_samples",
+          "level": 1,
+          "line": 13
+        },
+        {
+          "heading": "total_chunks_extracted",
+          "level": 1,
+          "line": 14
+        },
+        {
+          "heading": "output_jsonl",
+          "level": 1,
+          "line": 15
+        },
+        {
+          "heading": "generated_at",
+          "level": 1,
+          "line": 16
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 13
+      }
+    },
+    {
+      "path": "src/__init__.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 4,
+      "nonEmptyLines": 4,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    }
+  ]
+}

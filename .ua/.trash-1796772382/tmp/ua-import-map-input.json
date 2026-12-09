@@ -1,0 +1,160 @@
+{
+  "projectRoot": "C:\\\\Users\\\\ramhm\\\\Desktop\\\\Ram_imp\\\\Vidya",
+  "files": [
+    {
+      "path": ".env.example",
+      "language": "config",
+      "fileCategory": "config"
+    },
+    {
+      "path": ".github/workflows/eval_ci.yml",
+      "language": "yaml",
+      "fileCategory": "infra"
+    },
+    {
+      "path": ".ua/tmp/ua-scan-files.json",
+      "language": "json",
+      "fileCategory": "config"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "language": "markdown",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "GEMINI.md",
+      "language": "markdown",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "LICENSE.md",
+      "language": "markdown",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "README.md",
+      "language": "markdown",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "SRS.md",
+      "language": "markdown",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "app.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl",
+      "language": "jsonl",
+      "fileCategory": "code"
+    },
+    {
+      "path": "data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.meta.json",
+      "language": "json",
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json",
+      "language": "json",
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_summary.md",
+      "language": "markdown",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json",
+      "language": "json",
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/eval_results/Partially_Hybrid_PQC_Auth_eval_summary.md",
+      "language": "markdown",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "mcp_config.json.example",
+      "language": "example",
+      "fileCategory": "code"
+    },
+    {
+      "path": "repomix-output.xml",
+      "language": "xml",
+      "fileCategory": "config"
+    },
+    {
+      "path": "requirements.txt",
+      "language": "txt",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "src/__init__.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/chain.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/config.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/eval_benchmark.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/eval_dataset.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/eval_scoring.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/ingestion.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/mcp_server.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/check_gemini_quota.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_eval_benchmark.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_eval_dataset.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_eval_scoring.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_sanity.py",
+      "language": "python",
+      "fileCategory": "code"
+    }
+  ]
+}

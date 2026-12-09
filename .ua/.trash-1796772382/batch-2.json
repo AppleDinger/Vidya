@@ -1,0 +1,849 @@
+{
+  "nodes": [
+    {
+      "id": "file:app.py",
+      "type": "file",
+      "name": "app.py",
+      "filePath": "app.py",
+      "summary": "Streamlit application entrypoint providing the interactive PDF upload, indexing, chat interface, and source chunk inspection UI.",
+      "tags": ["entry-point", "ui", "streamlit", "rag", "chat"],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:app.py:render_source_chunks",
+      "type": "function",
+      "name": "render_source_chunks",
+      "filePath": "app.py",
+      "lineRange": [448, 478],
+      "summary": "Renders an expandable Streamlit panel displaying retrieved document chunks, source filenames, page numbers, and relevance scores.",
+      "tags": ["ui", "rendering", "citations", "streamlit"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/chain.py",
+      "type": "file",
+      "name": "chain.py",
+      "filePath": "src/chain.py",
+      "summary": "Implements the conversational RAG pipeline with history-aware query reformulation, hybrid dense-plus-BM25 retrieval, FlashRank reranking, and strict citation prompting.",
+      "tags": ["rag", "retrieval", "langchain", "hybrid-search", "reranking"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/chain.py:get_llm",
+      "type": "function",
+      "name": "get_llm",
+      "filePath": "src/chain.py",
+      "lineRange": [92, 111],
+      "summary": "Initializes and returns a configured ChatGoogleGenerativeAI instance using the active Gemini API key and temperature settings.",
+      "tags": ["factory", "llm", "gemini", "configuration"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/chain.py:build_hybrid_retriever",
+      "type": "function",
+      "name": "build_hybrid_retriever",
+      "filePath": "src/chain.py",
+      "lineRange": [114, 166],
+      "summary": "Constructs a dense Chroma retriever optionally combined with BM25 lexical search via Reciprocal Rank Fusion and FlashRank cross-encoder reranking.",
+      "tags": ["retrieval", "hybrid-search", "bm25", "reranking"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/chain.py:build_rag_chain",
+      "type": "function",
+      "name": "build_rag_chain",
+      "filePath": "src/chain.py",
+      "lineRange": [169, 226],
+      "summary": "Assembles the end-to-end LCEL conversational retrieval chain combining history-aware query rewriting, hybrid retrieval, and grounded QA synthesis.",
+      "tags": ["rag", "lcel", "chain", "conversational-ai"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/ingestion.py",
+      "type": "file",
+      "name": "ingestion.py",
+      "filePath": "src/ingestion.py",
+      "summary": "Manages PDF loading, recursive text chunking with normalized page metadata, resilient Gemini embeddings, and persistent ChromaDB vectorstore lifecycle.",
+      "tags": ["ingestion", "chunking", "embeddings", "chromadb", "vectorstore"],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:src/ingestion.py:_ResilientGoogleEmbeddings",
+      "type": "class",
+      "name": "_ResilientGoogleEmbeddings",
+      "filePath": "src/ingestion.py",
+      "lineRange": [104, 126],
+      "summary": "Wrapper around GoogleGenerativeAIEmbeddings that retries transient gRPC/event-loop errors with exponential backoff and fresh client fallback.",
+      "tags": ["embeddings", "resilience", "retry", "gemini"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/ingestion.py:load_pdf",
+      "type": "function",
+      "name": "load_pdf",
+      "filePath": "src/ingestion.py",
+      "lineRange": [31, 57],
+      "summary": "Loads a PDF file with PyPDFLoader and normalizes document metadata to 1-indexed page numbers and clean filenames.",
+      "tags": ["pdf", "loader", "metadata", "ingestion"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/ingestion.py:chunk_documents",
+      "type": "function",
+      "name": "chunk_documents",
+      "filePath": "src/ingestion.py",
+      "lineRange": [60, 101],
+      "summary": "Splits loaded documents into overlapping chunks using RecursiveCharacterTextSplitter while preserving source and chunk index metadata.",
+      "tags": ["chunking", "text-splitter", "ingestion", "metadata"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/ingestion.py:get_embeddings",
+      "type": "function",
+      "name": "get_embeddings",
+      "filePath": "src/ingestion.py",
+      "lineRange": [129, 143],
+      "summary": "Creates a resilient Gemini embedding client after validating that an active API key is available.",
+      "tags": ["factory", "embeddings", "gemini", "validation"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/ingestion.py:_clear_collection_entries",
+      "type": "function",
+      "name": "_clear_collection_entries",
+      "filePath": "src/ingestion.py",
+      "lineRange": [146, 170],
+      "summary": "Deletes an existing ChromaDB collection or its entries so re-indexing can replace prior document chunks cleanly.",
+      "tags": ["chromadb", "cleanup", "vectorstore"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/ingestion.py:create_or_update_vectorstore",
+      "type": "function",
+      "name": "create_or_update_vectorstore",
+      "filePath": "src/ingestion.py",
+      "lineRange": [173, 248],
+      "summary": "Indexes document chunks into a persistent ChromaDB vectorstore in batches with retry/backoff handling and optional collection replacement.",
+      "tags": ["chromadb", "indexing", "batch-processing", "vectorstore"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/ingestion.py:get_vectorstore",
+      "type": "function",
+      "name": "get_vectorstore",
+      "filePath": "src/ingestion.py",
+      "lineRange": [251, 279],
+      "summary": "Loads an existing persistent ChromaDB vectorstore and aligns its embedding model with stored collection metadata.",
+      "tags": ["chromadb", "vectorstore", "loader"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/ingestion.py:get_all_documents_from_vectorstore",
+      "type": "function",
+      "name": "get_all_documents_from_vectorstore",
+      "filePath": "src/ingestion.py",
+      "lineRange": [282, 306],
+      "summary": "Extracts all indexed text chunks and metadata from a Chroma vectorstore as LangChain Document objects for BM25 corpus construction.",
+      "tags": ["chromadb", "bm25", "retrieval", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/ingestion.py:clear_vectorstore",
+      "type": "function",
+      "name": "clear_vectorstore",
+      "filePath": "src/ingestion.py",
+      "lineRange": [309, 324],
+      "summary": "Removes the persisted ChromaDB directory or deletes all collections when file locks prevent directory removal.",
+      "tags": ["chromadb", "cleanup", "vectorstore"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/mcp_server.py",
+      "type": "file",
+      "name": "mcp_server.py",
+      "filePath": "src/mcp_server.py",
+      "summary": "FastMCP server exposing Vidya's indexed ChromaDB knowledge base to external AI agents via search_documents and list_indexed_documents tools.",
+      "tags": ["mcp", "server", "fastmcp", "api-handler", "search"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/mcp_server.py:_ensure_active_api_key",
+      "type": "function",
+      "name": "_ensure_active_api_key",
+      "filePath": "src/mcp_server.py",
+      "lineRange": [32, 38],
+      "summary": "Validates that a Gemini or Google API key is configured before executing MCP search or listing operations.",
+      "tags": ["validation", "security", "api-key", "mcp"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/mcp_server.py:search_documents",
+      "type": "function",
+      "name": "search_documents",
+      "filePath": "src/mcp_server.py",
+      "lineRange": [43, 103],
+      "summary": "MCP tool that queries Vidya's ChromaDB vectorstore using hybrid dense/BM25 retrieval with optional FlashRank reranking and formats cited chunks.",
+      "tags": ["mcp", "api-handler", "hybrid-search", "reranking"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/mcp_server.py:list_indexed_documents",
+      "type": "function",
+      "name": "list_indexed_documents",
+      "filePath": "src/mcp_server.py",
+      "lineRange": [107, 158],
+      "summary": "MCP tool that inspects the persisted ChromaDB collection and returns a summary of indexed PDF filenames, page counts, and total chunks.",
+      "tags": ["mcp", "api-handler", "chromadb", "metadata"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:tests/test_sanity.py",
+      "type": "file",
+      "name": "test_sanity.py",
+      "filePath": "tests/test_sanity.py",
+      "summary": "Sanity and unit verification test suite validating document chunking, prompt templates, module imports, MCP server tools, and hybrid RRF retrieval.",
+      "tags": ["test", "sanity-check", "unit-test", "verification"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/test_sanity.py:test_chunking_and_metadata",
+      "type": "function",
+      "name": "test_chunking_and_metadata",
+      "filePath": "tests/test_sanity.py",
+      "lineRange": [18, 37],
+      "summary": "Verifies that chunk_documents splits text while preserving page number and source filename metadata.",
+      "tags": ["test", "chunking", "metadata"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_sanity.py:test_prompts",
+      "type": "function",
+      "name": "test_prompts",
+      "filePath": "tests/test_sanity.py",
+      "lineRange": [40, 45],
+      "summary": "Verifies that the contextualization and QA prompt templates include expected input and history variables.",
+      "tags": ["test", "prompts", "validation"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_sanity.py:test_imports",
+      "type": "function",
+      "name": "test_imports",
+      "filePath": "tests/test_sanity.py",
+      "lineRange": [48, 54],
+      "summary": "Verifies that core Vidya modules and functions import cleanly without missing dependencies.",
+      "tags": ["test", "imports", "smoke-test"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_sanity.py:test_mcp_server",
+      "type": "function",
+      "name": "test_mcp_server",
+      "filePath": "tests/test_sanity.py",
+      "lineRange": [58, 65],
+      "summary": "Verifies that the FastMCP server initializes and list_indexed_documents returns a string response.",
+      "tags": ["test", "mcp", "smoke-test"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_sanity.py:test_hybrid_retriever_rrf",
+      "type": "function",
+      "name": "test_hybrid_retriever_rrf",
+      "filePath": "tests/test_sanity.py",
+      "lineRange": [68, 107],
+      "summary": "Tests build_hybrid_retriever using a mock vectorstore and BM25 corpus to verify Reciprocal Rank Fusion retrieval.",
+      "tags": ["test", "hybrid-search", "bm25", "mocking"],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:app.py",
+      "target": "file:src/chain.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app.py",
+      "target": "file:src/config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app.py",
+      "target": "file:src/ingestion.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:render_source_chunks",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:render_source_chunks",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:src/chain.py:build_rag_chain",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:src/ingestion.py:load_pdf",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:src/ingestion.py:chunk_documents",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:src/ingestion.py:create_or_update_vectorstore",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:src/ingestion.py:clear_vectorstore",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:src/config.py:is_api_key_configured",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:src/config.py:get_active_api_key",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/chain.py",
+      "target": "file:src/config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/chain.py",
+      "target": "file:src/ingestion.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/chain.py",
+      "target": "function:src/chain.py:get_llm",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/chain.py",
+      "target": "function:src/chain.py:build_hybrid_retriever",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/chain.py",
+      "target": "function:src/chain.py:build_rag_chain",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/chain.py",
+      "target": "function:src/chain.py:get_llm",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/chain.py",
+      "target": "function:src/chain.py:build_hybrid_retriever",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/chain.py",
+      "target": "function:src/chain.py:build_rag_chain",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/chain.py:get_llm",
+      "target": "function:src/config.py:get_active_api_key",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/chain.py:build_hybrid_retriever",
+      "target": "function:src/ingestion.py:get_all_documents_from_vectorstore",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/chain.py:build_rag_chain",
+      "target": "function:src/chain.py:get_llm",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/chain.py:build_rag_chain",
+      "target": "function:src/chain.py:build_hybrid_retriever",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "file:src/config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "class:src/ingestion.py:_ResilientGoogleEmbeddings",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "function:src/ingestion.py:load_pdf",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "function:src/ingestion.py:chunk_documents",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "function:src/ingestion.py:get_embeddings",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "function:src/ingestion.py:_clear_collection_entries",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "function:src/ingestion.py:create_or_update_vectorstore",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "function:src/ingestion.py:get_vectorstore",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "function:src/ingestion.py:get_all_documents_from_vectorstore",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "function:src/ingestion.py:clear_vectorstore",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "class:src/ingestion.py:_ResilientGoogleEmbeddings",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "function:src/ingestion.py:load_pdf",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "function:src/ingestion.py:chunk_documents",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "function:src/ingestion.py:get_embeddings",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "function:src/ingestion.py:_clear_collection_entries",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "function:src/ingestion.py:create_or_update_vectorstore",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "function:src/ingestion.py:get_vectorstore",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "function:src/ingestion.py:get_all_documents_from_vectorstore",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "function:src/ingestion.py:clear_vectorstore",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/ingestion.py:get_embeddings",
+      "target": "function:src/config.py:get_active_api_key",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/ingestion.py:get_embeddings",
+      "target": "class:src/ingestion.py:_ResilientGoogleEmbeddings",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/ingestion.py:_clear_collection_entries",
+      "target": "function:src/ingestion.py:clear_vectorstore",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/ingestion.py:create_or_update_vectorstore",
+      "target": "function:src/ingestion.py:get_embeddings",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/ingestion.py:create_or_update_vectorstore",
+      "target": "function:src/ingestion.py:_clear_collection_entries",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/ingestion.py:get_vectorstore",
+      "target": "function:src/ingestion.py:get_embeddings",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/mcp_server.py",
+      "target": "file:src/chain.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/mcp_server.py",
+      "target": "file:src/config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/mcp_server.py",
+      "target": "file:src/ingestion.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/mcp_server.py",
+      "target": "function:src/mcp_server.py:_ensure_active_api_key",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/mcp_server.py",
+      "target": "function:src/mcp_server.py:search_documents",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/mcp_server.py",
+      "target": "function:src/mcp_server.py:list_indexed_documents",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/mcp_server.py",
+      "target": "function:src/mcp_server.py:_ensure_active_api_key",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/mcp_server.py",
+      "target": "function:src/mcp_server.py:search_documents",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/mcp_server.py",
+      "target": "function:src/mcp_server.py:list_indexed_documents",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/mcp_server.py:_ensure_active_api_key",
+      "target": "function:src/config.py:is_api_key_configured",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/mcp_server.py:search_documents",
+      "target": "function:src/mcp_server.py:_ensure_active_api_key",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/mcp_server.py:search_documents",
+      "target": "function:src/ingestion.py:get_vectorstore",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/mcp_server.py:search_documents",
+      "target": "function:src/chain.py:build_hybrid_retriever",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/mcp_server.py:list_indexed_documents",
+      "target": "function:src/mcp_server.py:_ensure_active_api_key",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/mcp_server.py:list_indexed_documents",
+      "target": "function:src/ingestion.py:get_vectorstore",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_sanity.py",
+      "target": "file:src/chain.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_sanity.py",
+      "target": "file:src/config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_sanity.py",
+      "target": "file:src/ingestion.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_sanity.py",
+      "target": "function:tests/test_sanity.py:test_chunking_and_metadata",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_sanity.py",
+      "target": "function:tests/test_sanity.py:test_prompts",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_sanity.py",
+      "target": "function:tests/test_sanity.py:test_imports",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_sanity.py",
+      "target": "function:tests/test_sanity.py:test_mcp_server",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_sanity.py",
+      "target": "function:tests/test_sanity.py:test_hybrid_retriever_rrf",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/test_sanity.py",
+      "target": "function:tests/test_sanity.py:test_chunking_and_metadata",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_sanity.py",
+      "target": "function:tests/test_sanity.py:test_prompts",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_sanity.py",
+      "target": "function:tests/test_sanity.py:test_imports",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_sanity.py",
+      "target": "function:tests/test_sanity.py:test_mcp_server",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_sanity.py",
+      "target": "function:tests/test_sanity.py:test_hybrid_retriever_rrf",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:tests/test_sanity.py:test_chunking_and_metadata",
+      "target": "function:src/ingestion.py:chunk_documents",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:tests/test_sanity.py:test_mcp_server",
+      "target": "function:src/mcp_server.py:list_indexed_documents",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:tests/test_sanity.py:test_hybrid_retriever_rrf",
+      "target": "function:src/chain.py:build_hybrid_retriever",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "file:tests/test_sanity.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:src/chain.py",
+      "target": "file:tests/test_sanity.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:src/mcp_server.py",
+      "target": "file:tests/test_sanity.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:src/config.py",
+      "target": "file:tests/test_sanity.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

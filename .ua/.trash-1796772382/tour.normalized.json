@@ -1,0 +1,86 @@
+[
+  {
+    "order": 1,
+    "title": "Project Overview & Governance",
+    "description": "Start with README.md to understand Vidya's purpose as a grounded Hybrid RAG and Model Context Protocol (MCP) platform for transforming dense PDFs into a verifiable conversational knowledge base. SRS.md formalizes the functional requirements (FR-01 through FR-13) and module boundaries, while GEMINI.md establishes mandatory engineering constraints such as zero-hallucination temperature (0.0), secret hygiene, and atomic persistence.",
+    "nodeIds": [
+      "document:README.md",
+      "document:SRS.md",
+      "document:GEMINI.md"
+    ]
+  },
+  {
+    "order": 2,
+    "title": "Environment & Dependencies",
+    "description": "Before diving into Python code, inspect .env.example and requirements.txt to see how Vidya is configured and packaged. The environment template defines the required GEMINI_API_KEY alongside optional model and ChromaDB directory overrides, while requirements.txt pins the core stack including Streamlit, LangChain, ChromaDB, Google GenAI, FastMCP, rank_bm25, FlashRank, and RAGAS.",
+    "nodeIds": [
+      "config:.env.example",
+      "document:requirements.txt"
+    ]
+  },
+  {
+    "order": 3,
+    "title": "Centralized Runtime Configuration",
+    "description": "Building on the environment variables from Step 2, src/config.py is the most widely depended-upon module in the codebase (imported across 15 files). It centralizes supported Gemini model lists, chunking defaults (size 1000, overlap 200), zero-temperature RAG settings, evaluation thresholds, directory paths, and API key gating helpers like is_api_key_configured.",
+    "nodeIds": [
+      "file:src/config.py"
+    ]
+  },
+  {
+    "order": 4,
+    "title": "Streamlit Web Entrypoint",
+    "description": "app.py is the primary user-facing entry point, bootstrapping the Streamlit web application and connecting the UI to the configuration, ingestion, and RAG chain layers. It provides PDF upload and indexing controls, multi-turn conversational chat, and a collapsible source chunk inspector that surfaces 1-indexed page numbers and FlashRank relevance scores.",
+    "nodeIds": [
+      "file:app.py"
+    ]
+  },
+  {
+    "order": 5,
+    "title": "FastMCP Agent Server",
+    "description": "Alongside the Streamlit UI in Step 4, Vidya exposes its indexed ChromaDB knowledge base to external AI clients like Cursor and Claude Desktop via src/mcp_server.py. Using FastMCP over stdio, it provides search_documents and list_indexed_documents tools, while mcp_config.json.example shows external clients how to launch the vidya-docs server.",
+    "nodeIds": [
+      "file:src/mcp_server.py",
+      "file:mcp_config.json.example"
+    ],
+    "languageLesson": "Python decorators such as @mcp.tool() register plain functions as typed Model Context Protocol tools, automatically exposing their docstrings and parameter schemas to external agents."
+  },
+  {
+    "order": 6,
+    "title": "PDF Ingestion & Vector Store",
+    "description": "Both app.py and src/mcp_server.py rely on src/ingestion.py to turn raw PDFs into searchable vector collections. It extracts text with 1-indexed page metadata via PyPDFLoader, splits documents with RecursiveCharacterTextSplitter, generates resilient Gemini embeddings (models/gemini-embedding-001), and manages persistent ChromaDB collections.",
+    "nodeIds": [
+      "file:src/ingestion.py"
+    ]
+  },
+  {
+    "order": 7,
+    "title": "Hybrid RAG & Reranking",
+    "description": "Powered by the chunks and ChromaDB collections from Step 6, src/chain.py implements Vidya's core conversational retrieval-augmented generation pipeline. It performs history-aware query reformulation, fuses dense ChromaDB search with sparse BM25 lexical search via Reciprocal Rank Fusion, reranks candidates to Top-N=4 using FlashRank, and enforces strict [Page X] citations or an explicit insufficient-context fallback.",
+    "nodeIds": [
+      "file:src/chain.py"
+    ]
+  },
+  {
+    "order": 8,
+    "title": "Synthetic QA & RAGAS Evaluation",
+    "description": "To empirically validate the retrieval pipeline from Step 7, src/eval_dataset.py samples page-stratified PDF chunk groups and synthesizes reference QA datasets with atomic JSONL persistence (such as Partially_Hybrid_PQC_Auth_qa.jsonl). src/eval_scoring.py then builds isolated ChromaDB indexes and scores dense_only, hybrid_rrf, and hybrid_reranked modes with RAGAS, producing structured reports like Partially_Hybrid_PQC_Auth_eval_report.json.",
+    "nodeIds": [
+      "file:src/eval_dataset.py",
+      "file:src/eval_scoring.py",
+      "file:data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl",
+      "config:data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json"
+    ]
+  },
+  {
+    "order": 9,
+    "title": "Regression Benchmarking & CI/CD",
+    "description": "Closing the quality loop, src/eval_benchmark.py gates candidate RAGAS evaluation reports against per-mode metric thresholds, baseline regression deltas, and valid-score ratios. The GitHub Actions workflow in .github/workflows/eval_ci.yml runs offline unit and sanity tests (including test_sanity.py and test_eval_benchmark.py) on every push or pull request, with an optional manual dispatch job for live Gemini RAGAS benchmarking.",
+    "nodeIds": [
+      "file:src/eval_benchmark.py",
+      "pipeline:.github/workflows/eval_ci.yml",
+      "file:tests/test_sanity.py",
+      "file:tests/test_eval_benchmark.py"
+    ],
+    "languageLesson": "GitHub Actions YAML workflows combine automatic 'on: [push, pull_request]' triggers for fast offline regression checks with 'workflow_dispatch' to gate expensive or API-key-dependent jobs behind manual execution."
+  }
+]

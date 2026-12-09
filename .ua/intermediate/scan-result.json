@@ -1,0 +1,292 @@
+{
+  "name": "Vidya",
+  "description": "Document Intelligence & Grounded Hybrid RAG platform built with Python, Streamlit, LangChain, ChromaDB, Google Gemini, and FastMCP.",
+  "languages": [
+    "config",
+    "example",
+    "json",
+    "jsonl",
+    "markdown",
+    "python",
+    "txt",
+    "xml",
+    "yaml"
+  ],
+  "frameworks": [
+    "Streamlit",
+    "LangChain",
+    "ChromaDB",
+    "Google Gemini",
+    "FastMCP",
+    "FlashRank",
+    "RAGAS",
+    "GitHub Actions"
+  ],
+  "files": [
+    {
+      "path": ".env.example",
+      "language": "config",
+      "sizeLines": 25,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".github/workflows/eval_ci.yml",
+      "language": "yaml",
+      "sizeLines": 128,
+      "fileCategory": "infra"
+    },
+    {
+      "path": ".ua/tmp/ua-scan-files.json",
+      "language": "json",
+      "sizeLines": 6435,
+      "fileCategory": "config"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "language": "markdown",
+      "sizeLines": 116,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "GEMINI.md",
+      "language": "markdown",
+      "sizeLines": 22,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "LICENSE.md",
+      "language": "markdown",
+      "sizeLines": 661,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "README.md",
+      "language": "markdown",
+      "sizeLines": 259,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "SRS.md",
+      "language": "markdown",
+      "sizeLines": 101,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "app.py",
+      "language": "python",
+      "sizeLines": 593,
+      "fileCategory": "code"
+    },
+    {
+      "path": "data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl",
+      "language": "jsonl",
+      "sizeLines": 12,
+      "fileCategory": "code"
+    },
+    {
+      "path": "data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.meta.json",
+      "language": "json",
+      "sizeLines": 17,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json",
+      "language": "json",
+      "sizeLines": 175,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_summary.md",
+      "language": "markdown",
+      "sizeLines": 26,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json",
+      "language": "json",
+      "sizeLines": 2313,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/eval_results/Partially_Hybrid_PQC_Auth_eval_summary.md",
+      "language": "markdown",
+      "sizeLines": 53,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "mcp_config.json.example",
+      "language": "example",
+      "sizeLines": 12,
+      "fileCategory": "code"
+    },
+    {
+      "path": "repomix-output.xml",
+      "language": "xml",
+      "sizeLines": 348314,
+      "fileCategory": "config"
+    },
+    {
+      "path": "requirements.txt",
+      "language": "txt",
+      "sizeLines": 12,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "src/__init__.py",
+      "language": "python",
+      "sizeLines": 4,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/chain.py",
+      "language": "python",
+      "sizeLines": 226,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/config.py",
+      "language": "python",
+      "sizeLines": 144,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/eval_benchmark.py",
+      "language": "python",
+      "sizeLines": 524,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/eval_dataset.py",
+      "language": "python",
+      "sizeLines": 864,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/eval_scoring.py",
+      "language": "python",
+      "sizeLines": 952,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/ingestion.py",
+      "language": "python",
+      "sizeLines": 324,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/mcp_server.py",
+      "language": "python",
+      "sizeLines": 163,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/check_gemini_quota.py",
+      "language": "python",
+      "sizeLines": 135,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_eval_benchmark.py",
+      "language": "python",
+      "sizeLines": 417,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_eval_dataset.py",
+      "language": "python",
+      "sizeLines": 583,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_eval_scoring.py",
+      "language": "python",
+      "sizeLines": 633,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_sanity.py",
+      "language": "python",
+      "sizeLines": 123,
+      "fileCategory": "code"
+    }
+  ],
+  "totalFiles": 31,
+  "filteredByIgnore": 1037,
+  "estimatedComplexity": "moderate",
+  "importMap": {
+    ".env.example": [],
+    ".github/workflows/eval_ci.yml": [],
+    ".ua/tmp/ua-scan-files.json": [],
+    "CHANGELOG.md": [],
+    "GEMINI.md": [],
+    "LICENSE.md": [],
+    "README.md": [],
+    "SRS.md": [],
+    "app.py": [
+      "src/chain.py",
+      "src/config.py",
+      "src/ingestion.py"
+    ],
+    "data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl": [],
+    "data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.meta.json": [],
+    "data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json": [],
+    "data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_summary.md": [],
+    "data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json": [],
+    "data/eval_results/Partially_Hybrid_PQC_Auth_eval_summary.md": [],
+    "mcp_config.json.example": [],
+    "repomix-output.xml": [],
+    "requirements.txt": [],
+    "src/__init__.py": [],
+    "src/chain.py": [
+      "src/config.py",
+      "src/ingestion.py"
+    ],
+    "src/config.py": [],
+    "src/eval_benchmark.py": [
+      "src/config.py",
+      "src/eval_dataset.py",
+      "src/eval_scoring.py"
+    ],
+    "src/eval_dataset.py": [
+      "src/chain.py",
+      "src/config.py",
+      "src/ingestion.py"
+    ],
+    "src/eval_scoring.py": [
+      "src/chain.py",
+      "src/config.py",
+      "src/eval_dataset.py",
+      "src/ingestion.py"
+    ],
+    "src/ingestion.py": [
+      "src/config.py"
+    ],
+    "src/mcp_server.py": [
+      "src/chain.py",
+      "src/config.py",
+      "src/ingestion.py"
+    ],
+    "tests/check_gemini_quota.py": [
+      "src/config.py"
+    ],
+    "tests/test_eval_benchmark.py": [
+      "src/config.py",
+      "src/eval_benchmark.py",
+      "src/eval_scoring.py"
+    ],
+    "tests/test_eval_dataset.py": [
+      "src/config.py",
+      "src/eval_dataset.py"
+    ],
+    "tests/test_eval_scoring.py": [
+      "src/config.py",
+      "src/eval_dataset.py",
+      "src/eval_scoring.py"
+    ],
+    "tests/test_sanity.py": [
+      "src/chain.py",
+      "src/config.py",
+      "src/ingestion.py"
+    ]
+  }
+}

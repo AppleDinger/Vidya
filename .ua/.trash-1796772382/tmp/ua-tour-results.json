@@ -1,0 +1,548 @@
+{
+  "scriptCompleted": true,
+  "entryPointCandidates": [
+    {
+      "id": "document:README.md",
+      "score": 5,
+      "name": "README.md",
+      "summary": "Primary project documentation covering Hybrid RAG architecture, local setup, FastMCP integration, evaluation benchmarking CLI, CI/CD workflows, and Streamlit Cloud deployment."
+    },
+    {
+      "id": "file:app.py",
+      "score": 4,
+      "name": "app.py",
+      "summary": "Streamlit application entrypoint providing the interactive PDF upload, indexing, chat interface, and source chunk inspection UI."
+    },
+    {
+      "id": "document:CHANGELOG.md",
+      "score": 2,
+      "name": "CHANGELOG.md",
+      "summary": "Keep a Changelog release history documenting Vidya milestones v0.1.0 through v0.4.0 and v0.5.0 RAGAS evaluation phases 2 through 4."
+    },
+    {
+      "id": "document:GEMINI.md",
+      "score": 2,
+      "name": "GEMINI.md",
+      "summary": "Mandatory project instructions defining zero-hallucination constraints, strict module boundaries, secret hygiene, atomic persistence, and GSD phase documentation sync rules."
+    },
+    {
+      "id": "document:LICENSE.md",
+      "score": 2,
+      "name": "LICENSE.md",
+      "summary": "GNU Affero General Public License (AGPL v3.0) governing distribution and network server usage of the Vidya codebase."
+    }
+  ],
+  "fanInRanking": [
+    {
+      "id": "file:src/config.py",
+      "fanIn": 15,
+      "name": "config.py"
+    },
+    {
+      "id": "file:src/ingestion.py",
+      "fanIn": 7,
+      "name": "ingestion.py"
+    },
+    {
+      "id": "file:src/chain.py",
+      "fanIn": 6,
+      "name": "chain.py"
+    },
+    {
+      "id": "file:src/eval_dataset.py",
+      "fanIn": 5,
+      "name": "eval_dataset.py"
+    },
+    {
+      "id": "file:app.py",
+      "fanIn": 4,
+      "name": "app.py"
+    },
+    {
+      "id": "file:src/eval_scoring.py",
+      "fanIn": 4,
+      "name": "eval_scoring.py"
+    },
+    {
+      "id": "file:tests/test_sanity.py",
+      "fanIn": 4,
+      "name": "test_sanity.py"
+    },
+    {
+      "id": "config:data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json",
+      "fanIn": 3,
+      "name": "Partially_Hybrid_PQC_Auth_eval_report.json"
+    },
+    {
+      "id": "file:src/eval_benchmark.py",
+      "fanIn": 3,
+      "name": "eval_benchmark.py"
+    },
+    {
+      "id": "file:tests/test_eval_benchmark.py",
+      "fanIn": 3,
+      "name": "test_eval_benchmark.py"
+    },
+    {
+      "id": "file:tests/test_eval_scoring.py",
+      "fanIn": 3,
+      "name": "test_eval_scoring.py"
+    },
+    {
+      "id": "document:CHANGELOG.md",
+      "fanIn": 2,
+      "name": "CHANGELOG.md"
+    },
+    {
+      "id": "file:src/mcp_server.py",
+      "fanIn": 2,
+      "name": "mcp_server.py"
+    },
+    {
+      "id": "file:tests/test_eval_dataset.py",
+      "fanIn": 2,
+      "name": "test_eval_dataset.py"
+    },
+    {
+      "id": "config:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json",
+      "fanIn": 1,
+      "name": "Partially_Hybrid_PQC_Auth_benchmark_report.json"
+    },
+    {
+      "id": "document:SRS.md",
+      "fanIn": 1,
+      "name": "SRS.md"
+    },
+    {
+      "id": "file:data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl",
+      "fanIn": 1,
+      "name": "Partially_Hybrid_PQC_Auth_qa.jsonl"
+    },
+    {
+      "id": "config:.env.example",
+      "fanIn": 0,
+      "name": ".env.example"
+    },
+    {
+      "id": "config:.ua/tmp/ua-scan-files.json",
+      "fanIn": 0,
+      "name": "ua-scan-files.json"
+    },
+    {
+      "id": "config:data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.meta.json",
+      "fanIn": 0,
+      "name": "Partially_Hybrid_PQC_Auth_qa.meta.json"
+    }
+  ],
+  "fanOutRanking": [
+    {
+      "id": "document:SRS.md",
+      "fanOut": 9,
+      "name": "SRS.md"
+    },
+    {
+      "id": "file:src/eval_scoring.py",
+      "fanOut": 6,
+      "name": "eval_scoring.py"
+    },
+    {
+      "id": "file:src/eval_dataset.py",
+      "fanOut": 5,
+      "name": "eval_dataset.py"
+    },
+    {
+      "id": "document:GEMINI.md",
+      "fanOut": 4,
+      "name": "GEMINI.md"
+    },
+    {
+      "id": "file:src/config.py",
+      "fanOut": 4,
+      "name": "config.py"
+    },
+    {
+      "id": "file:src/eval_benchmark.py",
+      "fanOut": 4,
+      "name": "eval_benchmark.py"
+    },
+    {
+      "id": "file:src/mcp_server.py",
+      "fanOut": 4,
+      "name": "mcp_server.py"
+    },
+    {
+      "id": "document:README.md",
+      "fanOut": 3,
+      "name": "README.md"
+    },
+    {
+      "id": "file:app.py",
+      "fanOut": 3,
+      "name": "app.py"
+    },
+    {
+      "id": "file:src/chain.py",
+      "fanOut": 3,
+      "name": "chain.py"
+    },
+    {
+      "id": "file:tests/test_eval_benchmark.py",
+      "fanOut": 3,
+      "name": "test_eval_benchmark.py"
+    },
+    {
+      "id": "file:tests/test_eval_scoring.py",
+      "fanOut": 3,
+      "name": "test_eval_scoring.py"
+    },
+    {
+      "id": "file:tests/test_sanity.py",
+      "fanOut": 3,
+      "name": "test_sanity.py"
+    },
+    {
+      "id": "document:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_summary.md",
+      "fanOut": 2,
+      "name": "Partially_Hybrid_PQC_Auth_benchmark_summary.md"
+    },
+    {
+      "id": "file:src/ingestion.py",
+      "fanOut": 2,
+      "name": "ingestion.py"
+    },
+    {
+      "id": "file:tests/test_eval_dataset.py",
+      "fanOut": 2,
+      "name": "test_eval_dataset.py"
+    },
+    {
+      "id": "config:.env.example",
+      "fanOut": 1,
+      "name": ".env.example"
+    },
+    {
+      "id": "config:data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.meta.json",
+      "fanOut": 1,
+      "name": "Partially_Hybrid_PQC_Auth_qa.meta.json"
+    },
+    {
+      "id": "config:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json",
+      "fanOut": 1,
+      "name": "Partially_Hybrid_PQC_Auth_benchmark_report.json"
+    },
+    {
+      "id": "document:data/eval_results/Partially_Hybrid_PQC_Auth_eval_summary.md",
+      "fanOut": 1,
+      "name": "Partially_Hybrid_PQC_Auth_eval_summary.md"
+    }
+  ],
+  "bfsTraversal": {
+    "startNode": "file:app.py",
+    "order": [
+      "file:app.py",
+      "file:src/chain.py",
+      "file:src/config.py",
+      "file:src/ingestion.py"
+    ],
+    "depthMap": {
+      "file:app.py": 0,
+      "file:src/chain.py": 1,
+      "file:src/config.py": 1,
+      "file:src/ingestion.py": 1
+    },
+    "byDepth": {
+      "0": [
+        "file:app.py"
+      ],
+      "1": [
+        "file:src/chain.py",
+        "file:src/config.py",
+        "file:src/ingestion.py"
+      ]
+    }
+  },
+  "nonCodeFiles": {
+    "documentation": [
+      {
+        "id": "document:CHANGELOG.md",
+        "name": "CHANGELOG.md",
+        "summary": "Keep a Changelog release history documenting Vidya milestones v0.1.0 through v0.4.0 and v0.5.0 RAGAS evaluation phases 2 through 4."
+      },
+      {
+        "id": "document:GEMINI.md",
+        "name": "GEMINI.md",
+        "summary": "Mandatory project instructions defining zero-hallucination constraints, strict module boundaries, secret hygiene, atomic persistence, and GSD phase documentation sync rules."
+      },
+      {
+        "id": "document:LICENSE.md",
+        "name": "LICENSE.md",
+        "summary": "GNU Affero General Public License (AGPL v3.0) governing distribution and network server usage of the Vidya codebase."
+      },
+      {
+        "id": "document:README.md",
+        "name": "README.md",
+        "summary": "Primary project documentation covering Hybrid RAG architecture, local setup, FastMCP integration, evaluation benchmarking CLI, CI/CD workflows, and Streamlit Cloud deployment."
+      },
+      {
+        "id": "document:SRS.md",
+        "name": "SRS.md",
+        "summary": "Software Requirements Specification detailing Vidya module boundaries, default technology stack, functional requirements FR-01 through FR-13, non-functional constraints, and milestone status."
+      },
+      {
+        "id": "document:requirements.txt",
+        "name": "requirements.txt",
+        "summary": "Pinned Python package dependencies including Streamlit, LangChain, ChromaDB, Google GenAI, FastMCP, rank_bm25, FlashRank, and RAGAS."
+      },
+      {
+        "id": "document:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_summary.md",
+        "name": "Partially_Hybrid_PQC_Auth_benchmark_summary.md",
+        "summary": "Markdown summary of the regression benchmark verdict (PASS, 12/12 checks) with per-mode threshold and baseline comparison tables."
+      },
+      {
+        "id": "document:data/eval_results/Partially_Hybrid_PQC_Auth_eval_summary.md",
+        "name": "Partially_Hybrid_PQC_Auth_eval_summary.md",
+        "summary": "Markdown summary of the automated RAGAS evaluation presenting mode comparisons, deltas vs dense_only, per-question-type breakdowns, and lowest-scoring diagnostic samples."
+      }
+    ],
+    "infrastructure": [
+      {
+        "id": "pipeline:.github/workflows/eval_ci.yml",
+        "name": "eval_ci.yml",
+        "summary": "GitHub Actions CI workflow running offline validation tests and baseline threshold benchmarks on push or pull request, with an optional live Gemini RAGAS benchmark job on manual workflow dispatch."
+      }
+    ],
+    "data": [],
+    "config": [
+      {
+        "id": "config:.env.example",
+        "name": ".env.example",
+        "summary": "Environment configuration template defining the required Gemini API key and optional LLM, embedding model, and ChromaDB persistence directory variables."
+      },
+      {
+        "id": "config:repomix-output.xml",
+        "name": "repomix-output.xml",
+        "summary": "Auto-generated Repomix XML bundle packing the entire repository's directory structure and file contents for AI context consumption."
+      },
+      {
+        "id": "config:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json",
+        "name": "Partially_Hybrid_PQC_Auth_benchmark_report.json",
+        "summary": "Machine-readable regression benchmark report comparing candidate and baseline RAGAS evaluation metrics across dense_only, hybrid_rrf, and hybrid_reranked modes (12/12 checks passed)."
+      },
+      {
+        "id": "config:data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json",
+        "name": "Partially_Hybrid_PQC_Auth_eval_report.json",
+        "summary": "Detailed automated RAGAS evaluation report for Partially_Hybrid_PQC_Auth containing aggregate metrics, deltas vs dense_only, question-type breakdowns, and per-sample results across 3 retrieval modes."
+      },
+      {
+        "id": "config:.ua/tmp/ua-scan-files.json",
+        "name": "ua-scan-files.json",
+        "summary": "Temporary project scanner output listing discovered repository files, language classifications, line counts, and complexity statistics."
+      },
+      {
+        "id": "config:data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.meta.json",
+        "name": "Partially_Hybrid_PQC_Auth_qa.meta.json",
+        "summary": "Metadata manifest recording generation parameters, seed, chunking settings, and model details for the Partially_Hybrid_PQC_Auth_qa.jsonl evaluation dataset."
+      }
+    ]
+  },
+  "clusters": [],
+  "layers": {
+    "count": 7,
+    "list": [
+      {
+        "id": "layer:interface",
+        "name": "Application Interfaces",
+        "description": "Streamlit web UI and FastMCP agent server exposing Vidya's document indexing and grounded RAG capabilities to users and external AI clients."
+      },
+      {
+        "id": "layer:service",
+        "name": "Core RAG & Ingestion",
+        "description": "Core PDF chunking, Gemini embedding, ChromaDB persistence, hybrid dense-plus-BM25 retrieval, FlashRank reranking, and zero-hallucination synthesis pipeline."
+      },
+      {
+        "id": "layer:evaluation",
+        "name": "Evaluation & Benchmarking",
+        "description": "Automated RAGAS evaluation suite, synthetic QA dataset generator, and regression benchmark gate for validating retrieval modes."
+      },
+      {
+        "id": "layer:test",
+        "name": "Tests & Diagnostics",
+        "description": "Offline unit and sanity test suites for RAG and evaluation modules along with Gemini API quota diagnostics."
+      },
+      {
+        "id": "layer:data",
+        "name": "Evaluation Datasets & Reports",
+        "description": "Persisted synthetic QA datasets, metadata manifests, and RAGAS evaluation and regression benchmark reports."
+      },
+      {
+        "id": "layer:config",
+        "name": "Configuration & CI/CD",
+        "description": "Centralized runtime settings, environment and MCP templates, pinned dependencies, GitHub Actions CI workflow, and repository tooling artifacts."
+      },
+      {
+        "id": "layer:documentation",
+        "name": "Documentation & Governance",
+        "description": "Project documentation, software requirements specification, release changelog, AI engineering constraints, and AGPL license."
+      }
+    ]
+  },
+  "nodeSummaryIndex": {
+    "file:src/config.py": {
+      "name": "config.py",
+      "type": "file",
+      "summary": "Centralized configuration module defining model lists, chunking defaults, zero-temperature RAG settings, evaluation thresholds, directory paths, and API key helpers."
+    },
+    "file:src/eval_benchmark.py": {
+      "name": "eval_benchmark.py",
+      "type": "file",
+      "summary": "Regression benchmark harness that gates candidate RAGAS evaluation reports against per-mode metric thresholds, baseline deltas, and valid-score ratios."
+    },
+    "file:src/eval_dataset.py": {
+      "name": "eval_dataset.py",
+      "type": "file",
+      "summary": "Synthetic QA dataset generator that samples page-stratified PDF chunk groups and uses structured Gemini synthesis with retries and atomic JSONL persistence."
+    },
+    "file:src/eval_scoring.py": {
+      "name": "eval_scoring.py",
+      "type": "file",
+      "summary": "Automated RAGAS scoring suite that builds isolated ChromaDB indexes, runs single-turn RAG inference across retrieval modes, and emits strict JSON and Markdown reports."
+    },
+    "file:tests/check_gemini_quota.py": {
+      "name": "check_gemini_quota.py",
+      "type": "file",
+      "summary": "Diagnostic utility script that lists available Gemini models, inspects token limits, and probes configured LLM and embedding quotas."
+    },
+    "file:tests/test_eval_benchmark.py": {
+      "name": "test_eval_benchmark.py",
+      "type": "file",
+      "summary": "Offline unit and tracer test suite verifying benchmark threshold overrides, regression delta gates, valid-ratio checks, secret redaction, and CI workflow configuration."
+    },
+    "file:tests/test_eval_dataset.py": {
+      "name": "test_eval_dataset.py",
+      "type": "file",
+      "summary": "Offline unit and tracer test suite verifying stratified chunk sampling, low-signal filtering, retry/fallback synthesis, atomic JSONL roundtrips, and RAGAS projection."
+    },
+    "file:tests/test_eval_scoring.py": {
+      "name": "test_eval_scoring.py",
+      "type": "file",
+      "summary": "Offline unit and tracer test suite verifying preflight API key gating, three-mode RAGAS aggregation, NaN resilience, retry fallback, and vectorstore caching."
+    },
+    "file:app.py": {
+      "name": "app.py",
+      "type": "file",
+      "summary": "Streamlit application entrypoint providing the interactive PDF upload, indexing, chat interface, and source chunk inspection UI."
+    },
+    "file:src/chain.py": {
+      "name": "chain.py",
+      "type": "file",
+      "summary": "Implements the conversational RAG pipeline with history-aware query reformulation, hybrid dense-plus-BM25 retrieval, FlashRank reranking, and strict citation prompting."
+    },
+    "file:src/ingestion.py": {
+      "name": "ingestion.py",
+      "type": "file",
+      "summary": "Manages PDF loading, recursive text chunking with normalized page metadata, resilient Gemini embeddings, and persistent ChromaDB vectorstore lifecycle."
+    },
+    "file:src/mcp_server.py": {
+      "name": "mcp_server.py",
+      "type": "file",
+      "summary": "FastMCP server exposing Vidya's indexed ChromaDB knowledge base to external AI agents via search_documents and list_indexed_documents tools."
+    },
+    "file:tests/test_sanity.py": {
+      "name": "test_sanity.py",
+      "type": "file",
+      "summary": "Sanity and unit verification test suite validating document chunking, prompt templates, module imports, MCP server tools, and hybrid RRF retrieval."
+    },
+    "pipeline:.github/workflows/eval_ci.yml": {
+      "name": "eval_ci.yml",
+      "type": "pipeline",
+      "summary": "GitHub Actions CI workflow running offline validation tests and baseline threshold benchmarks on push or pull request, with an optional live Gemini RAGAS benchmark job on manual workflow dispatch."
+    },
+    "config:.env.example": {
+      "name": ".env.example",
+      "type": "config",
+      "summary": "Environment configuration template defining the required Gemini API key and optional LLM, embedding model, and ChromaDB persistence directory variables."
+    },
+    "document:CHANGELOG.md": {
+      "name": "CHANGELOG.md",
+      "type": "document",
+      "summary": "Keep a Changelog release history documenting Vidya milestones v0.1.0 through v0.4.0 and v0.5.0 RAGAS evaluation phases 2 through 4."
+    },
+    "document:GEMINI.md": {
+      "name": "GEMINI.md",
+      "type": "document",
+      "summary": "Mandatory project instructions defining zero-hallucination constraints, strict module boundaries, secret hygiene, atomic persistence, and GSD phase documentation sync rules."
+    },
+    "document:LICENSE.md": {
+      "name": "LICENSE.md",
+      "type": "document",
+      "summary": "GNU Affero General Public License (AGPL v3.0) governing distribution and network server usage of the Vidya codebase."
+    },
+    "document:README.md": {
+      "name": "README.md",
+      "type": "document",
+      "summary": "Primary project documentation covering Hybrid RAG architecture, local setup, FastMCP integration, evaluation benchmarking CLI, CI/CD workflows, and Streamlit Cloud deployment."
+    },
+    "document:SRS.md": {
+      "name": "SRS.md",
+      "type": "document",
+      "summary": "Software Requirements Specification detailing Vidya module boundaries, default technology stack, functional requirements FR-01 through FR-13, non-functional constraints, and milestone status."
+    },
+    "config:repomix-output.xml": {
+      "name": "repomix-output.xml",
+      "type": "config",
+      "summary": "Auto-generated Repomix XML bundle packing the entire repository's directory structure and file contents for AI context consumption."
+    },
+    "document:requirements.txt": {
+      "name": "requirements.txt",
+      "type": "document",
+      "summary": "Pinned Python package dependencies including Streamlit, LangChain, ChromaDB, Google GenAI, FastMCP, rank_bm25, FlashRank, and RAGAS."
+    },
+    "config:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json": {
+      "name": "Partially_Hybrid_PQC_Auth_benchmark_report.json",
+      "type": "config",
+      "summary": "Machine-readable regression benchmark report comparing candidate and baseline RAGAS evaluation metrics across dense_only, hybrid_rrf, and hybrid_reranked modes (12/12 checks passed)."
+    },
+    "document:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_summary.md": {
+      "name": "Partially_Hybrid_PQC_Auth_benchmark_summary.md",
+      "type": "document",
+      "summary": "Markdown summary of the regression benchmark verdict (PASS, 12/12 checks) with per-mode threshold and baseline comparison tables."
+    },
+    "config:data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json": {
+      "name": "Partially_Hybrid_PQC_Auth_eval_report.json",
+      "type": "config",
+      "summary": "Detailed automated RAGAS evaluation report for Partially_Hybrid_PQC_Auth containing aggregate metrics, deltas vs dense_only, question-type breakdowns, and per-sample results across 3 retrieval modes."
+    },
+    "document:data/eval_results/Partially_Hybrid_PQC_Auth_eval_summary.md": {
+      "name": "Partially_Hybrid_PQC_Auth_eval_summary.md",
+      "type": "document",
+      "summary": "Markdown summary of the automated RAGAS evaluation presenting mode comparisons, deltas vs dense_only, per-question-type breakdowns, and lowest-scoring diagnostic samples."
+    },
+    "config:.ua/tmp/ua-scan-files.json": {
+      "name": "ua-scan-files.json",
+      "type": "config",
+      "summary": "Temporary project scanner output listing discovered repository files, language classifications, line counts, and complexity statistics."
+    },
+    "file:data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl": {
+      "name": "Partially_Hybrid_PQC_Auth_qa.jsonl",
+      "type": "file",
+      "summary": "JSONL evaluation dataset containing 12 synthetic question-answering samples with reference contexts and page citations generated from Partially_Hybrid_PQC_Auth.pdf."
+    },
+    "config:data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.meta.json": {
+      "name": "Partially_Hybrid_PQC_Auth_qa.meta.json",
+      "type": "config",
+      "summary": "Metadata manifest recording generation parameters, seed, chunking settings, and model details for the Partially_Hybrid_PQC_Auth_qa.jsonl evaluation dataset."
+    },
+    "file:mcp_config.json.example": {
+      "name": "mcp_config.json.example",
+      "type": "file",
+      "summary": "Example MCP client configuration template defining how to launch the vidya-docs FastMCP server via src/mcp_server.py with GEMINI_API_KEY."
+    },
+    "file:src/__init__.py": {
+      "name": "__init__.py",
+      "type": "file",
+      "summary": "Root package marker for the src module defining the Vidya package docstring and __version__ (1.0.0)."
+    }
+  },
+  "totalNodes": 31,
+  "totalEdges": 342
+}

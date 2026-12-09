@@ -1,0 +1,23 @@
+{
+  "projectRoot": "C:\\Users\\ramhm\\Desktop\\Ram_imp\\Vidya",
+  "batchFiles": [
+    {"path": "src/config.py", "language": "python", "sizeLines": 144, "fileCategory": "code"},
+    {"path": "src/eval_benchmark.py", "language": "python", "sizeLines": 524, "fileCategory": "code"},
+    {"path": "src/eval_dataset.py", "language": "python", "sizeLines": 864, "fileCategory": "code"},
+    {"path": "src/eval_scoring.py", "language": "python", "sizeLines": 952, "fileCategory": "code"},
+    {"path": "tests/check_gemini_quota.py", "language": "python", "sizeLines": 135, "fileCategory": "code"},
+    {"path": "tests/test_eval_benchmark.py", "language": "python", "sizeLines": 417, "fileCategory": "code"},
+    {"path": "tests/test_eval_dataset.py", "language": "python", "sizeLines": 583, "fileCategory": "code"},
+    {"path": "tests/test_eval_scoring.py", "language": "python", "sizeLines": 633, "fileCategory": "code"}
+  ],
+  "batchImportData": {
+    "src/config.py": [],
+    "src/eval_benchmark.py": ["src/config.py", "src/eval_dataset.py", "src/eval_scoring.py"],
+    "src/eval_dataset.py": ["src/chain.py", "src/config.py", "src/ingestion.py"],
+    "src/eval_scoring.py": ["src/chain.py", "src/config.py", "src/eval_dataset.py", "src/ingestion.py"],
+    "tests/check_gemini_quota.py": ["src/config.py"],
+    "tests/test_eval_benchmark.py": ["src/config.py", "src/eval_benchmark.py", "src/eval_scoring.py"],
+    "tests/test_eval_dataset.py": ["src/config.py", "src/eval_dataset.py"],
+    "tests/test_eval_scoring.py": ["src/config.py", "src/eval_dataset.py", "src/eval_scoring.py"]
+  }
+}

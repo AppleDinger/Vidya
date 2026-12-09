@@ -1,0 +1,2450 @@
+{
+  "version": "1.0.0",
+  "gitCommitHash": "500b34134390a35f6b4266169d2946b4aa9673b9",
+  "generatedAt": "2026-12-08T23:26:14.468Z",
+  "files": {
+    ".env.example": {
+      "filePath": ".env.example",
+      "contentHash": "b492807985baa6c024f28d805089bd76f48fb830d99e7881ca194f43e8cea475",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 26,
+      "hasStructuralAnalysis": false
+    },
+    ".github/workflows/eval_ci.yml": {
+      "filePath": ".github/workflows/eval_ci.yml",
+      "contentHash": "15897a0ccab1bd42bf90b57a48b4023102cc9aebdc4fb6776a1911766e0bcbbf",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 129,
+      "hasStructuralAnalysis": false
+    },
+    ".ua/tmp/ua-scan-files.json": {
+      "filePath": ".ua/tmp/ua-scan-files.json",
+      "contentHash": "8688b42d2d725df986c85635ba3e5c0c4ee7adfa2e0a4332a510385ea5aef443",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 216,
+      "hasStructuralAnalysis": false
+    },
+    "CHANGELOG.md": {
+      "filePath": "CHANGELOG.md",
+      "contentHash": "4ccafcf33eb89a0fd81f72d11c5af1c1779a7dd87dfb6c76351727dbd25cf4b5",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 117,
+      "hasStructuralAnalysis": false
+    },
+    "GEMINI.md": {
+      "filePath": "GEMINI.md",
+      "contentHash": "f05b5259b05374f54f09b4282b015fdb3bfa0b49c4e463a827231c31620d34d3",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 23,
+      "hasStructuralAnalysis": false
+    },
+    "LICENSE.md": {
+      "filePath": "LICENSE.md",
+      "contentHash": "18938d31da9aa0dcdeabd7c5a20e7978c116af0db346b9168002da5381e55828",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 662,
+      "hasStructuralAnalysis": false
+    },
+    "README.md": {
+      "filePath": "README.md",
+      "contentHash": "46bc889a92f74822ad6a7ddba616d63e3992bbfc89c172fbc0d34b701db515db",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 260,
+      "hasStructuralAnalysis": false
+    },
+    "SRS.md": {
+      "filePath": "SRS.md",
+      "contentHash": "af291ad02bfd20d9e302f31308f5f428852c037a6673954795b5c8c86c0fc2c9",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 102,
+      "hasStructuralAnalysis": false
+    },
+    "app.py": {
+      "filePath": "app.py",
+      "contentHash": "52626426eebeaedc23d538e0af5520bbae4ca544be36a7d7e5f67b75e4c7cfbc",
+      "functions": [
+        {
+          "name": "render_source_chunks",
+          "params": [
+            "retrieved_docs"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 31
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "tempfile",
+          "specifiers": [
+            "tempfile"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "streamlit",
+          "specifiers": [
+            "st"
+          ]
+        },
+        {
+          "source": "langchain_core.messages",
+          "specifiers": [
+            "HumanMessage",
+            "AIMessage"
+          ]
+        },
+        {
+          "source": "src.config",
+          "specifiers": [
+            "DEFAULT_CHUNK_SIZE",
+            "DEFAULT_CHUNK_OVERLAP",
+            "DEFAULT_RETRIEVAL_K",
+            "DEFAULT_HYBRID_CANDIDATES_K",
+            "DEFAULT_DENSE_WEIGHT",
+            "DEFAULT_LLM_MODEL",
+            "DEFAULT_EMBEDDING_MODEL",
+            "AVAILABLE_LLM_MODELS",
+            "AVAILABLE_EMBEDDING_MODELS",
+            "is_api_key_configured",
+            "get_active_api_key",
+            "UPLOADS_DIR",
+            "CHROMA_DIR"
+          ]
+        },
+        {
+          "source": "src.ingestion",
+          "specifiers": [
+            "load_pdf",
+            "chunk_documents",
+            "create_or_update_vectorstore",
+            "clear_vectorstore"
+          ]
+        },
+        {
+          "source": "src.chain",
+          "specifiers": [
+            "build_rag_chain"
+          ]
+        }
+      ],
+      "exports": [
+        "render_source_chunks"
+      ],
+      "totalLines": 594,
+      "hasStructuralAnalysis": true
+    },
+    "data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl": {
+      "filePath": "data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl",
+      "contentHash": "81e7c1ff6e1081fdef8ed816c55d25d3de94fb388eeb97028751af85624c1f41",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 13,
+      "hasStructuralAnalysis": false
+    },
+    "data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.meta.json": {
+      "filePath": "data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.meta.json",
+      "contentHash": "e70f3014bc42a1942ec4be5998b457dced762d42ded0ea931bf6b21c0730f1e6",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 18,
+      "hasStructuralAnalysis": false
+    },
+    "data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json": {
+      "filePath": "data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json",
+      "contentHash": "03132b4a3fa19616d8b2b8e78e052ab702d1603a0e2b7c9c2cf437a6023ae0f2",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 176,
+      "hasStructuralAnalysis": false
+    },
+    "data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_summary.md": {
+      "filePath": "data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_summary.md",
+      "contentHash": "411217926bddadfedf7e7a337d2773e4356dcb0e9712847be9ff774dff6459a7",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 27,
+      "hasStructuralAnalysis": false
+    },
+    "data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json": {
+      "filePath": "data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json",
+      "contentHash": "ea51dfeb2f004eb7113acd29a4cd13c7c6d5bfe434b4a435cde7fa1154a1c4e0",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 2314,
+      "hasStructuralAnalysis": false
+    },
+    "data/eval_results/Partially_Hybrid_PQC_Auth_eval_summary.md": {
+      "filePath": "data/eval_results/Partially_Hybrid_PQC_Auth_eval_summary.md",
+      "contentHash": "f6a7737ef6dd7258e92c4536336b347e5b0abe16a52fe988ef532e9a2dcf1468",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 54,
+      "hasStructuralAnalysis": false
+    },
+    "mcp_config.json.example": {
+      "filePath": "mcp_config.json.example",
+      "contentHash": "de6374c66f014764ad626264337a2fecb744a08345c68e6559d0c0cbe22fdf2d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 13,
+      "hasStructuralAnalysis": false
+    },
+    "repomix-output.xml": {
+      "filePath": "repomix-output.xml",
+      "contentHash": "a75a85879065f19de55207ce3984ead7dc7ef7d84b83cc0d29a88c627481fc9c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 348315,
+      "hasStructuralAnalysis": false
+    },
+    "requirements.txt": {
+      "filePath": "requirements.txt",
+      "contentHash": "5c6b6b870e9a973368ca86fddf063163ee069b1c9159d21b2e9af9c577cd0c01",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 13,
+      "hasStructuralAnalysis": false
+    },
+    "src/__init__.py": {
+      "filePath": "src/__init__.py",
+      "contentHash": "c03a8889947e2dfb0f76e2f71cb7512fcb618b9418e4a7032ccb1f7249af3f70",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 5,
+      "hasStructuralAnalysis": true
+    },
+    "src/chain.py": {
+      "filePath": "src/chain.py",
+      "contentHash": "6303cf2b741b94450e40a44c1ea6ab64be20540068e8058591472ad41ffdd4f6",
+      "functions": [
+        {
+          "name": "get_llm",
+          "params": [
+            "model_name",
+            "temperature",
+            "api_key"
+          ],
+          "returnType": "ChatGoogleGenerativeAI",
+          "exported": true,
+          "lineCount": 20
+        },
+        {
+          "name": "build_hybrid_retriever",
+          "params": [
+            "vectorstore",
+            "retrieval_k",
+            "use_hybrid",
+            "use_reranker",
+            "dense_weight",
+            "sparse_weight",
+            "candidate_k",
+            "reranker_model",
+            "documents"
+          ],
+          "returnType": "BaseRetriever",
+          "exported": true,
+          "lineCount": 53
+        },
+        {
+          "name": "build_rag_chain",
+          "params": [
+            "vectorstore",
+            "retrieval_k",
+            "model_name",
+            "api_key",
+            "use_hybrid",
+            "use_reranker",
+            "dense_weight",
+            "sparse_weight",
+            "candidate_k"
+          ],
+          "exported": true,
+          "lineCount": 58
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "typing",
+          "specifiers": [
+            "List",
+            "Optional"
+          ]
+        },
+        {
+          "source": "langchain_core.prompts",
+          "specifiers": [
+            "ChatPromptTemplate",
+            "MessagesPlaceholder"
+          ]
+        },
+        {
+          "source": "langchain_core.documents",
+          "specifiers": [
+            "Document"
+          ]
+        },
+        {
+          "source": "langchain_core.retrievers",
+          "specifiers": [
+            "BaseRetriever"
+          ]
+        },
+        {
+          "source": "langchain_google_genai",
+          "specifiers": [
+            "ChatGoogleGenerativeAI"
+          ]
+        },
+        {
+          "source": "langchain_community.retrievers",
+          "specifiers": [
+            "BM25Retriever"
+          ]
+        },
+        {
+          "source": "langchain_community.document_compressors.flashrank_rerank",
+          "specifiers": [
+            "FlashrankRerank"
+          ]
+        },
+        {
+          "source": "langchain_chroma",
+          "specifiers": [
+            "Chroma"
+          ]
+        },
+        {
+          "source": "src.config",
+          "specifiers": [
+            "DEFAULT_LLM_MODEL",
+            "DEFAULT_TEMPERATURE",
+            "DEFAULT_RETRIEVAL_K",
+            "DEFAULT_HYBRID_CANDIDATES_K",
+            "DEFAULT_DENSE_WEIGHT",
+            "DEFAULT_SPARSE_WEIGHT",
+            "DEFAULT_RERANKER_MODEL",
+            "get_active_api_key"
+          ]
+        },
+        {
+          "source": "src.ingestion",
+          "specifiers": [
+            "get_all_documents_from_vectorstore"
+          ]
+        }
+      ],
+      "exports": [
+        "get_llm",
+        "build_hybrid_retriever",
+        "build_rag_chain"
+      ],
+      "totalLines": 227,
+      "hasStructuralAnalysis": true
+    },
+    "src/config.py": {
+      "filePath": "src/config.py",
+      "contentHash": "7bf160d56585b79c944eceba29626dbcc1a84a2a0404593c3512c601203e80d9",
+      "functions": [
+        {
+          "name": "get_active_api_key",
+          "params": [],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "is_api_key_configured",
+          "params": [],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 4
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "dotenv",
+          "specifiers": [
+            "load_dotenv"
+          ]
+        }
+      ],
+      "exports": [
+        "get_active_api_key",
+        "is_api_key_configured"
+      ],
+      "totalLines": 145,
+      "hasStructuralAnalysis": true
+    },
+    "src/eval_benchmark.py": {
+      "filePath": "src/eval_benchmark.py",
+      "contentHash": "e4a4267ed840e40443aaeb19b1793fdb8e4cef33d9006b3749f7ceb41089bb2f",
+      "functions": [
+        {
+          "name": "load_eval_report",
+          "params": [
+            "report_path"
+          ],
+          "returnType": "EvalReport",
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "load_thresholds_override",
+          "params": [
+            "thresholds_path"
+          ],
+          "returnType": "Dict[str, Dict[str, float]]",
+          "exported": true,
+          "lineCount": 37
+        },
+        {
+          "name": "_parse_modes_arg",
+          "params": [
+            "raw_modes"
+          ],
+          "returnType": "Optional[List[str]]",
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "_validate_gate_bounds",
+          "params": [
+            "max_regression_delta",
+            "min_valid_ratio"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "evaluate_benchmark",
+          "params": [
+            "candidate",
+            "report_path",
+            "baseline",
+            "baseline_path",
+            "thresholds",
+            "modes",
+            "max_regression_delta",
+            "min_valid_ratio"
+          ],
+          "returnType": "BenchmarkReport",
+          "exported": true,
+          "lineCount": 118
+        },
+        {
+          "name": "render_benchmark_markdown",
+          "params": [
+            "report"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 37
+        },
+        {
+          "name": "save_benchmark_report",
+          "params": [
+            "report",
+            "output_path"
+          ],
+          "returnType": "Tuple[Path, Path]",
+          "exported": true,
+          "lineCount": 29
+        },
+        {
+          "name": "main",
+          "params": [
+            "argv"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 172
+        }
+      ],
+      "classes": [
+        {
+          "name": "BenchmarkCheckRecord",
+          "methods": [],
+          "properties": [
+            "mode",
+            "metric",
+            "actual",
+            "threshold",
+            "baseline",
+            "delta",
+            "valid_count",
+            "failed_count",
+            "valid_ratio",
+            "passed",
+            "reason"
+          ],
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "BenchmarkReport",
+          "methods": [],
+          "properties": [
+            "schema_version",
+            "report_path",
+            "baseline_path",
+            "generated_at",
+            "max_regression_delta",
+            "min_valid_ratio",
+            "modes_checked",
+            "total_checks",
+            "passed_checks",
+            "failed_checks",
+            "passed",
+            "checks"
+          ],
+          "exported": true,
+          "lineCount": 15
+        }
+      ],
+      "imports": [
+        {
+          "source": "argparse",
+          "specifiers": [
+            "argparse"
+          ]
+        },
+        {
+          "source": "copy",
+          "specifiers": [
+            "copy"
+          ]
+        },
+        {
+          "source": "datetime",
+          "specifiers": [
+            "datetime",
+            "timezone"
+          ]
+        },
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "math",
+          "specifiers": [
+            "math"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "sys",
+          "specifiers": [
+            "sys"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Dict",
+            "List",
+            "Optional",
+            "Sequence",
+            "Tuple"
+          ]
+        },
+        {
+          "source": "pydantic",
+          "specifiers": [
+            "BaseModel"
+          ]
+        },
+        {
+          "source": "src.config",
+          "specifiers": [
+            "DEFAULT_EVAL_BASELINE_REPORT_PATH",
+            "DEFAULT_EVAL_BENCHMARK_REPORT_PATH",
+            "DEFAULT_EVAL_DATASET_PATH",
+            "DEFAULT_EVAL_MAX_REGRESSION_DELTA",
+            "DEFAULT_EVAL_MIN_VALID_RATIO",
+            "DEFAULT_EVAL_SCHEMA_VERSION",
+            "DEFAULT_EVAL_THRESHOLDS",
+            "DEFAULT_LLM_MODEL",
+            "DEFAULT_RETRIEVAL_K",
+            "EVAL_CHROMA_DIR",
+            "EVAL_RETRIEVAL_MODES",
+            "is_api_key_configured"
+          ]
+        },
+        {
+          "source": "src.eval_dataset",
+          "specifiers": [
+            "_atomic_write_text",
+            "_to_repo_posix_path"
+          ]
+        },
+        {
+          "source": "src.eval_scoring",
+          "specifiers": [
+            "EvalReport",
+            "METRIC_NAMES",
+            "_redact_secrets",
+            "_sanitize_score",
+            "run_evaluation"
+          ]
+        }
+      ],
+      "exports": [
+        "BenchmarkCheckRecord",
+        "BenchmarkReport",
+        "load_eval_report",
+        "load_thresholds_override",
+        "_parse_modes_arg",
+        "_validate_gate_bounds",
+        "evaluate_benchmark",
+        "render_benchmark_markdown",
+        "save_benchmark_report",
+        "main"
+      ],
+      "totalLines": 525,
+      "hasStructuralAnalysis": true
+    },
+    "src/eval_dataset.py": {
+      "filePath": "src/eval_dataset.py",
+      "contentHash": "9aedc6e2923ef95dff3f742455bf402ee101c454f51930a9e8a26892d8cbfb38",
+      "functions": [
+        {
+          "name": "_ensure_active_api_key",
+          "params": [
+            "api_key"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "_to_repo_posix_path",
+          "params": [
+            "path_obj"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "_is_low_signal_chunk",
+          "params": [
+            "doc",
+            "min_chunk_chars"
+          ],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 32
+        },
+        {
+          "name": "load_and_prepare_chunks",
+          "params": [
+            "pdf_path",
+            "chunk_size",
+            "chunk_overlap"
+          ],
+          "returnType": "List[Document]",
+          "exported": true,
+          "lineCount": 36
+        },
+        {
+          "name": "_is_proximate_window",
+          "params": [
+            "candidate_docs",
+            "candidate_positions",
+            "max_chunk_gap"
+          ],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 30
+        },
+        {
+          "name": "_select_multi_context_positions",
+          "params": [
+            "pool",
+            "anchor_pos",
+            "desired_span",
+            "seen_positions",
+            "max_chunk_gap"
+          ],
+          "returnType": "Optional[tuple[int, ...]]",
+          "exported": true,
+          "lineCount": 37
+        },
+        {
+          "name": "sample_chunk_groups",
+          "params": [
+            "chunks",
+            "num_samples",
+            "seed",
+            "min_chunk_chars"
+          ],
+          "returnType": "List[tuple[List[Document], str]]",
+          "exported": true,
+          "lineCount": 113
+        },
+        {
+          "name": "_build_qa_prompt",
+          "params": [
+            "chunk_group",
+            "target_question_type"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 42
+        },
+        {
+          "name": "_validate_generated_qa_item",
+          "params": [
+            "raw_result"
+          ],
+          "returnType": "GeneratedQAItem",
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "_invoke_structured_with_resilience",
+          "params": [
+            "prompt",
+            "model_name",
+            "api_key",
+            "llm",
+            "max_retries",
+            "sleep_fn"
+          ],
+          "returnType": "tuple[GeneratedQAItem, str]",
+          "exported": true,
+          "lineCount": 69
+        },
+        {
+          "name": "generate_eval_dataset",
+          "params": [
+            "pdf_path",
+            "num_samples",
+            "seed",
+            "model_name",
+            "chunk_size",
+            "chunk_overlap",
+            "min_chunk_chars",
+            "request_delay_seconds",
+            "api_key",
+            "llm",
+            "sleep_fn"
+          ],
+          "returnType": "tuple[List[QASampleRecord], Dict[str, Any]]",
+          "exported": true,
+          "lineCount": 116
+        },
+        {
+          "name": "_atomic_write_text",
+          "params": [
+            "target_path",
+            "content"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 25
+        },
+        {
+          "name": "save_qa_dataset",
+          "params": [
+            "records",
+            "output_path",
+            "metadata"
+          ],
+          "returnType": "tuple[Path, Path]",
+          "exported": true,
+          "lineCount": 61
+        },
+        {
+          "name": "load_qa_dataset",
+          "params": [
+            "jsonl_path"
+          ],
+          "returnType": "List[QASampleRecord]",
+          "exported": true,
+          "lineCount": 25
+        },
+        {
+          "name": "to_ragas_records",
+          "params": [
+            "records"
+          ],
+          "returnType": "List[Dict[str, Any]]",
+          "exported": true,
+          "lineCount": 21
+        },
+        {
+          "name": "main",
+          "params": [
+            "argv"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 99
+        }
+      ],
+      "classes": [
+        {
+          "name": "GeneratedQAItem",
+          "methods": [],
+          "properties": [
+            "user_input",
+            "reference",
+            "question_type"
+          ],
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "QASampleRecord",
+          "methods": [],
+          "properties": [
+            "sample_id",
+            "user_input",
+            "reference",
+            "reference_contexts",
+            "question_type",
+            "source",
+            "file_name",
+            "page",
+            "pages",
+            "chunk_index",
+            "chunk_indices",
+            "generation_model",
+            "seed"
+          ],
+          "exported": true,
+          "lineCount": 16
+        }
+      ],
+      "imports": [
+        {
+          "source": "argparse",
+          "specifiers": [
+            "argparse"
+          ]
+        },
+        {
+          "source": "datetime",
+          "specifiers": [
+            "datetime",
+            "timezone"
+          ]
+        },
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "random",
+          "specifiers": [
+            "random"
+          ]
+        },
+        {
+          "source": "re",
+          "specifiers": [
+            "re"
+          ]
+        },
+        {
+          "source": "sys",
+          "specifiers": [
+            "sys"
+          ]
+        },
+        {
+          "source": "tempfile",
+          "specifiers": [
+            "tempfile"
+          ]
+        },
+        {
+          "source": "time",
+          "specifiers": [
+            "time"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any",
+            "Callable",
+            "Dict",
+            "List",
+            "Literal",
+            "Optional",
+            "Sequence"
+          ]
+        },
+        {
+          "source": "langchain_core.documents",
+          "specifiers": [
+            "Document"
+          ]
+        },
+        {
+          "source": "pydantic",
+          "specifiers": [
+            "BaseModel",
+            "Field"
+          ]
+        },
+        {
+          "source": "src.chain",
+          "specifiers": [
+            "get_llm"
+          ]
+        },
+        {
+          "source": "src.config",
+          "specifiers": [
+            "AVAILABLE_LLM_MODELS",
+            "DEFAULT_CHUNK_OVERLAP",
+            "DEFAULT_CHUNK_SIZE",
+            "DEFAULT_EVAL_MAX_RETRIES",
+            "DEFAULT_EVAL_MIN_CHUNK_CHARS",
+            "DEFAULT_EVAL_NUM_SAMPLES",
+            "DEFAULT_EVAL_REQUEST_DELAY_SECONDS",
+            "DEFAULT_EVAL_SCHEMA_VERSION",
+            "DEFAULT_EVAL_SEED",
+            "DEFAULT_LLM_MODEL",
+            "DEFAULT_TEMPERATURE",
+            "EVAL_DATASETS_DIR",
+            "is_api_key_configured"
+          ]
+        },
+        {
+          "source": "src.ingestion",
+          "specifiers": [
+            "chunk_documents",
+            "load_pdf"
+          ]
+        }
+      ],
+      "exports": [
+        "GeneratedQAItem",
+        "QASampleRecord",
+        "_ensure_active_api_key",
+        "_to_repo_posix_path",
+        "_is_low_signal_chunk",
+        "load_and_prepare_chunks",
+        "_is_proximate_window",
+        "_select_multi_context_positions",
+        "sample_chunk_groups",
+        "_build_qa_prompt",
+        "_validate_generated_qa_item",
+        "_invoke_structured_with_resilience",
+        "generate_eval_dataset",
+        "_atomic_write_text",
+        "save_qa_dataset",
+        "load_qa_dataset",
+        "to_ragas_records",
+        "main"
+      ],
+      "totalLines": 865,
+      "hasStructuralAnalysis": true
+    },
+    "src/eval_scoring.py": {
+      "filePath": "src/eval_scoring.py",
+      "contentHash": "caea4904f95b98d466b466eb2b1a3146384899bf8f65b38caf0bedd0594bdbc7",
+      "functions": [
+        {
+          "name": "_ensure_active_api_key",
+          "params": [
+            "api_key"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "_sanitize_score",
+          "params": [
+            "value"
+          ],
+          "returnType": "Optional[float]",
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "_redact_secrets",
+          "params": [
+            "text",
+            "extra_secrets"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "_invoke_with_resilience",
+          "params": [
+            "fn",
+            "model_name",
+            "max_retries",
+            "sleep_fn"
+          ],
+          "returnType": "Tuple[Any, str]",
+          "exported": true,
+          "lineCount": 36
+        },
+        {
+          "name": "_to_repo_posix_path",
+          "params": [
+            "path_obj"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "ensure_eval_vectorstore",
+          "params": [
+            "pdf_path",
+            "chroma_dir",
+            "chunk_size",
+            "chunk_overlap",
+            "rebuild_index",
+            "api_key"
+          ],
+          "returnType": "Any",
+          "exported": true,
+          "lineCount": 55
+        },
+        {
+          "name": "_build_ragas_metrics",
+          "params": [],
+          "returnType": "List[Any]",
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "_compute_metric_stats",
+          "params": [
+            "values"
+          ],
+          "returnType": "MetricAggregateStats",
+          "exported": true,
+          "lineCount": 13
+        },
+        {
+          "name": "aggregate_eval_results",
+          "params": [
+            "mode",
+            "use_hybrid",
+            "use_reranker",
+            "samples"
+          ],
+          "returnType": "ModeAggregateSummary",
+          "exported": true,
+          "lineCount": 51
+        },
+        {
+          "name": "_extract_metric_score",
+          "params": [
+            "score_dict",
+            "metric_name"
+          ],
+          "returnType": "Optional[float]",
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "score_retrieval_mode",
+          "params": [
+            "mode",
+            "records",
+            "vectorstore",
+            "retrieval_k",
+            "judge_model",
+            "api_key",
+            "request_delay_seconds",
+            "sleep_fn"
+          ],
+          "returnType": "ModeAggregateSummary",
+          "exported": true,
+          "lineCount": 168
+        },
+        {
+          "name": "render_eval_markdown",
+          "params": [
+            "report"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 90
+        },
+        {
+          "name": "save_eval_report",
+          "params": [
+            "report",
+            "output_path"
+          ],
+          "returnType": "Tuple[Path, Path]",
+          "exported": true,
+          "lineCount": 25
+        },
+        {
+          "name": "_load_dataset_manifest",
+          "params": [
+            "dataset_path"
+          ],
+          "returnType": "Dict[str, Any]",
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "_resolve_source_pdf",
+          "params": [
+            "dataset_path",
+            "records",
+            "manifest",
+            "pdf_override"
+          ],
+          "returnType": "Path",
+          "exported": true,
+          "lineCount": 22
+        },
+        {
+          "name": "_compute_deltas_vs_dense_only",
+          "params": [
+            "summaries"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "_count_valid_scores",
+          "params": [
+            "report"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "run_evaluation",
+          "params": [
+            "dataset_path",
+            "modes",
+            "max_samples",
+            "retrieval_k",
+            "judge_model",
+            "output_path",
+            "output_dir",
+            "pdf_path",
+            "chroma_dir",
+            "rebuild_index",
+            "request_delay_seconds",
+            "api_key",
+            "sleep_fn"
+          ],
+          "returnType": "Tuple[EvalReport, Path, Path]",
+          "exported": true,
+          "lineCount": 106
+        },
+        {
+          "name": "_parse_modes_arg",
+          "params": [
+            "raw_modes"
+          ],
+          "returnType": "List[str]",
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "main",
+          "params": [
+            "argv"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 91
+        }
+      ],
+      "classes": [
+        {
+          "name": "RetrievedChunkLineage",
+          "methods": [],
+          "properties": [
+            "page",
+            "chunk_index",
+            "file_name",
+            "relevance_score"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "SampleScoreRecord",
+          "methods": [],
+          "properties": [
+            "sample_id",
+            "question_type",
+            "user_input",
+            "reference",
+            "generated_answer",
+            "retrieved_contexts",
+            "retrieved_chunks",
+            "faithfulness",
+            "answer_relevancy",
+            "context_recall",
+            "context_precision",
+            "latency_ms",
+            "error"
+          ],
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "MetricAggregateStats",
+          "methods": [],
+          "properties": [
+            "mean",
+            "min",
+            "max",
+            "valid_count",
+            "failed_count"
+          ],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "ModeAggregateSummary",
+          "methods": [],
+          "properties": [
+            "mode",
+            "use_hybrid",
+            "use_reranker",
+            "metrics",
+            "deltas_vs_dense_only",
+            "by_question_type",
+            "lowest_scoring_samples",
+            "samples"
+          ],
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "EvalReport",
+          "methods": [],
+          "properties": [
+            "schema_version",
+            "dataset_path",
+            "source_pdf",
+            "judge_model",
+            "embedding_model",
+            "retrieval_k",
+            "modes_evaluated",
+            "generated_at",
+            "summaries"
+          ],
+          "exported": true,
+          "lineCount": 12
+        }
+      ],
+      "imports": [
+        {
+          "source": "argparse",
+          "specifiers": [
+            "argparse"
+          ]
+        },
+        {
+          "source": "datetime",
+          "specifiers": [
+            "datetime",
+            "timezone"
+          ]
+        },
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "math",
+          "specifiers": [
+            "math"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "re",
+          "specifiers": [
+            "re"
+          ]
+        },
+        {
+          "source": "sys",
+          "specifiers": [
+            "sys"
+          ]
+        },
+        {
+          "source": "time",
+          "specifiers": [
+            "time"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Any",
+            "Callable",
+            "Dict",
+            "List",
+            "Optional",
+            "Sequence",
+            "Tuple"
+          ]
+        },
+        {
+          "source": "pydantic",
+          "specifiers": [
+            "BaseModel",
+            "Field"
+          ]
+        },
+        {
+          "source": "ragas",
+          "specifiers": [
+            "EvaluationDataset",
+            "RunConfig",
+            "SingleTurnSample"
+          ]
+        },
+        {
+          "source": "ragas",
+          "specifiers": [
+            "evaluate"
+          ]
+        },
+        {
+          "source": "ragas.embeddings",
+          "specifiers": [
+            "LangchainEmbeddingsWrapper"
+          ]
+        },
+        {
+          "source": "ragas.llms",
+          "specifiers": [
+            "LangchainLLMWrapper"
+          ]
+        },
+        {
+          "source": "ragas.metrics",
+          "specifiers": [
+            "AnswerRelevancy",
+            "ContextPrecision",
+            "ContextRecall",
+            "Faithfulness"
+          ]
+        },
+        {
+          "source": "src.chain",
+          "specifiers": [
+            "build_rag_chain",
+            "get_llm"
+          ]
+        },
+        {
+          "source": "src.config",
+          "specifiers": [
+            "AVAILABLE_LLM_MODELS",
+            "DEFAULT_CHUNK_OVERLAP",
+            "DEFAULT_CHUNK_SIZE",
+            "DEFAULT_EMBEDDING_MODEL",
+            "DEFAULT_EVAL_DATASET_PATH",
+            "DEFAULT_EVAL_MAX_RETRIES",
+            "DEFAULT_EVAL_MAX_WORKERS",
+            "DEFAULT_EVAL_RAGAS_MAX_RETRIES",
+            "DEFAULT_EVAL_RAGAS_MAX_WAIT",
+            "DEFAULT_EVAL_RAGAS_TIMEOUT",
+            "DEFAULT_EVAL_REQUEST_DELAY_SECONDS",
+            "DEFAULT_EVAL_SCHEMA_VERSION",
+            "DEFAULT_LLM_MODEL",
+            "DEFAULT_RETRIEVAL_K",
+            "DEFAULT_TEMPERATURE",
+            "EVAL_CHROMA_DIR",
+            "EVAL_RESULTS_DIR",
+            "EVAL_RETRIEVAL_MODES",
+            "get_active_api_key",
+            "is_api_key_configured"
+          ]
+        },
+        {
+          "source": "src.eval_dataset",
+          "specifiers": [
+            "QASampleRecord",
+            "_atomic_write_text",
+            "load_qa_dataset"
+          ]
+        },
+        {
+          "source": "src.ingestion",
+          "specifiers": [
+            "chunk_documents",
+            "create_or_update_vectorstore",
+            "get_embeddings",
+            "get_vectorstore",
+            "load_pdf"
+          ]
+        }
+      ],
+      "exports": [
+        "RetrievedChunkLineage",
+        "SampleScoreRecord",
+        "MetricAggregateStats",
+        "ModeAggregateSummary",
+        "EvalReport",
+        "_ensure_active_api_key",
+        "_sanitize_score",
+        "_redact_secrets",
+        "_invoke_with_resilience",
+        "_to_repo_posix_path",
+        "ensure_eval_vectorstore",
+        "_build_ragas_metrics",
+        "_compute_metric_stats",
+        "aggregate_eval_results",
+        "_extract_metric_score",
+        "score_retrieval_mode",
+        "render_eval_markdown",
+        "save_eval_report",
+        "_load_dataset_manifest",
+        "_resolve_source_pdf",
+        "_compute_deltas_vs_dense_only",
+        "_count_valid_scores",
+        "run_evaluation",
+        "_parse_modes_arg",
+        "main"
+      ],
+      "totalLines": 953,
+      "hasStructuralAnalysis": true
+    },
+    "src/ingestion.py": {
+      "filePath": "src/ingestion.py",
+      "contentHash": "58d72d13d6a18512ce3feb7ef5fc91e8a6a4f53ca9c1c277d7d96242a1486254",
+      "functions": [
+        {
+          "name": "load_pdf",
+          "params": [
+            "file_path"
+          ],
+          "returnType": "List[Document]",
+          "exported": true,
+          "lineCount": 27
+        },
+        {
+          "name": "chunk_documents",
+          "params": [
+            "documents",
+            "chunk_size",
+            "chunk_overlap"
+          ],
+          "returnType": "List[Document]",
+          "exported": true,
+          "lineCount": 42
+        },
+        {
+          "name": "get_embeddings",
+          "params": [
+            "api_key",
+            "model_name"
+          ],
+          "returnType": "GoogleGenerativeAIEmbeddings",
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "_clear_collection_entries",
+          "params": [
+            "persist_directory",
+            "collection_name",
+            "embeddings"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 25
+        },
+        {
+          "name": "create_or_update_vectorstore",
+          "params": [
+            "chunks",
+            "persist_directory",
+            "collection_name",
+            "api_key",
+            "batch_size",
+            "replace_existing",
+            "embedding_model"
+          ],
+          "returnType": "Chroma",
+          "exported": true,
+          "lineCount": 76
+        },
+        {
+          "name": "get_vectorstore",
+          "params": [
+            "persist_directory",
+            "collection_name",
+            "api_key",
+            "embedding_model"
+          ],
+          "returnType": "Chroma",
+          "exported": true,
+          "lineCount": 29
+        },
+        {
+          "name": "get_all_documents_from_vectorstore",
+          "params": [
+            "vectorstore"
+          ],
+          "returnType": "List[Document]",
+          "exported": true,
+          "lineCount": 25
+        },
+        {
+          "name": "clear_vectorstore",
+          "params": [
+            "persist_directory"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 16
+        }
+      ],
+      "classes": [
+        {
+          "name": "_ResilientGoogleEmbeddings",
+          "methods": [
+            "embed_query"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 23
+        }
+      ],
+      "imports": [
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "shutil",
+          "specifiers": [
+            "shutil"
+          ]
+        },
+        {
+          "source": "time",
+          "specifiers": [
+            "time"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "List",
+            "Optional"
+          ]
+        },
+        {
+          "source": "langchain_community.document_loaders",
+          "specifiers": [
+            "PyPDFLoader"
+          ]
+        },
+        {
+          "source": "langchain_core.documents",
+          "specifiers": [
+            "Document"
+          ]
+        },
+        {
+          "source": "langchain_text_splitters",
+          "specifiers": [
+            "RecursiveCharacterTextSplitter"
+          ]
+        },
+        {
+          "source": "langchain_google_genai",
+          "specifiers": [
+            "GoogleGenerativeAIEmbeddings"
+          ]
+        },
+        {
+          "source": "langchain_chroma",
+          "specifiers": [
+            "Chroma"
+          ]
+        },
+        {
+          "source": "src.config",
+          "specifiers": [
+            "AVAILABLE_EMBEDDING_MODELS",
+            "DEFAULT_CHUNK_SIZE",
+            "DEFAULT_CHUNK_OVERLAP",
+            "DEFAULT_EMBEDDING_MODEL",
+            "CHROMA_DIR",
+            "get_active_api_key"
+          ]
+        }
+      ],
+      "exports": [
+        "load_pdf",
+        "chunk_documents",
+        "_ResilientGoogleEmbeddings",
+        "get_embeddings",
+        "_clear_collection_entries",
+        "create_or_update_vectorstore",
+        "get_vectorstore",
+        "get_all_documents_from_vectorstore",
+        "clear_vectorstore"
+      ],
+      "totalLines": 325,
+      "hasStructuralAnalysis": true
+    },
+    "src/mcp_server.py": {
+      "filePath": "src/mcp_server.py",
+      "contentHash": "ce5b83e090de37f447d81b11580b0410abfbad16f7d41fed219a50f00825b208",
+      "functions": [
+        {
+          "name": "_ensure_active_api_key",
+          "params": [],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "search_documents",
+          "params": [
+            "query",
+            "k",
+            "use_hybrid",
+            "use_reranker"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 61
+        },
+        {
+          "name": "list_indexed_documents",
+          "params": [],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 52
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "sys",
+          "specifiers": [
+            "sys"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "typing",
+          "specifiers": [
+            "Set"
+          ]
+        },
+        {
+          "source": "src.config",
+          "specifiers": [
+            "CHROMA_DIR",
+            "is_api_key_configured"
+          ]
+        },
+        {
+          "source": "src.ingestion",
+          "specifiers": [
+            "get_vectorstore"
+          ]
+        },
+        {
+          "source": "src.chain",
+          "specifiers": [
+            "build_hybrid_retriever"
+          ]
+        }
+      ],
+      "exports": [
+        "_ensure_active_api_key",
+        "search_documents",
+        "list_indexed_documents"
+      ],
+      "totalLines": 164,
+      "hasStructuralAnalysis": true
+    },
+    "tests/check_gemini_quota.py": {
+      "filePath": "tests/check_gemini_quota.py",
+      "contentHash": "e77a40767ff80d19d820395830121ec7e16ba030ddc9e6671e4b932689bcebab",
+      "functions": [
+        {
+          "name": "_format_rate_error",
+          "params": [
+            "exc"
+          ],
+          "returnType": "str",
+          "exported": true,
+          "lineCount": 20
+        },
+        {
+          "name": "check_models_and_quotas",
+          "params": [
+            "show_all"
+          ],
+          "returnType": "None",
+          "exported": true,
+          "lineCount": 71
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "argparse",
+          "specifiers": [
+            "argparse"
+          ]
+        },
+        {
+          "source": "re",
+          "specifiers": [
+            "re"
+          ]
+        },
+        {
+          "source": "sys",
+          "specifiers": [
+            "sys"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "google",
+          "specifiers": [
+            "genai"
+          ]
+        },
+        {
+          "source": "src.config",
+          "specifiers": [
+            "AVAILABLE_EMBEDDING_MODELS",
+            "AVAILABLE_LLM_MODELS",
+            "DEFAULT_EMBEDDING_MODEL",
+            "DEFAULT_LLM_MODEL",
+            "get_active_api_key",
+            "is_api_key_configured"
+          ]
+        }
+      ],
+      "exports": [
+        "_format_rate_error",
+        "check_models_and_quotas"
+      ],
+      "totalLines": 136,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_eval_benchmark.py": {
+      "filePath": "tests/test_eval_benchmark.py",
+      "contentHash": "7be08ef11ea4d194c3be275fdea0b55f89d042109143112240788fcc2eebfebb",
+      "functions": [
+        {
+          "name": "test_config_constants",
+          "params": [],
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "test_tracer_baseline_passes",
+          "params": [],
+          "exported": true,
+          "lineCount": 27
+        },
+        {
+          "name": "test_tracer_regression_fails",
+          "params": [],
+          "exported": true,
+          "lineCount": 36
+        },
+        {
+          "name": "test_thresholds_override_and_validation",
+          "params": [],
+          "exported": true,
+          "lineCount": 32
+        },
+        {
+          "name": "test_modes_filtering_and_unknown_mode",
+          "params": [],
+          "exported": true,
+          "lineCount": 24
+        },
+        {
+          "name": "test_relative_drop_regression_fails",
+          "params": [],
+          "exported": true,
+          "lineCount": 29
+        },
+        {
+          "name": "test_valid_ratio_gating",
+          "params": [],
+          "exported": true,
+          "lineCount": 27
+        },
+        {
+          "name": "test_cli_bounds_and_floor_only_baseline",
+          "params": [],
+          "exported": true,
+          "lineCount": 38
+        },
+        {
+          "name": "test_live_gating_and_secret_redaction",
+          "params": [],
+          "exported": true,
+          "lineCount": 58
+        },
+        {
+          "name": "test_ci_workflow_yaml",
+          "params": [],
+          "exported": true,
+          "lineCount": 64
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "io",
+          "specifiers": [
+            "io"
+          ]
+        },
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "sys",
+          "specifiers": [
+            "sys"
+          ]
+        },
+        {
+          "source": "tempfile",
+          "specifiers": [
+            "tempfile"
+          ]
+        },
+        {
+          "source": "contextlib",
+          "specifiers": [
+            "redirect_stdout"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "unittest.mock",
+          "specifiers": [
+            "patch"
+          ]
+        },
+        {
+          "source": "yaml",
+          "specifiers": [
+            "yaml"
+          ]
+        },
+        {
+          "source": "src.config",
+          "specifiers": [
+            "config"
+          ]
+        },
+        {
+          "source": "src.eval_benchmark",
+          "specifiers": [
+            "eval_benchmark"
+          ]
+        },
+        {
+          "source": "src.eval_scoring",
+          "specifiers": [
+            "METRIC_NAMES"
+          ]
+        }
+      ],
+      "exports": [
+        "test_config_constants",
+        "test_tracer_baseline_passes",
+        "test_tracer_regression_fails",
+        "test_thresholds_override_and_validation",
+        "test_modes_filtering_and_unknown_mode",
+        "test_relative_drop_regression_fails",
+        "test_valid_ratio_gating",
+        "test_cli_bounds_and_floor_only_baseline",
+        "test_live_gating_and_secret_redaction",
+        "test_ci_workflow_yaml"
+      ],
+      "totalLines": 418,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_eval_dataset.py": {
+      "filePath": "tests/test_eval_dataset.py",
+      "contentHash": "adafd8ba52ba72d1970c3d57c392e0d0764ae6b8ae4ad9b11158d3cbfba94848",
+      "functions": [
+        {
+          "name": "_make_sample_corpus",
+          "params": [],
+          "returnType": "list[Document]",
+          "exported": true,
+          "lineCount": 44
+        },
+        {
+          "name": "test_config_eval_defaults",
+          "params": [],
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "test_missing_api_key_raises_without_llm",
+          "params": [],
+          "exported": true,
+          "lineCount": 18
+        },
+        {
+          "name": "test_single_hop_tracer_end_to_end_and_jsonl_roundtrip",
+          "params": [],
+          "exported": true,
+          "lineCount": 62
+        },
+        {
+          "name": "test_ragas_projection_strips_extra_fields",
+          "params": [],
+          "exported": true,
+          "lineCount": 24
+        },
+        {
+          "name": "test_stratified_sampling_determinism_and_multicontext",
+          "params": [],
+          "exported": true,
+          "lineCount": 22
+        },
+        {
+          "name": "test_low_signal_filtering_and_empty_single_chunk_guards",
+          "params": [],
+          "exported": true,
+          "lineCount": 64
+        },
+        {
+          "name": "test_resilient_invocation_retry_and_perday_model_fallback",
+          "params": [],
+          "exported": true,
+          "lineCount": 66
+        },
+        {
+          "name": "test_idempotency_atomic_write_utf8_and_secret_hygiene",
+          "params": [],
+          "exported": true,
+          "lineCount": 90
+        },
+        {
+          "name": "test_multicontext_proximity_never_bridges_bibliography_gaps",
+          "params": [],
+          "exported": true,
+          "lineCount": 74
+        }
+      ],
+      "classes": [
+        {
+          "name": "_MockStructuredRunnable",
+          "methods": [
+            "__init__",
+            "invoke"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 22
+        },
+        {
+          "name": "_MockStructuredLLM",
+          "methods": [
+            "__init__",
+            "with_structured_output"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 10
+        }
+      ],
+      "imports": [
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "sys",
+          "specifiers": [
+            "sys"
+          ]
+        },
+        {
+          "source": "tempfile",
+          "specifiers": [
+            "tempfile"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "unittest.mock",
+          "specifiers": [
+            "patch"
+          ]
+        },
+        {
+          "source": "langchain_core.documents",
+          "specifiers": [
+            "Document"
+          ]
+        },
+        {
+          "source": "src.config",
+          "specifiers": [
+            "config"
+          ]
+        },
+        {
+          "source": "src.eval_dataset",
+          "specifiers": [
+            "eval_dataset"
+          ]
+        },
+        {
+          "source": "src.eval_dataset",
+          "specifiers": [
+            "GeneratedQAItem",
+            "QASampleRecord",
+            "generate_eval_dataset",
+            "load_qa_dataset",
+            "sample_chunk_groups",
+            "save_qa_dataset",
+            "to_ragas_records"
+          ]
+        }
+      ],
+      "exports": [
+        "_MockStructuredRunnable",
+        "_MockStructuredLLM",
+        "_make_sample_corpus",
+        "test_config_eval_defaults",
+        "test_missing_api_key_raises_without_llm",
+        "test_single_hop_tracer_end_to_end_and_jsonl_roundtrip",
+        "test_ragas_projection_strips_extra_fields",
+        "test_stratified_sampling_determinism_and_multicontext",
+        "test_low_signal_filtering_and_empty_single_chunk_guards",
+        "test_resilient_invocation_retry_and_perday_model_fallback",
+        "test_idempotency_atomic_write_utf8_and_secret_hygiene",
+        "test_multicontext_proximity_never_bridges_bibliography_gaps"
+      ],
+      "totalLines": 584,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_eval_scoring.py": {
+      "filePath": "tests/test_eval_scoring.py",
+      "contentHash": "2eac7df6f95f796086c3a296fa2699df12af61fad7079b34e21103d6d56b266c",
+      "functions": [
+        {
+          "name": "test_config_and_gitignore",
+          "params": [],
+          "exported": true,
+          "lineCount": 13
+        },
+        {
+          "name": "test_preflight_api_key_gate",
+          "params": [],
+          "exported": true,
+          "lineCount": 45
+        },
+        {
+          "name": "test_tracer_end_to_end_single_mode",
+          "params": [],
+          "exported": true,
+          "lineCount": 89
+        },
+        {
+          "name": "test_ragas_imports_and_metric_names",
+          "params": [],
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "_make_sample_records",
+          "params": [
+            "pdf_path"
+          ],
+          "returnType": "list[QASampleRecord]",
+          "exported": true,
+          "lineCount": 48
+        },
+        {
+          "name": "test_three_mode_comparison_and_aggregations",
+          "params": [],
+          "exported": true,
+          "lineCount": 94
+        },
+        {
+          "name": "test_nan_and_midrun_failure_resilience",
+          "params": [],
+          "exported": true,
+          "lineCount": 98
+        },
+        {
+          "name": "test_rate_limit_retry_and_perday_model_fallback",
+          "params": [],
+          "exported": true,
+          "lineCount": 42
+        },
+        {
+          "name": "test_eval_vectorstore_cache_and_rebuild",
+          "params": [],
+          "exported": true,
+          "lineCount": 30
+        },
+        {
+          "name": "test_cli_flags_and_meta_manifest",
+          "params": [],
+          "exported": true,
+          "lineCount": 64
+        }
+      ],
+      "classes": [
+        {
+          "name": "_MockRAGChain",
+          "methods": [
+            "__init__",
+            "invoke"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 18
+        },
+        {
+          "name": "_MockEvaluateResult",
+          "methods": [
+            "__init__"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "_MockVectorStore",
+          "methods": [],
+          "properties": [],
+          "exported": true,
+          "lineCount": 4
+        }
+      ],
+      "imports": [
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "sys",
+          "specifiers": [
+            "sys"
+          ]
+        },
+        {
+          "source": "tempfile",
+          "specifiers": [
+            "tempfile"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "unittest.mock",
+          "specifiers": [
+            "patch"
+          ]
+        },
+        {
+          "source": "langchain_core.documents",
+          "specifiers": [
+            "Document"
+          ]
+        },
+        {
+          "source": "src.config",
+          "specifiers": [
+            "config"
+          ]
+        },
+        {
+          "source": "src.eval_scoring",
+          "specifiers": [
+            "eval_scoring"
+          ]
+        },
+        {
+          "source": "src.eval_dataset",
+          "specifiers": [
+            "QASampleRecord",
+            "save_qa_dataset"
+          ]
+        }
+      ],
+      "exports": [
+        "_MockRAGChain",
+        "_MockEvaluateResult",
+        "_MockVectorStore",
+        "test_config_and_gitignore",
+        "test_preflight_api_key_gate",
+        "test_tracer_end_to_end_single_mode",
+        "test_ragas_imports_and_metric_names",
+        "_make_sample_records",
+        "test_three_mode_comparison_and_aggregations",
+        "test_nan_and_midrun_failure_resilience",
+        "test_rate_limit_retry_and_perday_model_fallback",
+        "test_eval_vectorstore_cache_and_rebuild",
+        "test_cli_flags_and_meta_manifest"
+      ],
+      "totalLines": 634,
+      "hasStructuralAnalysis": true
+    },
+    "tests/test_sanity.py": {
+      "filePath": "tests/test_sanity.py",
+      "contentHash": "7dbc783b06ce7a6976413669629d3aa3c7bb9c84bbf7ea8cc07a2676d0633075",
+      "functions": [
+        {
+          "name": "test_chunking_and_metadata",
+          "params": [],
+          "exported": true,
+          "lineCount": 20
+        },
+        {
+          "name": "test_prompts",
+          "params": [],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "test_imports",
+          "params": [],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "test_mcp_server",
+          "params": [],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "test_hybrid_retriever_rrf",
+          "params": [],
+          "exported": true,
+          "lineCount": 40
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "sys",
+          "specifiers": [
+            "sys"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        },
+        {
+          "source": "langchain_core.documents",
+          "specifiers": [
+            "Document"
+          ]
+        },
+        {
+          "source": "src.config",
+          "specifiers": [
+            "DEFAULT_CHUNK_SIZE",
+            "DEFAULT_CHUNK_OVERLAP"
+          ]
+        },
+        {
+          "source": "src.ingestion",
+          "specifiers": [
+            "chunk_documents"
+          ]
+        },
+        {
+          "source": "src.chain",
+          "specifiers": [
+            "CONTEXTUALIZE_Q_PROMPT",
+            "QA_PROMPT"
+          ]
+        }
+      ],
+      "exports": [
+        "test_chunking_and_metadata",
+        "test_prompts",
+        "test_imports",
+        "test_mcp_server",
+        "test_hybrid_retriever_rrf"
+      ],
+      "totalLines": 124,
+      "hasStructuralAnalysis": true
+    }
+  }
+}

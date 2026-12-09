@@ -1,0 +1,14 @@
+{
+  "projectRoot": "C:\\Users\\ramhm\\Desktop\\Ram_imp\\Vidya",
+  "batchFiles": [
+    {
+      "path": ".github/workflows/eval_ci.yml",
+      "language": "yaml",
+      "sizeLines": 128,
+      "fileCategory": "infra"
+    }
+  ],
+  "batchImportData": {
+    ".github/workflows/eval_ci.yml": []
+  }
+}

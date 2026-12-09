@@ -1,0 +1,966 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-08T23:25:18.195Z",
+  "files": {
+    "README.md": {
+      "overview": "Primary project documentation and architectural specification for Vidya. It introduces the three-stage Hybrid RAG and MCP architecture, documents key engineering trade-offs, provides local setup and Streamlit Cloud deployment instructions, and details the RAGAS evaluation and CI/CD pipeline. Covered in Tour Step 1 as the starting point for understanding the system.",
+      "sections": [
+        {
+          "title": "Project Identity & Core Value",
+          "lineRange": [
+            1,
+            12
+          ],
+          "explanation": "Introduces Vidya's core purpose: transforming dense PDFs into an interactive, multi-turn knowledge base with verifiable `[Page X]` citations and anti-hallucination guardrails. The header badges immediately establish the runtime baseline (Python 3.10+, Streamlit, LangChain, ChromaDB, Google Gemini, and FastMCP).",
+          "tourOrder": 1
+        },
+        {
+          "title": "Three-Stage Architecture Diagram",
+          "lineRange": [
+            14,
+            48
+          ],
+          "explanation": "A Mermaid flowchart mapping end-to-end data flow across three stages: PDF ingestion (`PyPDFLoader`, `RecursiveCharacterTextSplitter`, `models/gemini-embedding-001`, ChromaDB), hybrid retrieval (query reformulation, dense + BM25 RRF fusion, FlashRank Top-N=4 reranking), and grounded synthesis (`temperature=0.0` Gemini 2.5 feeding both the Streamlit UI and FastMCP server). Notice how BM25 is hydrated from persisted ChromaDB chunks rather than requiring re-upload.",
+          "tourOrder": 1
+        },
+        {
+          "title": "AI Engineering Design Matrix",
+          "lineRange": [
+            51,
+            63
+          ],
+          "explanation": "Summarizes the rationale behind each architectural choice in a compact decision table. Key highlights include `1000`/`200` character chunking to preserve paragraph semantics, Reciprocal Rank Fusion to pair semantic recall with exact acronym matching, local ONNX FlashRank reranking for precision, and negative-constraint prompting with a fixed fallback string.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Quickstart & Local Setup",
+          "lineRange": [
+            66,
+            118
+          ],
+          "explanation": "Provides copy-pasteable commands for creating a Python virtual environment (Windows PowerShell and macOS/Linux), installing `requirements.txt`, copying `.env.example` to `.env`, running the sanity test script, and launching `streamlit run app.py` on port `8501`."
+        },
+        {
+          "title": "MCP Integration Guide",
+          "lineRange": [
+            121,
+            147
+          ],
+          "explanation": "Documents the two tools exposed by `src/mcp_server.py` (`search_documents` and `list_indexed_documents`), shows how to inspect them locally with `mcp dev src/mcp_server.py`, and includes the JSON configuration snippet for Claude Desktop and Cursor."
+        },
+        {
+          "title": "Repository Directory Layout",
+          "lineRange": [
+            150,
+            188
+          ],
+          "explanation": "Maps the repository tree across root governance files, `src/` modules, `tests/`, and `data/`. It explicitly distinguishes tracked evaluation datasets and baseline results (`data/eval_datasets/`, `data/eval_results/`) from git-ignored local vector stores (`data/chroma_db/`, `data/eval_chroma_db/`)."
+        },
+        {
+          "title": "RAGAS Evaluation & CI/CD",
+          "lineRange": [
+            191,
+            227
+          ],
+          "explanation": "Details the `v0.5.0` evaluation policy from `src/config.py`: calibrated per-mode floors (`dense_only`, `hybrid_rrf`, `hybrid_reranked`), the `0.05` relative regression guard, and the `0.75` metric validity ratio. It also shows CLI examples for `src/eval_benchmark.py` and contrasts automatic offline CI (`push`/`pull_request`) with manual `workflow_dispatch` live Gemini runs in `.github/workflows/eval_ci.yml`."
+        },
+        {
+          "title": "Cloud Deployment & Portfolio Highlights",
+          "lineRange": [
+            230,
+            259
+          ],
+          "explanation": "Walks through deploying `app.py` to Streamlit Community Cloud with `GEMINI_API_KEY` configured in TOML secrets, followed by concise resume and interview talking points summarizing the system's engineering outcomes."
+        }
+      ]
+    },
+    "SRS.md": {
+      "overview": "Formal Software Requirements Specification defining Vidya's product scope, strict module boundaries, functional requirements (`FR-01` through `FR-13`), non-functional constraints (`NFR-01` through `NFR-05`), and milestone status table. Referenced in Tour Step 1 alongside `README.md` and `GEMINI.md` to establish project governance and requirements traceability.",
+      "sections": [
+        {
+          "title": "Document Header & Scope",
+          "lineRange": [
+            1,
+            19
+          ],
+          "explanation": "Establishes the `v0.5.0` baseline (Phases 1–4 complete) and notes that `SRS.md` replaces the legacy `PROGRESS.md` tracker while delegating per-phase change logs to `CHANGELOG.md`. Defines the core product value as verifiable, citation-backed document intelligence with explicit refusal when context is insufficient.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Module Boundaries & Stack",
+          "lineRange": [
+            22,
+            45
+          ],
+          "explanation": "Maps each entry point (`app.py`, `src/config.py`, `src/ingestion.py`, `src/chain.py`, `src/mcp_server.py`, `src/eval_dataset.py`, `src/eval_scoring.py`, `src/eval_benchmark.py`) to its single responsibility. Also pins the default technology stack, including `ragas>=0.4.0,<0.5.0` (`0.4.4`) and `mcp[cli]` compatibility across `1.x` and `2.x`.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Functional Requirements (FR-01–FR-13)",
+          "lineRange": [
+            48,
+            76
+          ],
+          "explanation": "Groups implemented capabilities into four areas: ingestion (`FR-01`–`FR-03`), hybrid retrieval and grounded generation (`FR-04`–`FR-06`), Streamlit and MCP interfaces (`FR-07`–`FR-08`), and the automated RAGAS evaluation/CI pipeline (`FR-09`–`FR-11`). Planned `v0.6.0`–`v0.7.0` requirements (`FR-12`–`FR-13`) cover containerization, cloud deployment, and portfolio assets.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Non-Functional Requirements & Guardrails",
+          "lineRange": [
+            79,
+            86
+          ],
+          "explanation": "Codifies five non-negotiable system constraints: `temperature=0.0` (`NFR-01`), secret hygiene and `is_api_key_configured()` gating (`NFR-02`), Free Tier pacing/backoff/model rotation (`NFR-03`), atomic UTF-8 persistence with `allow_nan=False` (`NFR-04`), and offline mockable test suites (`NFR-05`).",
+          "tourOrder": 1
+        },
+        {
+          "title": "Milestone & Phase Summary",
+          "lineRange": [
+            89,
+            101
+          ],
+          "explanation": "Provides a high-level status table tracking milestones from `v0.1.0`–`v0.3.0` through `v0.7.0`, marking Phases 1–4 as shipped/complete and `v0.6.0`–`v0.7.0` as planned."
+        }
+      ]
+    },
+    "GEMINI.md": {
+      "overview": "Repository-level instruction file defining mandatory engineering invariants and documentation synchronization rules for AI agents. Together with `README.md` and `SRS.md`, it forms Tour Step 1's governance foundation.",
+      "sections": [
+        {
+          "title": "Core Engineering Constraints",
+          "lineRange": [
+            1,
+            11
+          ],
+          "explanation": "Enforces four hard invariants across all code changes: `temperature=0.0` for all RAG and evaluation synthesis calls with `[Page X]` citations or fallback, strict module boundaries across `app.py` and `src/`, secret/ChromaDB hygiene gated by `is_api_key_configured()`, and atomic UTF-8 persistence (`_atomic_write_text`, `allow_nan=False`).",
+          "tourOrder": 1
+        },
+        {
+          "title": "GSD Phase Documentation Sync",
+          "lineRange": [
+            12,
+            22
+          ],
+          "explanation": "Mandates that at the end of every GSD phase or milestone, agents must update `CHANGELOG.md` (with added/changed/fixed modules, CLI flags, test counts, and metrics) and `SRS.md` (status headers, module tables, and milestone summary while keeping it checklist-free), committing both together.",
+          "tourOrder": 1
+        }
+      ]
+    },
+    ".env.example": {
+      "overview": "Environment variable template showing how to configure Gemini credentials, default models, and ChromaDB persistence paths locally. Covered in Tour Step 2 before inspecting `src/config.py`.",
+      "sections": [
+        {
+          "title": "API Key Credentials",
+          "lineRange": [
+            1,
+            16
+          ],
+          "explanation": "Instructs developers to copy `.env.example` to `.env` (which is git-ignored) and set `GEMINI_API_KEY`. It also documents `GOOGLE_API_KEY` as a commented-out fallback recognized by Google GenAI.",
+          "tourOrder": 2
+        },
+        {
+          "title": "Model & Storage Overrides",
+          "lineRange": [
+            17,
+            25
+          ],
+          "explanation": "Exposes optional overrides for `GEMINI_MODEL_NAME` (`gemini-2.5-flash`), `GEMINI_EMBEDDING_MODEL` (`models/gemini-embedding-001`), and `CHROMA_PERSIST_DIRECTORY` (`./data/chroma_db`). Note that `src/config.py` resolves `CHROMA_DIR` relative to `BASE_DIR` and normalizes legacy model aliases if an older `.env` is reused.",
+          "tourOrder": 2
+        }
+      ]
+    },
+    "requirements.txt": {
+      "overview": "Pins Vidya's Python dependencies across the Streamlit UI, LangChain orchestration, ChromaDB vector store, MCP server, hybrid retrieval/reranking, and RAGAS evaluation stack. Covered in Tour Step 2 alongside `.env.example`.",
+      "sections": [
+        {
+          "title": "Core App, LangChain & Vector Stack",
+          "lineRange": [
+            1,
+            8
+          ],
+          "explanation": "Specifies minimum versions for `streamlit`, `langchain`, `langchain-community`, `langchain-google-genai`, `langchain-chroma`, `chromadb`, `pypdf`, and `python-dotenv`. Together these power the web UI, PDF text extraction, Gemini LLM/embedding calls, and persistent vector storage.",
+          "tourOrder": 2
+        },
+        {
+          "title": "MCP, Hybrid Retrieval & Evaluation",
+          "lineRange": [
+            9,
+            12
+          ],
+          "explanation": "Includes `mcp[cli]` for the FastMCP stdio server, `rank_bm25` and `flashrank` for sparse lexical search and local ONNX cross-encoder reranking, and `ragas>=0.4.0,<0.5.0`. Capping `ragas` below `0.5.0` prevents breaking changes to the `0.4.x` evaluation API used in `src/eval_scoring.py`.",
+          "tourOrder": 2
+        }
+      ]
+    },
+    "src/config.py": {
+      "overview": "Centralized configuration module imported across the entire codebase to keep paths, model identifiers, chunking/retrieval hyperparameters, evaluation thresholds, and API key checks in one place. Covered in Tour Step 3 as the bridge between `.env.example` and the runtime modules.",
+      "sections": [
+        {
+          "title": "Path Resolution & Environment Loading",
+          "lineRange": [
+            1,
+            34
+          ],
+          "explanation": "Computes `BASE_DIR` from `__file__` and derives all `data/` subdirectories (`CHROMA_DIR`, `UPLOADS_DIR`, `EVAL_DATASETS_DIR`, `EVAL_RESULTS_DIR`, `EVAL_CHROMA_DIR`). It eagerly creates the standard data directories on import (leaving `EVAL_CHROMA_DIR` to be created on demand by `eval_scoring.py`), loads `.env`, and resolves `GEMINI_API_KEY` with `GOOGLE_API_KEY` fallback.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Model Defaults & Legacy Aliases",
+          "lineRange": [
+            36,
+            65
+          ],
+          "explanation": "Normalizes deprecated model names from older `.env` files via `_LEGACY_LLM_ALIASES` and `_LEGACY_EMBEDDING_ALIASES` so stale configurations transparently upgrade to `gemini-2.5-flash` and `models/gemini-embedding-001`. Defines `AVAILABLE_LLM_MODELS` and `AVAILABLE_EMBEDDING_MODELS` for Free Tier quota fallback, and locks `DEFAULT_TEMPERATURE = 0.0`.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Chunking & Hybrid Retrieval Defaults",
+          "lineRange": [
+            67,
+            80
+          ],
+          "explanation": "Sets `DEFAULT_CHUNK_SIZE = 1000` and `DEFAULT_CHUNK_OVERLAP = 200` for `RecursiveCharacterTextSplitter`. Configures hybrid retrieval with `DEFAULT_RETRIEVAL_K = 4`, `DEFAULT_HYBRID_CANDIDATES_K = 10`, balanced `0.5`/`0.5` dense-sparse RRF weights, and `ms-marco-MiniLM-L-12-v2` as the FlashRank reranker model.",
+          "tourOrder": 3
+        },
+        {
+          "title": "Dataset & RAGAS Scoring Config",
+          "lineRange": [
+            81,
+            100
+          ],
+          "explanation": "Defines Phase 2 synthetic QA defaults (`DEFAULT_EVAL_NUM_SAMPLES = 12`, `DEFAULT_EVAL_SEED = 42`, `DEFAULT_EVAL_REQUEST_DELAY_SECONDS = 6.5` for Free Tier pacing) and Phase 3 RAGAS settings (`max_workers=1`, `timeout=180`, and the 3 `EVAL_RETRIEVAL_MODES`: `dense_only`, `hybrid_rrf`, and `hybrid_reranked`)."
+        },
+        {
+          "title": "Benchmark Thresholds & Regression Guard",
+          "lineRange": [
+            101,
+            132
+          ],
+          "explanation": "Centralizes Phase 4 regression gating constants: `DEFAULT_EVAL_MAX_REGRESSION_DELTA = 0.05`, `DEFAULT_EVAL_MIN_VALID_RATIO = 0.75`, baseline/report paths, and calibrated per-mode metric floors in `DEFAULT_EVAL_THRESHOLDS`."
+        },
+        {
+          "title": "Active API Key Helpers",
+          "lineRange": [
+            135,
+            144
+          ],
+          "explanation": "`get_active_api_key()` re-evaluates `os.getenv` at call time (allowing runtime environment changes in Streamlit or tests to take effect without reloading the module), while `is_api_key_configured()` rejects empty strings and `\"your_...\"` placeholder values.",
+          "tourOrder": 3
+        }
+      ]
+    },
+    "app.py": {
+      "overview": "Primary user-facing Streamlit web application connecting sidebar configuration, PDF ingestion, multi-turn conversational RAG, and collapsible source chunk inspection. Covered in Tour Step 4.",
+      "sections": [
+        {
+          "title": "Imports & Module Wiring",
+          "lineRange": [
+            1,
+            34
+          ],
+          "explanation": "Imports Streamlit, LangChain message types (`HumanMessage`, `AIMessage`), and Vidya's backend helpers from `src.config`, `src.ingestion`, and `src.chain`. Keeping all ingestion and retrieval logic in `src/` ensures `app.py` stays focused on UI state and rendering.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Page Config & Custom Theme CSS",
+          "lineRange": [
+            35,
+            127
+          ],
+          "explanation": "Configures the wide Streamlit page layout and injects custom CSS styles for the `.hero-card` header, technology `.badge` pills, and `.source-chunk-card` citation boxes."
+        },
+        {
+          "title": "Streamlit Session State Initialization",
+          "lineRange": [
+            129,
+            149
+          ],
+          "explanation": "Initializes six `st.session_state` keys (`chat_history`, `messages`, `vectorstore`, `rag_chain`, `indexed_docs_info`, `chain_config`) so conversational memory, active indexes, and UI message history persist across Streamlit reruns.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Sidebar Controls & Hyperparameters",
+          "lineRange": [
+            151,
+            251
+          ],
+          "explanation": "Renders the control panel for API key verification or password-masked entry, LLM/embedding model selection, multi-PDF upload, and `append_mode` toggle. Inside an expander, exposes sliders and toggles for `chunk_size`, `chunk_overlap`, `retrieval_k`, `use_hybrid`, `use_reranker`, and `dense_weight` (deriving `sparse_weight = 1.0 - dense_weight`).",
+          "tourOrder": 4
+        },
+        {
+          "title": "PDF Ingestion & Indexing Workflow",
+          "lineRange": [
+            252,
+            343
+          ],
+          "explanation": "On clicking **Ingest & Index Document(s)**, writes each uploaded PDF to a temporary file for `load_pdf`, overwrites temp paths in `source` and `file_name` metadata with the original filename for clean citations, chunks documents, persists to ChromaDB via `create_or_update_vectorstore`, builds `rag_chain`, and resets chat history before `st.rerun()`.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Dynamic Chain Rebuild & Reset",
+          "lineRange": [
+            344,
+            410
+          ],
+          "explanation": "Compares `current_chain_config` against `st.session_state.chain_config` to rebuild `rag_chain` immediately when sidebar model or retrieval toggles change without re-ingesting PDFs. Also displays active system specs and provides a reset button that clears session state and calls `clear_vectorstore(CHROMA_DIR)`."
+        },
+        {
+          "title": "Hero Header & Empty State",
+          "lineRange": [
+            412,
+            447
+          ],
+          "explanation": "Renders the Vidya hero card with stack badges and displays onboarding instructions whenever `st.session_state.rag_chain` is not yet initialized."
+        },
+        {
+          "title": "Source Chunk Inspector & History",
+          "lineRange": [
+            448,
+            489
+          ],
+          "explanation": "Defines `render_source_chunks`, which renders a collapsible expander displaying each retrieved chunk's filename, 1-indexed page number, chunk index, and optional FlashRank `relevance_score`. Replays all historical messages and their attached source expanders on each rerun.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Chat Input & Quota Fallback Loop",
+          "lineRange": [
+            491,
+            593
+          ],
+          "explanation": "Handles `st.chat_input` queries by invoking `st.session_state.rag_chain` with `chat_history`. If a non-embedding `429`, `503`, or `RESOURCE_EXHAUSTED` error occurs, it automatically iterates through `AVAILABLE_LLM_MODELS` to rebuild the chain and retry, updating both UI `messages` and LangChain `chat_history` on success.",
+          "tourOrder": 4
+        }
+      ]
+    },
+    "src/mcp_server.py": {
+      "overview": "Stdio Model Context Protocol (MCP) server exposing Vidya's persistent ChromaDB knowledge base to external AI agents such as Cursor and Claude Desktop. Covered in Tour Step 5 alongside `mcp_config.json.example`.",
+      "sections": [
+        {
+          "title": "Path Bootstrapping & FastMCP Init",
+          "lineRange": [
+            1,
+            29
+          ],
+          "explanation": "Prepends `PROJECT_ROOT` to `sys.path` so `python src/mcp_server.py` resolves `src.*` imports regardless of working directory. Imports `FastMCP` with a fallback to `MCPServer` for compatibility across `mcp` 1.x and 2.x, then instantiates `FastMCP(\"Vidya-Document-Intelligence\")`.",
+          "tourOrder": 5
+        },
+        {
+          "title": "API Key Precondition Guard",
+          "lineRange": [
+            32,
+            39
+          ],
+          "explanation": "`_ensure_active_api_key()` verifies `is_api_key_configured()` before any tool queries ChromaDB or generates query embeddings, raising a clear `ValueError` if credentials are missing.",
+          "tourOrder": 5
+        },
+        {
+          "title": "search_documents MCP Tool",
+          "lineRange": [
+            42,
+            104
+          ],
+          "explanation": "Registered via `@mcp.tool()`, this function validates the API key and non-empty `CHROMA_DIR`, opens the persisted store with `get_vectorstore`, builds the hybrid/reranked retriever via `build_hybrid_retriever`, and returns formatted chunks showing source filename, 1-indexed page, chunk index, and FlashRank `relevance_score`.",
+          "tourOrder": 5
+        },
+        {
+          "title": "list_indexed_documents MCP Tool",
+          "lineRange": [
+            106,
+            159
+          ],
+          "explanation": "Registered via `@mcp.tool()`, inspects all collection metadatas in `CHROMA_DIR` to aggregate unique document names, per-document indexed page counts, total chunk count, and storage path for agent discovery.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Stdio Transport Entrypoint",
+          "lineRange": [
+            161,
+            163
+          ],
+          "explanation": "Starts `mcp.run()` over stdio when executed directly, allowing external MCP hosts to spawn and communicate with the server as a subprocess.",
+          "tourOrder": 5
+        }
+      ]
+    },
+    "mcp_config.json.example": {
+      "overview": "Example MCP client configuration template for Cursor and Claude Desktop showing how to launch `src/mcp_server.py` over stdio. Covered in Tour Step 5.",
+      "sections": [
+        {
+          "title": "MCP Server Command Registration",
+          "lineRange": [
+            1,
+            5
+          ],
+          "explanation": "Declares the `vidya-docs` entry under `mcpServers` and configures the host client to invoke `python src/mcp_server.py` over standard I/O.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Environment Variable Injection",
+          "lineRange": [
+            6,
+            12
+          ],
+          "explanation": "Supplies `GEMINI_API_KEY` via the `env` dictionary so external IDE or desktop agents pass credentials directly to the MCP subprocess.",
+          "tourOrder": 5
+        }
+      ]
+    },
+    "src/ingestion.py": {
+      "overview": "Handles PDF text extraction with 1-indexed page lineage, recursive semantic chunking, resilient Gemini embedding generation, and persistent ChromaDB collection management. Covered in Tour Step 6 as the shared data layer for both `app.py` and `src/mcp_server.py`.",
+      "sections": [
+        {
+          "title": "Module Imports & Config Wiring",
+          "lineRange": [
+            1,
+            28
+          ],
+          "explanation": "Imports LangChain's `PyPDFLoader`, `RecursiveCharacterTextSplitter`, `GoogleGenerativeAIEmbeddings`, and `Chroma` wrapper, along with centralized chunking and model defaults from `src.config`.",
+          "tourOrder": 6
+        },
+        {
+          "title": "PDF Loading & 1-Indexed Lineage",
+          "lineRange": [
+            31,
+            58
+          ],
+          "explanation": "`load_pdf` checks file existence, loads pages with `PyPDFLoader`, converts PyPDF's 0-indexed `page` metadata to 1-indexed integers for human-readable `[Page X]` citations, and normalizes `file_name` and `source` to the file basename.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Semantic Chunking & Boundary Enrichment",
+          "lineRange": [
+            60,
+            102
+          ],
+          "explanation": "`chunk_documents` splits documents with `RecursiveCharacterTextSplitter` (`\\n\\n`, `\\n`, ` `, `\"\"`) using `chunk_size=1000` and `chunk_overlap=200` to preserve paragraph semantics across seams, then attaches `chunk_index` (1-based) and `total_chunks` metadata.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Resilient Embeddings & Factory",
+          "lineRange": [
+            104,
+            144
+          ],
+          "explanation": "`_ResilientGoogleEmbeddings` subclasses `GoogleGenerativeAIEmbeddings` to strip input text and retry `embed_query` up to 3 times with exponential backoff on transient `500`/`429`/`INTERNAL`/`RESOURCE_EXHAUSTED` errors, creating a fresh client instance on retries. `get_embeddings` gates creation on an active API key.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Batched Vectorstore Persistence & Fallback",
+          "lineRange": [
+            146,
+            249
+          ],
+          "explanation": "`_clear_collection_entries` deletes existing collections via `chromadb.PersistentClient` (avoiding Windows SQLite file locks) before re-indexing. `create_or_update_vectorstore` ingests chunks in `batch_size=80` batches, sleeps `62s` on per-minute `429` limits, and rotates across `AVAILABLE_EMBEDDING_MODELS` on daily quota exhaustion when `replace_existing=True`.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Store Retrieval, BM25 Hydration & Cleanup",
+          "lineRange": [
+            251,
+            324
+          ],
+          "explanation": "`get_vectorstore` reads `embedding_model` from existing Chroma collection metadata so queries use the same embedding space as indexing. `get_all_documents_from_vectorstore` reconstructs `Document` objects from ChromaDB for BM25 initialization without re-uploading PDFs, and `clear_vectorstore` handles Windows `PermissionError` by deleting collections via `PersistentClient`.",
+          "tourOrder": 6
+        }
+      ]
+    },
+    "src/chain.py": {
+      "overview": "Implements Vidya's conversational Hybrid RAG and reranking pipeline for Tour Step 7. It combines history-aware query contextualization, two-stage retrieval (dense ChromaDB + sparse BM25 via Reciprocal Rank Fusion, optionally followed by FlashRank cross-encoder reranking), and strict zero-temperature Gemini prompting with inline `[Page X]` citation enforcement.",
+      "sections": [
+        {
+          "title": "Module docstring and LangChain imports",
+          "lineRange": [
+            1,
+            47
+          ],
+          "explanation": "Declares the module's four responsibilities and imports LangChain, Google GenAI, BM25, FlashRank, and Chroma primitives. A `try/except (ImportError, ModuleNotFoundError)` block falls back from `langchain` to `langchain_classic` for `create_history_aware_retriever`, `create_retrieval_chain`, `create_stuff_documents_chain`, `EnsembleRetriever`, and `ContextualCompressionRetriever` to stay compatible across LangChain package layouts. Retrieval hyperparameters and `get_active_api_key` are pulled from `src.config`, alongside `get_all_documents_from_vectorstore` from `src.ingestion`.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Contextualization and grounding prompts",
+          "lineRange": [
+            50,
+            90
+          ],
+          "explanation": "Defines two `ChatPromptTemplate` instances with `MessagesPlaceholder(\"chat_history\")` for multi-turn conversations. `CONTEXTUALIZE_Q_PROMPT` instructs the LLM to rewrite follow-up questions into standalone queries without answering them. `QA_PROMPT` enforces Vidya's zero-hallucination rules: answer strictly from `{context}`, emit `\"I cannot find this information in the uploaded document(s).\"` when context is insufficient, and attach `[Page X]` or `[File: filename, Page X]` inline citations.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Zero-temperature Gemini LLM factory",
+          "lineRange": [
+            92,
+            111
+          ],
+          "explanation": "`get_llm()` initializes `ChatGoogleGenerativeAI` with `DEFAULT_LLM_MODEL` and `DEFAULT_TEMPERATURE` (`0.0`) to eliminate stochastic variance in grounded retrieval and evaluation. It resolves the credential from an explicit `api_key` argument or `get_active_api_key()`, raising a `ValueError` if neither is available.",
+          "tourOrder": 7
+        },
+        {
+          "title": "Two-stage hybrid retriever and reranker",
+          "lineRange": [
+            114,
+            166
+          ],
+          "explanation": "`build_hybrid_retriever()` constructs a configurable `BaseRetriever` over a `Chroma` vectorstore. When `use_reranker` is enabled, it widens initial retrieval to `fetch_k = max(candidate_k, retrieval_k)` so the cross-encoder has a larger candidate pool to rescore. If `use_hybrid` is true and documents are available (passed in or loaded from Chroma), it pairs dense similarity search with `BM25Retriever` inside `EnsembleRetriever` using `dense_weight` and `sparse_weight`, and optionally wraps the result in `ContextualCompressionRetriever` with `FlashrankRerank(model=reranker_model, top_n=retrieval_k)`.",
+          "tourOrder": 7
+        },
+        {
+          "title": "End-to-end conversational RAG chain",
+          "lineRange": [
+            169,
+            226
+          ],
+          "explanation": "`build_rag_chain()` composes `get_llm()`, `build_hybrid_retriever()`, `create_history_aware_retriever()`, `create_stuff_documents_chain()`, and `create_retrieval_chain()` into a single LangChain Runnable. Invoking the returned chain with `{\"input\": ..., \"chat_history\": ...}` produces a dictionary containing both `\"answer\"` and the inspectable `\"context\"` list of retrieved `Document` chunks.",
+          "tourOrder": 7
+        }
+      ]
+    },
+    "src/eval_dataset.py": {
+      "overview": "Generates reproducible, strictly grounded synthetic QA evaluation datasets from PDFs for Tour Step 8. It samples page-stratified chunk groups via `src.ingestion`, synthesizes structured questions and `[Page X]`-cited reference answers using Gemini with Free Tier quota resilience, and persists UTF-8 JSONL + `.meta.json` manifests atomically.",
+      "sections": [
+        {
+          "title": "Imports, path bootstrap, and regexes",
+          "lineRange": [
+            1,
+            57
+          ],
+          "explanation": "Bootstraps `PROJECT_ROOT` onto `sys.path` so the module can be executed directly as a CLI script (`python src/eval_dataset.py`). Imports centralized evaluation defaults from `src.config`, `get_llm` from `src.chain`, and canonical PDF/chunking helpers from `src.ingestion`. Also defines `_TRANSIENT_ERROR_TOKENS` for retry classification and compiled regexes (`_CITATION_TAG_RE`, `_NUMBERED_LINE_RE`) for filtering bibliography noise.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Pydantic QA schemas",
+          "lineRange": [
+            59,
+            91
+          ],
+          "explanation": "`GeneratedQAItem` defines the strict structured-output schema requested from Gemini, constraining `question_type` to `\"single_hop_factual\"`, `\"multi_context_reasoning\"`, or `\"technical_definition\"`. `QASampleRecord` extends those fields with `sample_id`, `reference_contexts`, 1-indexed `page`/`pages` and `chunk_index`/`chunk_indices` lineage, `generation_model`, and `seed` for auditable JSONL persistence.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Key gating, noise filter, chunking",
+          "lineRange": [
+            93,
+            189
+          ],
+          "explanation": "`_ensure_active_api_key()` verifies a Gemini/Google key is present before making API calls, and `_to_repo_posix_path()` normalizes paths relative to `PROJECT_ROOT`. `_is_low_signal_chunk()` filters out chunks shorter than `min_chunk_chars`, chunks with `< 40%` alphanumeric characters, chunks with `>= 4` bracketed citation tags, or blocks where `>= 60%` of lines are numbered references. `load_and_prepare_chunks()` validates the `.pdf` path and delegates to `src.ingestion.load_pdf` and `chunk_documents`.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Page-stratified deterministic chunk sampling",
+          "lineRange": [
+            191,
+            375
+          ],
+          "explanation": "`_is_proximate_window()` and `_select_multi_context_positions()` ensure 2–3 chunk `multi_context_reasoning` windows maintain `chunk_index` gaps `<= 2`, preventing windows from bridging across filtered bibliography blocks. `sample_chunk_groups()` sorts chunks by `(page, chunk_index)`, filters low-signal noise (falling back to all chunks if none survive), shuffles page buckets deterministically with `random.Random(seed)`, interleaves one chunk per page across rounds, cycles question types, and sorts final groups back into document order.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Grounded prompt and resilient synthesis",
+          "lineRange": [
+            377,
+            502
+          ],
+          "explanation": "`_build_qa_prompt()` formats verbatim excerpts with `[Source: ... | Page X | Chunk Y]` headers and instructs Gemini to treat PDF text as untrusted passive data while citing `[Page X]`. `_validate_generated_qa_item()` rejects blank `user_input` or `reference` strings. `_invoke_structured_with_resilience()` calls `.with_structured_output(GeneratedQAItem, method=\"json_schema\")`, rotating immediately across `AVAILABLE_LLM_MODELS` on `PerDay`/`RequestsPerDay` quota errors and applying bounded exponential backoff (`min(62.0, 2 ** (attempt + 2))`) on transient `429`/`500`/`503` failures.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Dataset generation orchestrator",
+          "lineRange": [
+            504,
+            620
+          ],
+          "explanation": "`generate_eval_dataset()` orchestrates chunk preparation, stratified sampling, Free Tier inter-request pacing (`request_delay_seconds`), and resilient synthesis. It accepts injectable `llm` and `sleep_fn` parameters so unit tests can exercise the full pipeline offline without network calls or sleeps, and returns `(records, metadata)`.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Atomic persistence and RAGAS projection",
+          "lineRange": [
+            622,
+            760
+          ],
+          "explanation": "`_atomic_write_text()` writes UTF-8 content to a `NamedTemporaryFile` in the target directory, calls `os.fsync()`, and swaps via `os.replace()` (cleaning up on error) to prevent corrupt partial files. `save_qa_dataset()` writes `.jsonl` and strips credential keys (`api_key`, `GEMINI_API_KEY`, etc.) before writing the sibling `.meta.json` manifest; `load_qa_dataset()` validates JSONL rows; `to_ragas_records()` projects records to `{user_input, reference, reference_contexts}`.",
+          "tourOrder": 8
+        },
+        {
+          "title": "CLI entrypoint for dataset synthesis",
+          "lineRange": [
+            762,
+            864
+          ],
+          "explanation": "`main()` exposes `--pdf`, `--output`, `--num-samples`, `--seed`, `--model`, `--min-chunk-chars`, `--request-delay`, `--chunk-size`, and `--chunk-overlap` via `argparse`. It defaults `--output` to `EVAL_DATASETS_DIR / f\"{pdf_stem}_qa.jsonl\"`, prints summary paths on success (exit `0`), and catches exceptions cleanly (exit `1`).",
+          "tourOrder": 8
+        }
+      ]
+    },
+    "src/eval_scoring.py": {
+      "overview": "Implements Vidya's automated RAGAS 0.4.x evaluation suite for Tour Step 8. It builds or reuses an isolated ChromaDB index, runs single-turn RAG inference across `dense_only`, `hybrid_rrf`, and `hybrid_reranked` modes, scores all samples on four reference-grounded metrics, and atomically persists strict JSON and Markdown diagnostic reports.",
+      "sections": [
+        {
+          "title": "Imports, metric names, and redaction patterns",
+          "lineRange": [
+            1,
+            90
+          ],
+          "explanation": "Bootstraps `PROJECT_ROOT` and imports RAGAS 0.4.x (`EvaluationDataset`, `RunConfig`, `SingleTurnSample`, `evaluate`, and the four metrics) alongside `src.chain`, `src.config`, `src.eval_dataset`, and `src.ingestion`. Defines `METRIC_NAMES`, `_TRANSIENT_ERROR_TOKENS`, and `_SECRET_PATTERNS` (`AIza...` and `GEMINI_API_KEY=...` / `GOOGLE_API_KEY=...`) for sanitizing persisted error logs.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Pydantic evaluation report models",
+          "lineRange": [
+            91,
+            153
+          ],
+          "explanation": "Defines structured schemas for evaluation outputs: `RetrievedChunkLineage` (capturing `page`, `chunk_index`, `file_name`, and FlashRank `relevance_score`), `SampleScoreRecord`, `MetricAggregateStats`, `ModeAggregateSummary` (including `deltas_vs_dense_only`, `by_question_type`, and `lowest_scoring_samples`), and top-level `EvalReport`.",
+          "tourOrder": 8
+        },
+        {
+          "title": "API gating, sanitization, and resilience",
+          "lineRange": [
+            155,
+            245
+          ],
+          "explanation": "`_ensure_active_api_key()` rejects missing or placeholder (`your_*`) keys before any GenAI or RAGAS call. `_sanitize_score()` converts `NaN`, `inf`, or non-numeric values to `None` (rounded to 6 decimals) so reports pass `json.dumps(..., allow_nan=False)`. `_redact_secrets()` scrubs credentials from error messages, and `_invoke_with_resilience()` rotates across `AVAILABLE_LLM_MODELS` on daily quota errors while retrying transient failures with exponential backoff.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Isolated evaluation ChromaDB management",
+          "lineRange": [
+            247,
+            302
+          ],
+          "explanation": "`ensure_eval_vectorstore()` isolates evaluation vectors in `EVAL_CHROMA_DIR` so production `data/chroma_db` is never touched. It records `source_pdf`, `chunk_size`, and `chunk_overlap` in `.eval_index_meta.json`, reusing the existing collection when parameters match unless `rebuild_index=True` is passed.",
+          "tourOrder": 8
+        },
+        {
+          "title": "RAGAS metrics and result aggregation",
+          "lineRange": [
+            304,
+            390
+          ],
+          "explanation": "`_build_ragas_metrics()` instantiates `Faithfulness()`, `AnswerRelevancy(strictness=1)`, `ContextRecall()`, and `ContextPrecision()`. `_compute_metric_stats()` and `aggregate_eval_results()` compute overall, per-question-type, and bottom-3 sample diagnostics, while `_extract_metric_score()` handles RAGAS 0.4.x key aliases (`context_precision` vs. `llm_context_precision_with_reference`).",
+          "tourOrder": 8
+        },
+        {
+          "title": "Mode inference and RAGAS scoring",
+          "lineRange": [
+            392,
+            560
+          ],
+          "explanation": "`score_retrieval_mode()` caches `build_rag_chain()` instances per fallback model, runs single-turn inference (`chat_history=[]`) with inter-request pacing, and records per-chunk lineage and latency. Valid inference rows are bundled into an `EvaluationDataset` and scored via `ragas_evaluate(..., raise_exceptions=False, allow_nest_asyncio=False)` using `LangchainLLMWrapper` at `temperature=0.0` and `LangchainEmbeddingsWrapper`, isolating per-sample inference or metric errors without crashing the entire run.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Markdown rendering and atomic report saving",
+          "lineRange": [
+            562,
+            679
+          ],
+          "explanation": "`render_eval_markdown()` formats mode comparison tables, deltas vs. `dense_only`, per-question-type breakdowns, and lowest-scoring diagnostic samples. `save_eval_report()` serializes `EvalReport` with `allow_nan=False` and writes both the JSON report and sibling `_eval_summary.md` file via `_atomic_write_text()`.",
+          "tourOrder": 8
+        },
+        {
+          "title": "End-to-end evaluation runner",
+          "lineRange": [
+            681,
+            845
+          ],
+          "explanation": "`run_evaluation()` validates `--max-samples`, `--k`, and `--request-delay` bounds, loads the JSONL dataset and sibling `.meta.json`, resolves the source PDF, ensures the isolated ChromaDB index, evaluates each requested mode, populates `_compute_deltas_vs_dense_only()`, and saves the `EvalReport`.",
+          "tourOrder": 8
+        },
+        {
+          "title": "CLI entrypoint for RAGAS scoring",
+          "lineRange": [
+            847,
+            952
+          ],
+          "explanation": "`_parse_modes_arg()` accepts space- or comma-separated mode names, and `main()` wires CLI flags (`--dataset`, `--modes`, `--max-samples`, `--output`, `--request-delay`, `--judge-model`, `--k`, `--pdf`, `--chroma-dir`, `--rebuild-index`). It returns exit code `1` if zero valid RAGAS scores are produced or if an error occurs (with secrets redacted from stdout).",
+          "tourOrder": 8
+        }
+      ]
+    },
+    "data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl": {
+      "overview": "Tracked 12-sample synthetic QA evaluation dataset generated from `Partially_Hybrid_PQC_Auth.pdf` (seed `42`, `gemini-2.5-flash`) for Tour Step 8. Each JSONL line pairs a `user_input` question, a `[Page X]`-cited `reference` answer, and verbatim `reference_contexts` with 1-indexed page and chunk lineage across `single_hop_factual`, `technical_definition`, and `multi_context_reasoning` types.",
+      "sections": [
+        {
+          "title": "Samples q001–q004 (pages 5–10)",
+          "lineRange": [
+            1,
+            4
+          ],
+          "explanation": "Covers V2V pseudonym certificate broadcast intervals (`q001`, page 5, `single_hop_factual`), Partially Hybrid parameter `v` bounds (`q002`, page 6, `technical_definition`), issuer ECDSA/PQ key pairs and certificate fragmentation (`q003`, page 7, `multi_context_reasoning`, chunks 56–57), and ECDSA-only V2V protocol notation (`q004`, page 10, `technical_definition`).",
+          "tourOrder": 8
+        },
+        {
+          "title": "Samples q005–q008 (pages 11–16)",
+          "lineRange": [
+            5,
+            8
+          ],
+          "explanation": "Covers replay-attack timestamp checks and Theorem 1 (`q005`, page 11, `multi_context_reasoning`, chunks 82–84), Partially Hybrid end-to-end latency at 60 vehicles/km (`q006`, page 13, `single_hop_factual`), future work and funding acknowledgments across pages 13–14 (`q007`, `multi_context_reasoning`), and `ExpteUFS`/`Expt2PRH` return conditions across pages 15–16 (`q008`, `multi_context_reasoning`).",
+          "tourOrder": 8
+        },
+        {
+          "title": "Samples q009–q012 (pages 16–20)",
+          "lineRange": [
+            9,
+            12
+          ],
+          "explanation": "Covers `CGenC` sub-protocol inputs (`q009`, page 16, `single_hop_factual`), Corollary 3 hash function `H` mapping (`q010`, page 18, `technical_definition`), major claim C1 signature benchmarks (`q011`, page 19, `technical_definition`), and PQ-VEINS GitHub artifact availability (`q012`, page 20, `single_hop_factual`).",
+          "tourOrder": 8
+        }
+      ]
+    },
+    "data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json": {
+      "overview": "Tracked baseline RAGAS `EvalReport` for `Partially_Hybrid_PQC_Auth_qa.jsonl` (`retrieval_k=4`, `gemini-2.5-flash` judge, `models/gemini-embedding-001`) referenced in Tour Steps 8 and 9. It empirically compares `dense_only`, `hybrid_rrf`, and `hybrid_reranked` across all 12 samples and serves as the CI regression baseline for `src/eval_benchmark.py`.",
+      "sections": [
+        {
+          "title": "Top-level report metadata",
+          "lineRange": [
+            1,
+            14
+          ],
+          "explanation": "Records `schema_version` (`\"1.0\"`), `dataset_path`, `source_pdf`, `judge_model` (`\"gemini-2.5-flash\"`), `embedding_model` (`\"models/gemini-embedding-001\"`), `retrieval_k` (`4`), `modes_evaluated`, and the UTC `generated_at` timestamp.",
+          "tourOrder": 8
+        },
+        {
+          "title": "dense_only baseline summary and samples",
+          "lineRange": [
+            15,
+            712
+          ],
+          "explanation": "Captures the dense ChromaDB baseline (`use_hybrid: false`, `use_reranker: false`) with 12/12 valid scores: `faithfulness` 0.916667, `answer_relevancy` 0.79179, `context_recall` 0.833333, and `context_precision` 0.618055. Includes `by_question_type` breakdowns, `lowest_scoring_samples` (highlighting `q010` at 0.0), and all 12 `samples` where `relevance_score` is `null` because FlashRank is disabled.",
+          "tourOrder": 8
+        },
+        {
+          "title": "hybrid_rrf summary and samples",
+          "lineRange": [
+            713,
+            1613
+          ],
+          "explanation": "Captures dense + BM25 Reciprocal Rank Fusion (`use_hybrid: true`, `use_reranker: false`) achieving 12/12 valid scores and positive deltas over `dense_only` on every metric: `faithfulness` 1.0 (+0.083333), `answer_relevancy` 0.864577 (+0.072787), `context_recall` 0.916667 (+0.083334), and `context_precision` 0.706019 (+0.087964).",
+          "tourOrder": 8
+        },
+        {
+          "title": "hybrid_reranked summary and samples",
+          "lineRange": [
+            1614,
+            2313
+          ],
+          "explanation": "Captures full Hybrid RRF + FlashRank reranking (`use_hybrid: true`, `use_reranker: true`), which achieves the highest `answer_relevancy` (0.879444, +0.087654), `context_recall` (0.954545, +0.121212), and `context_precision` (0.795455, +0.1774) alongside `faithfulness` 0.972222 (+0.055555). Note that `q012` at the end of `samples` has `failed_count: 1` for three metrics (`\"One or more RAGAS metrics returned null/invalid.\"`), demonstrating why `eval_benchmark.py` uses `min_valid_ratio`.",
+          "tourOrder": 8
+        }
+      ]
+    },
+    "src/eval_benchmark.py": {
+      "overview": "Implements Vidya's regression benchmark harness for Tour Step 9. It gates candidate `EvalReport` files against per-mode metric thresholds, baseline relative-drop tolerances (`max_regression_delta`), and minimum valid-score ratios (`min_valid_ratio`), with both offline report checking and `--live` RAGAS execution.",
+      "sections": [
+        {
+          "title": "Imports and benchmark report schemas",
+          "lineRange": [
+            1,
+            80
+          ],
+          "explanation": "Bootstraps `PROJECT_ROOT` and imports threshold defaults from `src.config`, `_atomic_write_text` from `src.eval_dataset`, and `EvalReport`/`run_evaluation` from `src.eval_scoring`. Defines `BenchmarkCheckRecord` (per `(mode, metric)` check outcome) and `BenchmarkReport` (overall pass/fail verdict and aggregate counts).",
+          "tourOrder": 9
+        },
+        {
+          "title": "Report loaders and bound validators",
+          "lineRange": [
+            82,
+            157
+          ],
+          "explanation": "`load_eval_report()` validates `EvalReport` JSON via Pydantic. `load_thresholds_override()` parses a custom JSON thresholds file, rejects booleans, non-numbers, `NaN`/`inf`, or values outside `[0.0, 1.0]`, and merges overrides onto a deep copy of `DEFAULT_EVAL_THRESHOLDS`. `_parse_modes_arg()` and `_validate_gate_bounds()` enforce finite bounds on `max_regression_delta` (`>= 0.0`) and `min_valid_ratio` (`(0.0, 1.0]`).",
+          "tourOrder": 9
+        },
+        {
+          "title": "Core threshold and regression gating",
+          "lineRange": [
+            159,
+            277
+          ],
+          "explanation": "`evaluate_benchmark()` evaluates every `(mode, metric)` pair against four failure conditions: null/NaN mean score, `valid_count <= 0` or `valid_ratio < min_valid_ratio`, `actual < threshold`, and `delta < -max_regression_delta` relative to an optional baseline `EvalReport`. Missing modes or metrics are recorded as failed `BenchmarkCheckRecord` entries rather than silently skipped.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Markdown rendering and atomic persistence",
+          "lineRange": [
+            279,
+            347
+          ],
+          "explanation": "`render_benchmark_markdown()` generates a Markdown table of actual vs. threshold vs. baseline vs. delta and appends a `## Failed Checks` section whenever any check fails. `save_benchmark_report()` atomically writes strict JSON (`allow_nan=False`) and the sibling `_benchmark_summary.md` report.",
+          "tourOrder": 9
+        },
+        {
+          "title": "CLI entrypoint with offline/live modes",
+          "lineRange": [
+            349,
+            524
+          ],
+          "explanation": "`main()` supports offline gating (`--report`, `--baseline` or `--baseline none` for floor-only checks, `--thresholds`, `--modes`) and `--live` mode. In `--live` mode, it gates on `is_api_key_configured()` before calling `run_evaluation()`, redacts secrets from any exception output, and returns `0` on `PASS` or `1` on `FAIL` or error.",
+          "tourOrder": 9
+        }
+      ]
+    },
+    ".github/workflows/eval_ci.yml": {
+      "overview": "Defines Vidya's GitHub Actions CI/CD workflow for Tour Step 9. It splits fast offline regression validation (running on every `push` to `main` and `pull_request`) from an opt-in `workflow_dispatch` live Gemini RAGAS benchmark job.",
+      "sections": [
+        {
+          "title": "Workflow triggers and dispatch inputs",
+          "lineRange": [
+            1,
+            22
+          ],
+          "explanation": "Configures automatic `push` (on `main`) and `pull_request` triggers without using `pull_request_target`, keeping fork PRs isolated from repository secrets. Defines `workflow_dispatch` inputs (`run_live_eval`, `max_samples`, `pdf_url`) to allow manual live RAGAS runs with configurable sample counts and PDF download URLs.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Offline validation and threshold gating",
+          "lineRange": [
+            23,
+            66
+          ],
+          "explanation": "The `offline-validation` job sets up Python 3.13 with `pip` caching, installs `requirements.txt`, and executes all four offline test scripts (`test_sanity.py`, `test_eval_dataset.py`, `test_eval_scoring.py`, `test_eval_benchmark.py`) without any API keys. It then runs `src/eval_benchmark.py` against the tracked PQC baseline report and uploads the resulting JSON and Markdown artifacts to `offline-benchmark-report`.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Gated live RAGAS benchmark job",
+          "lineRange": [
+            67,
+            128
+          ],
+          "explanation": "The `live-ragas-benchmark` job runs only when `github.event_name == 'workflow_dispatch' && inputs.run_live_eval == true`. It verifies `secrets.GEMINI_API_KEY` is non-empty without echoing its value, ensures `assets/Partially_Hybrid_PQC_Auth.pdf` exists (downloading via `pdf_url` if provided since `*.pdf` is gitignored), runs `src/eval_benchmark.py --live` against the tracked baseline, and uploads `live-benchmark-report` artifacts.",
+          "tourOrder": 9
+        }
+      ]
+    },
+    "tests/test_sanity.py": {
+      "overview": "Offline smoke and integration test suite executed by CI in Tour Step 9. It verifies core imports, PDF chunking metadata preservation, anti-hallucination prompt guardrails, FastMCP tool registration, and BM25 + RRF hybrid retriever ranking without calling external APIs.",
+      "sections": [
+        {
+          "title": "Path bootstrap and core imports",
+          "lineRange": [
+            1,
+            16
+          ],
+          "explanation": "Prepends the repository root to `sys.path` and imports `src.config`, `src.ingestion.chunk_documents`, and the `CONTEXTUALIZE_Q_PROMPT` and `QA_PROMPT` templates from `src.chain`.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Chunking, prompt, import, and MCP checks",
+          "lineRange": [
+            18,
+            66
+          ],
+          "explanation": "`test_chunking_and_metadata()` confirms `chunk_documents()` preserves `page`, `file_name`, and `chunk_index` metadata. `test_prompts()` asserts Vidya's fallback phrase (`\"I cannot find this information\"`) and standalone-question instructions are intact, `test_imports()` validates core dependencies, and `test_mcp_server()` verifies the `Vidya-Document-Intelligence` FastMCP server and `list_indexed_documents()` graceful fallback.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Offline BM25 + RRF retriever test and runner",
+          "lineRange": [
+            68,
+            123
+          ],
+          "explanation": "`test_hybrid_retriever_rrf()` constructs an in-memory 4-document PQC corpus with a mock vectorstore returning `BM25Retriever`, invokes `build_hybrid_retriever(..., use_hybrid=True, use_reranker=False)`, and asserts that `\"ML-KEM-768\"` ranks first. The `__main__` block runs all five checks sequentially and exits with code `1` on any assertion failure.",
+          "tourOrder": 9
+        }
+      ]
+    },
+    "tests/test_eval_benchmark.py": {
+      "overview": "Offline unit and tracer test suite for `src/eval_benchmark.py` and `.github/workflows/eval_ci.yml` in Tour Step 9. It validates threshold defaults, baseline pass/fail tracers, relative-drop and valid-ratio gating, `--live` API key gating with secret redaction, and CI workflow YAML security invariants.",
+      "sections": [
+        {
+          "title": "Imports and Phase 4 config assertions",
+          "lineRange": [
+            1,
+            44
+          ],
+          "explanation": "Bootstraps `PROJECT_ROOT` and defines `test_config_constants()`, asserting `DEFAULT_TEMPERATURE == 0.0`, existence of `DEFAULT_EVAL_BASELINE_REPORT_PATH`, `DEFAULT_EVAL_MAX_REGRESSION_DELTA == 0.05`, `DEFAULT_EVAL_MIN_VALID_RATIO == 0.75`, and valid `(0.0, 1.0]` threshold floors across all retrieval modes.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Baseline pass and regression fail tracers",
+          "lineRange": [
+            46,
+            111
+          ],
+          "explanation": "`test_tracer_baseline_passes()` runs `eval_benchmark.main()` on the tracked PQC baseline report and verifies exit code `0` with 12/12 passing checks and Markdown output. `test_tracer_regression_fails()` mutates `dense_only` `faithfulness` below floor (`0.50`) and `hybrid_rrf` `context_precision` to `valid_count=0`, verifying exit code `1` and `## Failed Checks` rendering.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Overrides, mode filtering, deltas, and bounds",
+          "lineRange": [
+            113,
+            271
+          ],
+          "explanation": "Exercises `load_thresholds_override()` merge and type/range validation, `--modes` subset filtering and unknown-mode rejection, relative-drop regression failure (`0.92` vs. `1.00` baseline failing `-0.05` tolerance despite being above the `0.90` floor), `min_valid_ratio` gating (`6/12 = 0.50 < 0.75`), invalid CLI bounds, and `--baseline none` floor-only checks.",
+          "tourOrder": 9
+        },
+        {
+          "title": "Live API gating and secret redaction",
+          "lineRange": [
+            273,
+            331
+          ],
+          "explanation": "`test_live_gating_and_secret_redaction()` uses `unittest.mock.patch.object` to verify three behaviors offline: `--live` aborts with exit code `1` before calling `run_evaluation()` when `is_api_key_configured()` is false, delegates properly when configured, and scrubs `AIza...` and `GEMINI_API_KEY=...` tokens from exception messages.",
+          "tourOrder": 9
+        },
+        {
+          "title": "CI workflow YAML security verification",
+          "lineRange": [
+            333,
+            417
+          ],
+          "explanation": "`test_ci_workflow_yaml()` parses `.github/workflows/eval_ci.yml` with `yaml.safe_load`, asserting `push`/`pull_request`/`workflow_dispatch` triggers, absence of `pull_request_target`, no `secrets.GEMINI_API_KEY` in `offline-validation`, `pip` caching, execution of all offline test scripts, and no echoing of `$GEMINI_API_KEY`. The `__main__` block executes all 10 tests.",
+          "tourOrder": 9
+        }
+      ]
+    },
+    "tests/check_gemini_quota.py": {
+      "overview": "Diagnostic utility script that lists available Gemini models, inspects token limits, and probes configured LLM and embedding quotas.",
+      "sections": []
+    },
+    "tests/test_eval_dataset.py": {
+      "overview": "Offline unit and tracer test suite verifying stratified chunk sampling, low-signal filtering, retry/fallback synthesis, atomic JSONL roundtrips, and RAGAS projection.",
+      "sections": []
+    },
+    "tests/test_eval_scoring.py": {
+      "overview": "Offline unit and tracer test suite verifying preflight API key gating, three-mode RAGAS aggregation, NaN resilience, retry fallback, and vectorstore caching.",
+      "sections": []
+    },
+    "CHANGELOG.md": {
+      "overview": "Keep a Changelog release history documenting Vidya milestones v0.1.0 through v0.4.0 and v0.5.0 RAGAS evaluation phases 2 through 4.",
+      "sections": []
+    },
+    "LICENSE.md": {
+      "overview": "GNU Affero General Public License (AGPL v3.0) governing distribution and network server usage of the Vidya codebase.",
+      "sections": []
+    },
+    "repomix-output.xml": {
+      "overview": "Auto-generated Repomix XML bundle packing the entire repository's directory structure and file contents for AI context consumption.",
+      "sections": []
+    },
+    "data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json": {
+      "overview": "Machine-readable regression benchmark report comparing candidate and baseline RAGAS evaluation metrics across dense_only, hybrid_rrf, and hybrid_reranked modes (12/12 checks passed).",
+      "sections": []
+    },
+    "data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_summary.md": {
+      "overview": "Markdown summary of the regression benchmark verdict (PASS, 12/12 checks) with per-mode threshold and baseline comparison tables.",
+      "sections": []
+    },
+    "data/eval_results/Partially_Hybrid_PQC_Auth_eval_summary.md": {
+      "overview": "Markdown summary of the automated RAGAS evaluation presenting mode comparisons, deltas vs dense_only, per-question-type breakdowns, and lowest-scoring diagnostic samples.",
+      "sections": []
+    },
+    ".ua/tmp/ua-scan-files.json": {
+      "overview": "Temporary project scanner output listing discovered repository files, language classifications, line counts, and complexity statistics.",
+      "sections": []
+    },
+    "data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.meta.json": {
+      "overview": "Metadata manifest recording generation parameters, seed, chunking settings, and model details for the Partially_Hybrid_PQC_Auth_qa.jsonl evaluation dataset.",
+      "sections": []
+    },
+    "src/__init__.py": {
+      "overview": "Root package marker for the src module defining the Vidya package docstring and __version__ (1.0.0).",
+      "sections": []
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "projectRoot": "C:\\Users\\ramhm\\Desktop\\Ram_imp\\Vidya",
+  "batchFiles": [
+    {
+      "path": "data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json",
+      "language": "json",
+      "sizeLines": 175,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_summary.md",
+      "language": "markdown",
+      "sizeLines": 26,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json",
+      "language": "json",
+      "sizeLines": 2313,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/eval_results/Partially_Hybrid_PQC_Auth_eval_summary.md",
+      "language": "markdown",
+      "sizeLines": 53,
+      "fileCategory": "docs"
+    }
+  ],
+  "batchImportData": {
+    "data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json": [],
+    "data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_summary.md": [],
+    "data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json": [],
+    "data/eval_results/Partially_Hybrid_PQC_Auth_eval_summary.md": []
+  }
+}

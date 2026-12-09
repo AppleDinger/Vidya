@@ -1,0 +1,81 @@
+{
+  "nodes": [
+    {
+      "id": "config:.ua/tmp/ua-scan-files.json",
+      "type": "config",
+      "name": "ua-scan-files.json",
+      "filePath": ".ua/tmp/ua-scan-files.json",
+      "summary": "Temporary project scanner output listing discovered repository files, language classifications, line counts, and complexity statistics.",
+      "tags": [
+        "configuration",
+        "metadata",
+        "build-system"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl",
+      "type": "file",
+      "name": "Partially_Hybrid_PQC_Auth_qa.jsonl",
+      "filePath": "data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl",
+      "summary": "JSONL evaluation dataset containing 12 synthetic question-answering samples with reference contexts and page citations generated from Partially_Hybrid_PQC_Auth.pdf.",
+      "tags": [
+        "dataset",
+        "evaluation",
+        "qa-samples",
+        "serialization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.meta.json",
+      "type": "config",
+      "name": "Partially_Hybrid_PQC_Auth_qa.meta.json",
+      "filePath": "data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.meta.json",
+      "summary": "Metadata manifest recording generation parameters, seed, chunking settings, and model details for the Partially_Hybrid_PQC_Auth_qa.jsonl evaluation dataset.",
+      "tags": [
+        "configuration",
+        "metadata",
+        "evaluation",
+        "dataset"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:mcp_config.json.example",
+      "type": "file",
+      "name": "mcp_config.json.example",
+      "filePath": "mcp_config.json.example",
+      "summary": "Example MCP client configuration template defining how to launch the vidya-docs FastMCP server via src/mcp_server.py with GEMINI_API_KEY.",
+      "tags": [
+        "config",
+        "mcp",
+        "template",
+        "entry-point"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/__init__.py",
+      "type": "file",
+      "name": "__init__.py",
+      "filePath": "src/__init__.py",
+      "summary": "Root package marker for the src module defining the Vidya package docstring and __version__ (1.0.0).",
+      "tags": [
+        "entry-point",
+        "package-root",
+        "versioning"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "config:data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.meta.json",
+      "target": "file:data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

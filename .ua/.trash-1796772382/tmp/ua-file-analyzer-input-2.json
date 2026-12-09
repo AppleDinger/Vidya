@@ -1,0 +1,17 @@
+{
+  "projectRoot": "C:\\Users\\ramhm\\Desktop\\Ram_imp\\Vidya",
+  "batchFiles": [
+    {"path": "app.py", "language": "python", "sizeLines": 593, "fileCategory": "code"},
+    {"path": "src/chain.py", "language": "python", "sizeLines": 226, "fileCategory": "code"},
+    {"path": "src/ingestion.py", "language": "python", "sizeLines": 324, "fileCategory": "code"},
+    {"path": "src/mcp_server.py", "language": "python", "sizeLines": 163, "fileCategory": "code"},
+    {"path": "tests/test_sanity.py", "language": "python", "sizeLines": 123, "fileCategory": "code"}
+  ],
+  "batchImportData": {
+    "app.py": ["src/chain.py", "src/config.py", "src/ingestion.py"],
+    "src/chain.py": ["src/config.py", "src/ingestion.py"],
+    "src/ingestion.py": ["src/config.py"],
+    "src/mcp_server.py": ["src/chain.py", "src/config.py", "src/ingestion.py"],
+    "tests/test_sanity.py": ["src/chain.py", "src/config.py", "src/ingestion.py"]
+  }
+}

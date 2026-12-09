@@ -1,0 +1,424 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 6,
+  "filesSkipped": [
+    "repomix-output.xml",
+    "requirements.txt"
+  ],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 6,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 0,
+      "failed": 0,
+      "skipped": 6
+    }
+  },
+  "results": [
+    {
+      "path": ".env.example",
+      "language": "config",
+      "fileCategory": "config",
+      "totalLines": 25,
+      "nonEmptyLines": 19,
+      "definitions": [
+        {
+          "name": "GEMINI_API_KEY",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 12,
+          "endLine": 12
+        },
+        {
+          "name": "GEMINI_MODEL_NAME",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 18,
+          "endLine": 18
+        },
+        {
+          "name": "GEMINI_EMBEDDING_MODEL",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 21,
+          "endLine": 21
+        },
+        {
+          "name": "CHROMA_PERSIST_DIRECTORY",
+          "kind": "variable",
+          "fields": [],
+          "startLine": 24,
+          "endLine": 24
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "definitionCount": 4
+      }
+    },
+    {
+      "path": "CHANGELOG.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 116,
+      "nonEmptyLines": 90,
+      "sections": [
+        {
+          "heading": "Changelog",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "[Unreleased] — v0.5.0 RAGAS Automated Evaluation Pipeline",
+          "level": 2,
+          "line": 11
+        },
+        {
+          "heading": "Phase 4: Regression Benchmarking — 2026-12-08",
+          "level": 3,
+          "line": 13
+        },
+        {
+          "heading": "Added",
+          "level": 4,
+          "line": 16
+        },
+        {
+          "heading": "Phase 3: Automated Scoring Suite — 2026-12-07 / 2026-12-08",
+          "level": 3,
+          "line": 24
+        },
+        {
+          "heading": "Added",
+          "level": 4,
+          "line": 27
+        },
+        {
+          "heading": "Phase 2: Synthetic QA Dataset Generation — 2026-12-07",
+          "level": 3,
+          "line": 41
+        },
+        {
+          "heading": "Added",
+          "level": 4,
+          "line": 44
+        },
+        {
+          "heading": "Planned (Upcoming in `v0.5.0`+)",
+          "level": 3,
+          "line": 52
+        },
+        {
+          "heading": "[0.4.0] — 2026-11-30",
+          "level": 2,
+          "line": 58
+        },
+        {
+          "heading": "Added",
+          "level": 3,
+          "line": 60
+        },
+        {
+          "heading": "Changed",
+          "level": 3,
+          "line": 71
+        },
+        {
+          "heading": "[0.3.0] — 2026-10-25 (Commit `d53aee4`)",
+          "level": 2,
+          "line": 82
+        },
+        {
+          "heading": "Added",
+          "level": 3,
+          "line": 84
+        },
+        {
+          "heading": "Changed",
+          "level": 3,
+          "line": 92
+        },
+        {
+          "heading": "[0.2.0] — 2026-10-24 (Commit `db7647b`, `81291dd`)",
+          "level": 2,
+          "line": 98
+        },
+        {
+          "heading": "Added",
+          "level": 3,
+          "line": 100
+        },
+        {
+          "heading": "[0.1.0] — 2026-10-24 (Commit `e23191d`)",
+          "level": 2,
+          "line": 109
+        },
+        {
+          "heading": "Added",
+          "level": 3,
+          "line": 111
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 19
+      }
+    },
+    {
+      "path": "GEMINI.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 22,
+      "nonEmptyLines": 16,
+      "sections": [
+        {
+          "heading": "Vidya — Project Instructions (`GEMINI.md`)",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. Core Engineering Constraints",
+          "level": 2,
+          "line": 5
+        },
+        {
+          "heading": "2. Mandatory GSD Phase & Milestone Documentation Sync",
+          "level": 2,
+          "line": 12
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 3
+      }
+    },
+    {
+      "path": "LICENSE.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 661,
+      "nonEmptyLines": 544,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 0
+      }
+    },
+    {
+      "path": "README.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 259,
+      "nonEmptyLines": 210,
+      "sections": [
+        {
+          "heading": "📖 Vidya (विद्या) — Document Intelligence & Grounded Hybrid RAG",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "🏛️ System Architecture",
+          "level": 2,
+          "line": 14
+        },
+        {
+          "heading": "💡 Key AI Engineering Decisions",
+          "level": 2,
+          "line": 51
+        },
+        {
+          "heading": "🚀 Quickstart & Local Setup",
+          "level": 2,
+          "line": 66
+        },
+        {
+          "heading": "1. Prerequisites",
+          "level": 3,
+          "line": 68
+        },
+        {
+          "heading": "2. Clone Repository & Setup Virtual Environment",
+          "level": 3,
+          "line": 72
+        },
+        {
+          "heading": "3. Install Dependencies",
+          "level": 3,
+          "line": 89
+        },
+        {
+          "heading": "4. Configure Environment Variables",
+          "level": 3,
+          "line": 95
+        },
+        {
+          "heading": "5. Run Verification Tests & Launch the App",
+          "level": 3,
+          "line": 108
+        },
+        {
+          "heading": "🔌 Model Context Protocol (MCP) Integration",
+          "level": 2,
+          "line": 121
+        },
+        {
+          "heading": "Inspect with FastMCP CLI",
+          "level": 3,
+          "line": 127
+        },
+        {
+          "heading": "Connect from Claude Desktop / Cursor",
+          "level": 3,
+          "line": 132
+        },
+        {
+          "heading": "📂 Project Structure",
+          "level": 2,
+          "line": 150
+        },
+        {
+          "heading": "📊 Evaluation & Regression Benchmarking",
+          "level": 2,
+          "line": 191
+        },
+        {
+          "heading": "Threshold & Regression Policy (`src/config.py`)",
+          "level": 3,
+          "line": 195
+        },
+        {
+          "heading": "CLI Usage (`src/eval_benchmark.py`)",
+          "level": 3,
+          "line": 204
+        },
+        {
+          "heading": "GitHub Actions CI/CD (`.github/workflows/eval_ci.yml`)",
+          "level": 3,
+          "line": 224
+        },
+        {
+          "heading": "☁️ Deployment Guide (Streamlit Community Cloud)",
+          "level": 2,
+          "line": 230
+        },
+        {
+          "heading": "💼 Resume & Interview Bullet Points",
+          "level": 2,
+          "line": 254
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 19
+      }
+    },
+    {
+      "path": "SRS.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 101,
+      "nonEmptyLines": 76,
+      "sections": [
+        {
+          "heading": "Software Requirements Specification (SRS) — Vidya",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. Introduction",
+          "level": 2,
+          "line": 10
+        },
+        {
+          "heading": "1.1 Purpose",
+          "level": 3,
+          "line": 12
+        },
+        {
+          "heading": "1.2 Product Scope & Core Value",
+          "level": 3,
+          "line": 15
+        },
+        {
+          "heading": "2. System Architecture & Technology Stack",
+          "level": 2,
+          "line": 22
+        },
+        {
+          "heading": "2.1 Module Boundaries",
+          "level": 3,
+          "line": 24
+        },
+        {
+          "heading": "2.2 Default Technology Stack",
+          "level": 3,
+          "line": 38
+        },
+        {
+          "heading": "3. Functional Requirements",
+          "level": 2,
+          "line": 48
+        },
+        {
+          "heading": "3.1 Document Ingestion & Indexing (`v0.1.0`–`v0.4.0` — Implemented)",
+          "level": 3,
+          "line": 50
+        },
+        {
+          "heading": "3.2 Hybrid Retrieval & Grounded Generation (`v0.1.0`–`v0.4.0` — Implemented)",
+          "level": 3,
+          "line": 55
+        },
+        {
+          "heading": "3.3 User & Agent Interfaces (`v0.1.0`–`v0.4.0` — Implemented)",
+          "level": 3,
+          "line": 60
+        },
+        {
+          "heading": "3.4 Automated RAGAS Evaluation Pipeline (`v0.5.0` — Implemented)",
+          "level": 3,
+          "line": 64
+        },
+        {
+          "heading": "3.5 Cloud Deployment & Portfolio Assets (`v0.6.0`–`v0.7.0` — Planned)",
+          "level": 3,
+          "line": 69
+        },
+        {
+          "heading": "4. Non-Functional Requirements & Constraints",
+          "level": 2,
+          "line": 79
+        },
+        {
+          "heading": "5. Milestone & Phase Summary",
+          "level": 2,
+          "line": 89
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 15
+      }
+    }
+  ]
+}

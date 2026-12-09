@@ -1,0 +1,90 @@
+{
+  "nodes": [
+    {
+      "id": "config:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json",
+      "type": "config",
+      "name": "Partially_Hybrid_PQC_Auth_benchmark_report.json",
+      "filePath": "data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json",
+      "summary": "Machine-readable regression benchmark report comparing candidate and baseline RAGAS evaluation metrics across dense_only, hybrid_rrf, and hybrid_reranked modes (12/12 checks passed).",
+      "tags": [
+        "benchmark",
+        "regression-testing",
+        "evaluation-report",
+        "ragas"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_summary.md",
+      "type": "document",
+      "name": "Partially_Hybrid_PQC_Auth_benchmark_summary.md",
+      "filePath": "data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_summary.md",
+      "summary": "Markdown summary of the regression benchmark verdict (PASS, 12/12 checks) with per-mode threshold and baseline comparison tables.",
+      "tags": [
+        "documentation",
+        "benchmark",
+        "regression-testing",
+        "summary"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json",
+      "type": "config",
+      "name": "Partially_Hybrid_PQC_Auth_eval_report.json",
+      "filePath": "data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json",
+      "summary": "Detailed automated RAGAS evaluation report for Partially_Hybrid_PQC_Auth containing aggregate metrics, deltas vs dense_only, question-type breakdowns, and per-sample results across 3 retrieval modes.",
+      "tags": [
+        "evaluation-report",
+        "ragas",
+        "metrics",
+        "retrieval-modes"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "document:data/eval_results/Partially_Hybrid_PQC_Auth_eval_summary.md",
+      "type": "document",
+      "name": "Partially_Hybrid_PQC_Auth_eval_summary.md",
+      "filePath": "data/eval_results/Partially_Hybrid_PQC_Auth_eval_summary.md",
+      "summary": "Markdown summary of the automated RAGAS evaluation presenting mode comparisons, deltas vs dense_only, per-question-type breakdowns, and lowest-scoring diagnostic samples.",
+      "tags": [
+        "documentation",
+        "evaluation-report",
+        "ragas",
+        "summary"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "config:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json",
+      "target": "config:data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "document:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_summary.md",
+      "target": "config:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_summary.md",
+      "target": "config:data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:data/eval_results/Partially_Hybrid_PQC_Auth_eval_summary.md",
+      "target": "config:data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

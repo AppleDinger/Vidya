@@ -1,0 +1,42 @@
+{
+  "projectRoot": "C:\\Users\\ramhm\\Desktop\\Ram_imp\\Vidya",
+  "batchFiles": [
+    {
+      "path": ".ua/tmp/ua-scan-files.json",
+      "language": "json",
+      "sizeLines": 6435,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl",
+      "language": "jsonl",
+      "sizeLines": 12,
+      "fileCategory": "code"
+    },
+    {
+      "path": "data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.meta.json",
+      "language": "json",
+      "sizeLines": 17,
+      "fileCategory": "config"
+    },
+    {
+      "path": "mcp_config.json.example",
+      "language": "example",
+      "sizeLines": 12,
+      "fileCategory": "code"
+    },
+    {
+      "path": "src/__init__.py",
+      "language": "python",
+      "sizeLines": 4,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    ".ua/tmp/ua-scan-files.json": [],
+    "data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl": [],
+    "data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.meta.json": [],
+    "mcp_config.json.example": [],
+    "src/__init__.py": []
+  }
+}

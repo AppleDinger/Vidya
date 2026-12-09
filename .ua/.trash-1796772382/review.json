@@ -1,0 +1,36 @@
+{
+  "issues": [],
+  "warnings": [
+    "Node 'pipeline:.github/workflows/eval_ci.yml' has no edges (orphan)",
+    "Node 'document:LICENSE.md' has no edges (orphan)",
+    "Node 'config:repomix-output.xml' has no edges (orphan)",
+    "Node 'config:.ua/tmp/ua-scan-files.json' has no edges (orphan)",
+    "Node 'file:mcp_config.json.example' has no edges (orphan)",
+    "Node 'file:src/__init__.py' has no edges (orphan)"
+  ],
+  "stats": {
+    "totalNodes": 144,
+    "totalEdges": 342,
+    "totalLayers": 7,
+    "tourSteps": 9,
+    "nodeTypes": {
+      "file": 16,
+      "function": 98,
+      "class": 15,
+      "pipeline": 1,
+      "config": 6,
+      "document": 8
+    },
+    "edgeTypes": {
+      "contains": 113,
+      "exports": 113,
+      "imports": 31,
+      "calls": 50,
+      "tested_by": 12,
+      "configures": 1,
+      "documents": 16,
+      "related": 5,
+      "depends_on": 1
+    }
+  }
+}

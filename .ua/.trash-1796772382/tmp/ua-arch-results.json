@@ -1,0 +1,308 @@
+{
+  "scriptCompleted": true,
+  "directoryGroups": {
+    "src": [
+      "file:src/config.py",
+      "file:src/eval_benchmark.py",
+      "file:src/eval_dataset.py",
+      "file:src/eval_scoring.py",
+      "file:src/chain.py",
+      "file:src/ingestion.py",
+      "file:src/mcp_server.py",
+      "file:src/__init__.py"
+    ],
+    "tests": [
+      "file:tests/check_gemini_quota.py",
+      "file:tests/test_eval_benchmark.py",
+      "file:tests/test_eval_dataset.py",
+      "file:tests/test_eval_scoring.py",
+      "file:tests/test_sanity.py"
+    ],
+    "root": [
+      "file:app.py",
+      "config:.env.example",
+      "document:CHANGELOG.md",
+      "document:GEMINI.md",
+      "document:LICENSE.md",
+      "document:README.md",
+      "document:SRS.md",
+      "config:repomix-output.xml",
+      "document:requirements.txt",
+      "file:mcp_config.json.example"
+    ],
+    ".github": [
+      "pipeline:.github/workflows/eval_ci.yml"
+    ],
+    "data": [
+      "config:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json",
+      "document:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_summary.md",
+      "config:data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json",
+      "document:data/eval_results/Partially_Hybrid_PQC_Auth_eval_summary.md",
+      "file:data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl",
+      "config:data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.meta.json"
+    ],
+    ".ua": [
+      "config:.ua/tmp/ua-scan-files.json"
+    ]
+  },
+  "nodeTypeGroups": {
+    "file": [
+      "file:src/config.py",
+      "file:src/eval_benchmark.py",
+      "file:src/eval_dataset.py",
+      "file:src/eval_scoring.py",
+      "file:tests/check_gemini_quota.py",
+      "file:tests/test_eval_benchmark.py",
+      "file:tests/test_eval_dataset.py",
+      "file:tests/test_eval_scoring.py",
+      "file:app.py",
+      "file:src/chain.py",
+      "file:src/ingestion.py",
+      "file:src/mcp_server.py",
+      "file:tests/test_sanity.py",
+      "file:data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl",
+      "file:mcp_config.json.example",
+      "file:src/__init__.py"
+    ],
+    "pipeline": [
+      "pipeline:.github/workflows/eval_ci.yml"
+    ],
+    "config": [
+      "config:.env.example",
+      "config:repomix-output.xml",
+      "config:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json",
+      "config:data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json",
+      "config:.ua/tmp/ua-scan-files.json",
+      "config:data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.meta.json"
+    ],
+    "document": [
+      "document:CHANGELOG.md",
+      "document:GEMINI.md",
+      "document:LICENSE.md",
+      "document:README.md",
+      "document:SRS.md",
+      "document:requirements.txt",
+      "document:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_summary.md",
+      "document:data/eval_results/Partially_Hybrid_PQC_Auth_eval_summary.md"
+    ]
+  },
+  "crossCategoryEdges": [
+    {
+      "fromType": "file",
+      "toType": "file",
+      "edgeType": "tested_by",
+      "count": 12
+    },
+    {
+      "fromType": "config",
+      "toType": "file",
+      "edgeType": "configures",
+      "count": 1
+    },
+    {
+      "fromType": "document",
+      "toType": "file",
+      "edgeType": "documents",
+      "count": 13
+    },
+    {
+      "fromType": "document",
+      "toType": "document",
+      "edgeType": "related",
+      "count": 3
+    },
+    {
+      "fromType": "document",
+      "toType": "file",
+      "edgeType": "related",
+      "count": 1
+    },
+    {
+      "fromType": "config",
+      "toType": "config",
+      "edgeType": "depends_on",
+      "count": 1
+    },
+    {
+      "fromType": "document",
+      "toType": "config",
+      "edgeType": "documents",
+      "count": 3
+    },
+    {
+      "fromType": "config",
+      "toType": "file",
+      "edgeType": "related",
+      "count": 1
+    }
+  ],
+  "interGroupImports": [
+    {
+      "from": "tests",
+      "to": "src",
+      "count": 12
+    },
+    {
+      "from": "root",
+      "to": "src",
+      "count": 3
+    }
+  ],
+  "intraGroupDensity": {
+    "src": {
+      "internalEdges": 16,
+      "totalEdges": 31,
+      "density": 0.52
+    },
+    "tests": {
+      "internalEdges": 0,
+      "totalEdges": 12,
+      "density": 0
+    },
+    "root": {
+      "internalEdges": 0,
+      "totalEdges": 3,
+      "density": 0
+    },
+    ".github": {
+      "internalEdges": 0,
+      "totalEdges": 0,
+      "density": 0
+    },
+    "data": {
+      "internalEdges": 0,
+      "totalEdges": 0,
+      "density": 0
+    },
+    ".ua": {
+      "internalEdges": 0,
+      "totalEdges": 0,
+      "density": 0
+    }
+  },
+  "patternMatches": {
+    "tests": "test",
+    ".github": "ci-cd",
+    "data": "data"
+  },
+  "deploymentTopology": {
+    "hasDockerfile": false,
+    "hasCompose": false,
+    "hasK8s": false,
+    "hasTerraform": false,
+    "hasCI": true,
+    "infraFiles": [
+      ".github/workflows/eval_ci.yml"
+    ]
+  },
+  "dataPipeline": {
+    "schemaFiles": [],
+    "migrationFiles": [],
+    "dataModelFiles": [],
+    "apiHandlerFiles": []
+  },
+  "docCoverage": {
+    "groupsWithDocs": 2,
+    "totalGroups": 6,
+    "coverageRatio": 0.33,
+    "undocumentedGroups": [
+      "src",
+      "tests",
+      ".github",
+      ".ua"
+    ]
+  },
+  "dependencyDirection": [
+    {
+      "dependent": "tests",
+      "dependsOn": "src"
+    },
+    {
+      "dependent": "root",
+      "dependsOn": "src"
+    }
+  ],
+  "fileStats": {
+    "totalFileNodes": 31,
+    "filesPerGroup": {
+      "src": 8,
+      "tests": 5,
+      "root": 10,
+      ".github": 1,
+      "data": 6,
+      ".ua": 1
+    },
+    "nodeTypeCounts": {
+      "file": 16,
+      "pipeline": 1,
+      "config": 6,
+      "document": 8
+    }
+  },
+  "fileFanIn": {
+    "file:src/config.py": 12,
+    "file:src/eval_benchmark.py": 1,
+    "file:src/eval_dataset.py": 4,
+    "file:src/eval_scoring.py": 3,
+    "file:tests/check_gemini_quota.py": 0,
+    "file:tests/test_eval_benchmark.py": 0,
+    "file:tests/test_eval_dataset.py": 0,
+    "file:tests/test_eval_scoring.py": 0,
+    "file:app.py": 0,
+    "file:src/chain.py": 5,
+    "file:src/ingestion.py": 6,
+    "file:src/mcp_server.py": 0,
+    "file:tests/test_sanity.py": 0,
+    "pipeline:.github/workflows/eval_ci.yml": 0,
+    "config:.env.example": 0,
+    "document:CHANGELOG.md": 0,
+    "document:GEMINI.md": 0,
+    "document:LICENSE.md": 0,
+    "document:README.md": 0,
+    "document:SRS.md": 0,
+    "config:repomix-output.xml": 0,
+    "document:requirements.txt": 0,
+    "config:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json": 0,
+    "document:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_summary.md": 0,
+    "config:data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json": 0,
+    "document:data/eval_results/Partially_Hybrid_PQC_Auth_eval_summary.md": 0,
+    "config:.ua/tmp/ua-scan-files.json": 0,
+    "file:data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl": 0,
+    "config:data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.meta.json": 0,
+    "file:mcp_config.json.example": 0,
+    "file:src/__init__.py": 0
+  },
+  "fileFanOut": {
+    "file:src/config.py": 0,
+    "file:src/eval_benchmark.py": 3,
+    "file:src/eval_dataset.py": 3,
+    "file:src/eval_scoring.py": 4,
+    "file:tests/check_gemini_quota.py": 1,
+    "file:tests/test_eval_benchmark.py": 3,
+    "file:tests/test_eval_dataset.py": 2,
+    "file:tests/test_eval_scoring.py": 3,
+    "file:app.py": 3,
+    "file:src/chain.py": 2,
+    "file:src/ingestion.py": 1,
+    "file:src/mcp_server.py": 3,
+    "file:tests/test_sanity.py": 3,
+    "pipeline:.github/workflows/eval_ci.yml": 0,
+    "config:.env.example": 0,
+    "document:CHANGELOG.md": 0,
+    "document:GEMINI.md": 0,
+    "document:LICENSE.md": 0,
+    "document:README.md": 0,
+    "document:SRS.md": 0,
+    "config:repomix-output.xml": 0,
+    "document:requirements.txt": 0,
+    "config:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json": 0,
+    "document:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_summary.md": 0,
+    "config:data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json": 0,
+    "document:data/eval_results/Partially_Hybrid_PQC_Auth_eval_summary.md": 0,
+    "config:.ua/tmp/ua-scan-files.json": 0,
+    "file:data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl": 0,
+    "config:data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.meta.json": 0,
+    "file:mcp_config.json.example": 0,
+    "file:src/__init__.py": 0
+  }
+}

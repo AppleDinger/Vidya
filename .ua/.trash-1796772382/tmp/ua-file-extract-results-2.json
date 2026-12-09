@@ -1,0 +1,1271 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 5,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 5,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 5,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "app.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 593,
+      "nonEmptyLines": 530,
+      "functions": [
+        {
+          "name": "render_source_chunks",
+          "startLine": 448,
+          "endLine": 478,
+          "params": [
+            "retrieved_docs"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "render_source_chunks",
+          "line": 448,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "render_source_chunks",
+          "callee": "st.expander",
+          "lineNumber": 452
+        },
+        {
+          "caller": "render_source_chunks",
+          "callee": "st.caption",
+          "lineNumber": 453
+        },
+        {
+          "caller": "render_source_chunks",
+          "callee": "len",
+          "lineNumber": 454
+        },
+        {
+          "caller": "render_source_chunks",
+          "callee": "enumerate",
+          "lineNumber": 456
+        },
+        {
+          "caller": "render_source_chunks",
+          "callee": "doc.metadata.get",
+          "lineNumber": 457
+        },
+        {
+          "caller": "render_source_chunks",
+          "callee": "doc.metadata.get",
+          "lineNumber": 458
+        },
+        {
+          "caller": "render_source_chunks",
+          "callee": "doc.metadata.get",
+          "lineNumber": 459
+        },
+        {
+          "caller": "render_source_chunks",
+          "callee": "doc.metadata.get",
+          "lineNumber": 460
+        },
+        {
+          "caller": "render_source_chunks",
+          "callee": "doc.metadata.get",
+          "lineNumber": 461
+        },
+        {
+          "caller": "render_source_chunks",
+          "callee": "float",
+          "lineNumber": 463
+        },
+        {
+          "caller": "render_source_chunks",
+          "callee": "st.markdown",
+          "lineNumber": 468
+        },
+        {
+          "caller": "render_source_chunks",
+          "callee": "len",
+          "lineNumber": 472
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/chain.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 226,
+      "nonEmptyLines": 194,
+      "functions": [
+        {
+          "name": "get_llm",
+          "startLine": 92,
+          "endLine": 111,
+          "params": [
+            "model_name",
+            "temperature",
+            "api_key"
+          ]
+        },
+        {
+          "name": "build_hybrid_retriever",
+          "startLine": 114,
+          "endLine": 166,
+          "params": [
+            "vectorstore",
+            "retrieval_k",
+            "use_hybrid",
+            "use_reranker",
+            "dense_weight",
+            "sparse_weight",
+            "candidate_k",
+            "reranker_model",
+            "documents"
+          ]
+        },
+        {
+          "name": "build_rag_chain",
+          "startLine": 169,
+          "endLine": 226,
+          "params": [
+            "vectorstore",
+            "retrieval_k",
+            "model_name",
+            "api_key",
+            "use_hybrid",
+            "use_reranker",
+            "dense_weight",
+            "sparse_weight",
+            "candidate_k"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "get_llm",
+          "line": 92,
+          "isDefault": false
+        },
+        {
+          "name": "build_hybrid_retriever",
+          "line": 114,
+          "isDefault": false
+        },
+        {
+          "name": "build_rag_chain",
+          "line": 169,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "get_llm",
+          "callee": "get_active_api_key",
+          "lineNumber": 103
+        },
+        {
+          "caller": "get_llm",
+          "callee": "ValueError",
+          "lineNumber": 105
+        },
+        {
+          "caller": "get_llm",
+          "callee": "ChatGoogleGenerativeAI",
+          "lineNumber": 107
+        },
+        {
+          "caller": "build_hybrid_retriever",
+          "callee": "max",
+          "lineNumber": 143
+        },
+        {
+          "caller": "build_hybrid_retriever",
+          "callee": "vectorstore.as_retriever",
+          "lineNumber": 144
+        },
+        {
+          "caller": "build_hybrid_retriever",
+          "callee": "get_all_documents_from_vectorstore",
+          "lineNumber": 151
+        },
+        {
+          "caller": "build_hybrid_retriever",
+          "callee": "BM25Retriever.from_documents",
+          "lineNumber": 153
+        },
+        {
+          "caller": "build_hybrid_retriever",
+          "callee": "EnsembleRetriever",
+          "lineNumber": 154
+        },
+        {
+          "caller": "build_hybrid_retriever",
+          "callee": "FlashrankRerank",
+          "lineNumber": 160
+        },
+        {
+          "caller": "build_hybrid_retriever",
+          "callee": "ContextualCompressionRetriever",
+          "lineNumber": 161
+        },
+        {
+          "caller": "build_rag_chain",
+          "callee": "get_llm",
+          "lineNumber": 195
+        },
+        {
+          "caller": "build_rag_chain",
+          "callee": "build_hybrid_retriever",
+          "lineNumber": 197
+        },
+        {
+          "caller": "build_rag_chain",
+          "callee": "create_history_aware_retriever",
+          "lineNumber": 208
+        },
+        {
+          "caller": "build_rag_chain",
+          "callee": "create_stuff_documents_chain",
+          "lineNumber": 215
+        },
+        {
+          "caller": "build_rag_chain",
+          "callee": "create_retrieval_chain",
+          "lineNumber": 221
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 3,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "src/ingestion.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 324,
+      "nonEmptyLines": 272,
+      "functions": [
+        {
+          "name": "load_pdf",
+          "startLine": 31,
+          "endLine": 57,
+          "params": [
+            "file_path"
+          ]
+        },
+        {
+          "name": "chunk_documents",
+          "startLine": 60,
+          "endLine": 101,
+          "params": [
+            "documents",
+            "chunk_size",
+            "chunk_overlap"
+          ]
+        },
+        {
+          "name": "get_embeddings",
+          "startLine": 129,
+          "endLine": 143,
+          "params": [
+            "api_key",
+            "model_name"
+          ]
+        },
+        {
+          "name": "_clear_collection_entries",
+          "startLine": 146,
+          "endLine": 170,
+          "params": [
+            "persist_directory",
+            "collection_name",
+            "embeddings"
+          ]
+        },
+        {
+          "name": "create_or_update_vectorstore",
+          "startLine": 173,
+          "endLine": 248,
+          "params": [
+            "chunks",
+            "persist_directory",
+            "collection_name",
+            "api_key",
+            "batch_size",
+            "replace_existing",
+            "embedding_model"
+          ]
+        },
+        {
+          "name": "get_vectorstore",
+          "startLine": 251,
+          "endLine": 279,
+          "params": [
+            "persist_directory",
+            "collection_name",
+            "api_key",
+            "embedding_model"
+          ]
+        },
+        {
+          "name": "get_all_documents_from_vectorstore",
+          "startLine": 282,
+          "endLine": 306,
+          "params": [
+            "vectorstore"
+          ]
+        },
+        {
+          "name": "clear_vectorstore",
+          "startLine": 309,
+          "endLine": 324,
+          "params": [
+            "persist_directory"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "_ResilientGoogleEmbeddings",
+          "startLine": 104,
+          "endLine": 126,
+          "methods": [
+            "embed_query"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "load_pdf",
+          "line": 31,
+          "isDefault": false
+        },
+        {
+          "name": "chunk_documents",
+          "line": 60,
+          "isDefault": false
+        },
+        {
+          "name": "_ResilientGoogleEmbeddings",
+          "line": 104,
+          "isDefault": false
+        },
+        {
+          "name": "get_embeddings",
+          "line": 129,
+          "isDefault": false
+        },
+        {
+          "name": "_clear_collection_entries",
+          "line": 146,
+          "isDefault": false
+        },
+        {
+          "name": "create_or_update_vectorstore",
+          "line": 173,
+          "isDefault": false
+        },
+        {
+          "name": "get_vectorstore",
+          "line": 251,
+          "isDefault": false
+        },
+        {
+          "name": "get_all_documents_from_vectorstore",
+          "line": 282,
+          "isDefault": false
+        },
+        {
+          "name": "clear_vectorstore",
+          "line": 309,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "load_pdf",
+          "callee": "Path",
+          "lineNumber": 41
+        },
+        {
+          "caller": "load_pdf",
+          "callee": "path_obj.exists",
+          "lineNumber": 42
+        },
+        {
+          "caller": "load_pdf",
+          "callee": "FileNotFoundError",
+          "lineNumber": 43
+        },
+        {
+          "caller": "load_pdf",
+          "callee": "PyPDFLoader",
+          "lineNumber": 45
+        },
+        {
+          "caller": "load_pdf",
+          "callee": "str",
+          "lineNumber": 45
+        },
+        {
+          "caller": "load_pdf",
+          "callee": "loader.load",
+          "lineNumber": 46
+        },
+        {
+          "caller": "load_pdf",
+          "callee": "doc.metadata.get",
+          "lineNumber": 52
+        },
+        {
+          "caller": "chunk_documents",
+          "callee": "RecursiveCharacterTextSplitter",
+          "lineNumber": 86
+        },
+        {
+          "caller": "chunk_documents",
+          "callee": "splitter.split_documents",
+          "lineNumber": 94
+        },
+        {
+          "caller": "chunk_documents",
+          "callee": "enumerate",
+          "lineNumber": 97
+        },
+        {
+          "caller": "chunk_documents",
+          "callee": "len",
+          "lineNumber": 99
+        },
+        {
+          "caller": "embed_query",
+          "callee": "text.strip",
+          "lineNumber": 108
+        },
+        {
+          "caller": "embed_query",
+          "callee": "isinstance",
+          "lineNumber": 108
+        },
+        {
+          "caller": "embed_query",
+          "callee": "str",
+          "lineNumber": 108
+        },
+        {
+          "caller": "embed_query",
+          "callee": "range",
+          "lineNumber": 109
+        },
+        {
+          "caller": "embed_query",
+          "callee": "super().embed_query",
+          "lineNumber": 112
+        },
+        {
+          "caller": "embed_query",
+          "callee": "super",
+          "lineNumber": 112
+        },
+        {
+          "caller": "embed_query",
+          "callee": "GoogleGenerativeAIEmbeddings",
+          "lineNumber": 113
+        },
+        {
+          "caller": "embed_query",
+          "callee": "fresh.embed_query",
+          "lineNumber": 117
+        },
+        {
+          "caller": "embed_query",
+          "callee": "str",
+          "lineNumber": 119
+        },
+        {
+          "caller": "embed_query",
+          "callee": "any",
+          "lineNumber": 120
+        },
+        {
+          "caller": "embed_query",
+          "callee": "time.sleep",
+          "lineNumber": 124
+        },
+        {
+          "caller": "get_embeddings",
+          "callee": "get_active_api_key",
+          "lineNumber": 136
+        },
+        {
+          "caller": "get_embeddings",
+          "callee": "ValueError",
+          "lineNumber": 138
+        },
+        {
+          "caller": "get_embeddings",
+          "callee": "_ResilientGoogleEmbeddings",
+          "lineNumber": 140
+        },
+        {
+          "caller": "_clear_collection_entries",
+          "callee": "chromadb.PersistentClient",
+          "lineNumber": 155
+        },
+        {
+          "caller": "_clear_collection_entries",
+          "callee": "str",
+          "lineNumber": 155
+        },
+        {
+          "caller": "_clear_collection_entries",
+          "callee": "client.list_collections",
+          "lineNumber": 156
+        },
+        {
+          "caller": "_clear_collection_entries",
+          "callee": "client.delete_collection",
+          "lineNumber": 158
+        },
+        {
+          "caller": "_clear_collection_entries",
+          "callee": "Chroma",
+          "lineNumber": 161
+        },
+        {
+          "caller": "_clear_collection_entries",
+          "callee": "str",
+          "lineNumber": 162
+        },
+        {
+          "caller": "_clear_collection_entries",
+          "callee": "existing.get().get",
+          "lineNumber": 166
+        },
+        {
+          "caller": "_clear_collection_entries",
+          "callee": "existing.get",
+          "lineNumber": 166
+        },
+        {
+          "caller": "_clear_collection_entries",
+          "callee": "existing.delete",
+          "lineNumber": 168
+        },
+        {
+          "caller": "_clear_collection_entries",
+          "callee": "clear_vectorstore",
+          "lineNumber": 170
+        },
+        {
+          "caller": "create_or_update_vectorstore",
+          "callee": "list",
+          "lineNumber": 202
+        },
+        {
+          "caller": "create_or_update_vectorstore",
+          "callee": "dict.fromkeys",
+          "lineNumber": 202
+        },
+        {
+          "caller": "create_or_update_vectorstore",
+          "callee": "get_embeddings",
+          "lineNumber": 209
+        },
+        {
+          "caller": "create_or_update_vectorstore",
+          "callee": "_clear_collection_entries",
+          "lineNumber": 211
+        },
+        {
+          "caller": "create_or_update_vectorstore",
+          "callee": "range",
+          "lineNumber": 215
+        },
+        {
+          "caller": "create_or_update_vectorstore",
+          "callee": "len",
+          "lineNumber": 215
+        },
+        {
+          "caller": "create_or_update_vectorstore",
+          "callee": "range",
+          "lineNumber": 217
+        },
+        {
+          "caller": "create_or_update_vectorstore",
+          "callee": "Chroma.from_documents",
+          "lineNumber": 220
+        },
+        {
+          "caller": "create_or_update_vectorstore",
+          "callee": "str",
+          "lineNumber": 223
+        },
+        {
+          "caller": "create_or_update_vectorstore",
+          "callee": "vectorstore.add_documents",
+          "lineNumber": 228
+        },
+        {
+          "caller": "create_or_update_vectorstore",
+          "callee": "str",
+          "lineNumber": 231
+        },
+        {
+          "caller": "create_or_update_vectorstore",
+          "callee": "time.sleep",
+          "lineNumber": 235
+        },
+        {
+          "caller": "create_or_update_vectorstore",
+          "callee": "str",
+          "lineNumber": 242
+        },
+        {
+          "caller": "get_vectorstore",
+          "callee": "Path(persist_directory).exists",
+          "lineNumber": 262
+        },
+        {
+          "caller": "get_vectorstore",
+          "callee": "Path",
+          "lineNumber": 262
+        },
+        {
+          "caller": "get_vectorstore",
+          "callee": "chromadb.PersistentClient",
+          "lineNumber": 266
+        },
+        {
+          "caller": "get_vectorstore",
+          "callee": "str",
+          "lineNumber": 266
+        },
+        {
+          "caller": "get_vectorstore",
+          "callee": "client.get_collection",
+          "lineNumber": 267
+        },
+        {
+          "caller": "get_vectorstore",
+          "callee": "col.metadata.get",
+          "lineNumber": 268
+        },
+        {
+          "caller": "get_vectorstore",
+          "callee": "get_embeddings",
+          "lineNumber": 273
+        },
+        {
+          "caller": "get_vectorstore",
+          "callee": "Chroma",
+          "lineNumber": 275
+        },
+        {
+          "caller": "get_vectorstore",
+          "callee": "str",
+          "lineNumber": 276
+        },
+        {
+          "caller": "get_all_documents_from_vectorstore",
+          "callee": "vectorstore.get",
+          "lineNumber": 295
+        },
+        {
+          "caller": "get_all_documents_from_vectorstore",
+          "callee": "collection_data.get",
+          "lineNumber": 296
+        },
+        {
+          "caller": "get_all_documents_from_vectorstore",
+          "callee": "collection_data.get",
+          "lineNumber": 297
+        },
+        {
+          "caller": "get_all_documents_from_vectorstore",
+          "callee": "enumerate",
+          "lineNumber": 300
+        },
+        {
+          "caller": "get_all_documents_from_vectorstore",
+          "callee": "len",
+          "lineNumber": 303
+        },
+        {
+          "caller": "get_all_documents_from_vectorstore",
+          "callee": "docs.append",
+          "lineNumber": 304
+        },
+        {
+          "caller": "get_all_documents_from_vectorstore",
+          "callee": "Document",
+          "lineNumber": 304
+        },
+        {
+          "caller": "get_all_documents_from_vectorstore",
+          "callee": "dict",
+          "lineNumber": 304
+        },
+        {
+          "caller": "clear_vectorstore",
+          "callee": "Path",
+          "lineNumber": 314
+        },
+        {
+          "caller": "clear_vectorstore",
+          "callee": "dir_path.exists",
+          "lineNumber": 315
+        },
+        {
+          "caller": "clear_vectorstore",
+          "callee": "shutil.rmtree",
+          "lineNumber": 317
+        },
+        {
+          "caller": "clear_vectorstore",
+          "callee": "chromadb.PersistentClient",
+          "lineNumber": 321
+        },
+        {
+          "caller": "clear_vectorstore",
+          "callee": "str",
+          "lineNumber": 321
+        },
+        {
+          "caller": "clear_vectorstore",
+          "callee": "client.list_collections",
+          "lineNumber": 322
+        },
+        {
+          "caller": "clear_vectorstore",
+          "callee": "client.delete_collection",
+          "lineNumber": 323
+        },
+        {
+          "caller": "clear_vectorstore",
+          "callee": "dir_path.mkdir",
+          "lineNumber": 324
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 9,
+        "functionCount": 8,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "src/mcp_server.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 163,
+      "nonEmptyLines": 127,
+      "functions": [
+        {
+          "name": "_ensure_active_api_key",
+          "startLine": 32,
+          "endLine": 38,
+          "params": []
+        },
+        {
+          "name": "search_documents",
+          "startLine": 43,
+          "endLine": 103,
+          "params": [
+            "query",
+            "k",
+            "use_hybrid",
+            "use_reranker"
+          ]
+        },
+        {
+          "name": "list_indexed_documents",
+          "startLine": 107,
+          "endLine": 158,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "_ensure_active_api_key",
+          "line": 32,
+          "isDefault": false
+        },
+        {
+          "name": "search_documents",
+          "line": 42,
+          "isDefault": false
+        },
+        {
+          "name": "list_indexed_documents",
+          "line": 106,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "_ensure_active_api_key",
+          "callee": "is_api_key_configured",
+          "lineNumber": 34
+        },
+        {
+          "caller": "_ensure_active_api_key",
+          "callee": "ValueError",
+          "lineNumber": 35
+        },
+        {
+          "caller": "search_documents",
+          "callee": "_ensure_active_api_key",
+          "lineNumber": 63
+        },
+        {
+          "caller": "search_documents",
+          "callee": "CHROMA_DIR.exists",
+          "lineNumber": 65
+        },
+        {
+          "caller": "search_documents",
+          "callee": "any",
+          "lineNumber": 65
+        },
+        {
+          "caller": "search_documents",
+          "callee": "CHROMA_DIR.iterdir",
+          "lineNumber": 65
+        },
+        {
+          "caller": "search_documents",
+          "callee": "get_vectorstore",
+          "lineNumber": 72
+        },
+        {
+          "caller": "search_documents",
+          "callee": "build_hybrid_retriever",
+          "lineNumber": 73
+        },
+        {
+          "caller": "search_documents",
+          "callee": "retriever.invoke",
+          "lineNumber": 79
+        },
+        {
+          "caller": "search_documents",
+          "callee": "enumerate",
+          "lineNumber": 85
+        },
+        {
+          "caller": "search_documents",
+          "callee": "doc.metadata.get",
+          "lineNumber": 86
+        },
+        {
+          "caller": "search_documents",
+          "callee": "doc.metadata.get",
+          "lineNumber": 86
+        },
+        {
+          "caller": "search_documents",
+          "callee": "doc.metadata.get",
+          "lineNumber": 87
+        },
+        {
+          "caller": "search_documents",
+          "callee": "doc.metadata.get",
+          "lineNumber": 88
+        },
+        {
+          "caller": "search_documents",
+          "callee": "doc.metadata.get",
+          "lineNumber": 89
+        },
+        {
+          "caller": "search_documents",
+          "callee": "doc.metadata.get",
+          "lineNumber": 90
+        },
+        {
+          "caller": "search_documents",
+          "callee": "float",
+          "lineNumber": 91
+        },
+        {
+          "caller": "search_documents",
+          "callee": "len",
+          "lineNumber": 94
+        },
+        {
+          "caller": "search_documents",
+          "callee": "len",
+          "lineNumber": 97
+        },
+        {
+          "caller": "search_documents",
+          "callee": "formatted_outputs.append",
+          "lineNumber": 98
+        },
+        {
+          "caller": "search_documents",
+          "callee": "doc.page_content.strip",
+          "lineNumber": 98
+        },
+        {
+          "caller": "search_documents",
+          "callee": "\"\\n\".join",
+          "lineNumber": 100
+        },
+        {
+          "caller": "search_documents",
+          "callee": "str",
+          "lineNumber": 103
+        },
+        {
+          "caller": "list_indexed_documents",
+          "callee": "_ensure_active_api_key",
+          "lineNumber": 116
+        },
+        {
+          "caller": "list_indexed_documents",
+          "callee": "CHROMA_DIR.exists",
+          "lineNumber": 118
+        },
+        {
+          "caller": "list_indexed_documents",
+          "callee": "any",
+          "lineNumber": 118
+        },
+        {
+          "caller": "list_indexed_documents",
+          "callee": "CHROMA_DIR.iterdir",
+          "lineNumber": 118
+        },
+        {
+          "caller": "list_indexed_documents",
+          "callee": "get_vectorstore",
+          "lineNumber": 121
+        },
+        {
+          "caller": "list_indexed_documents",
+          "callee": "vectorstore.get",
+          "lineNumber": 122
+        },
+        {
+          "caller": "list_indexed_documents",
+          "callee": "collection_data.get",
+          "lineNumber": 124
+        },
+        {
+          "caller": "list_indexed_documents",
+          "callee": "len",
+          "lineNumber": 125
+        },
+        {
+          "caller": "list_indexed_documents",
+          "callee": "set",
+          "lineNumber": 131
+        },
+        {
+          "caller": "list_indexed_documents",
+          "callee": "meta.get",
+          "lineNumber": 136
+        },
+        {
+          "caller": "list_indexed_documents",
+          "callee": "meta.get",
+          "lineNumber": 136
+        },
+        {
+          "caller": "list_indexed_documents",
+          "callee": "distinct_sources.add",
+          "lineNumber": 137
+        },
+        {
+          "caller": "list_indexed_documents",
+          "callee": "meta.get",
+          "lineNumber": 138
+        },
+        {
+          "caller": "list_indexed_documents",
+          "callee": "source_pages.setdefault(source, set()).add",
+          "lineNumber": 140
+        },
+        {
+          "caller": "list_indexed_documents",
+          "callee": "source_pages.setdefault",
+          "lineNumber": 140
+        },
+        {
+          "caller": "list_indexed_documents",
+          "callee": "set",
+          "lineNumber": 140
+        },
+        {
+          "caller": "list_indexed_documents",
+          "callee": "len",
+          "lineNumber": 145
+        },
+        {
+          "caller": "list_indexed_documents",
+          "callee": "sorted",
+          "lineNumber": 150
+        },
+        {
+          "caller": "list_indexed_documents",
+          "callee": "source_pages.get",
+          "lineNumber": 151
+        },
+        {
+          "caller": "list_indexed_documents",
+          "callee": "set",
+          "lineNumber": 151
+        },
+        {
+          "caller": "list_indexed_documents",
+          "callee": "len",
+          "lineNumber": 152
+        },
+        {
+          "caller": "list_indexed_documents",
+          "callee": "summary_lines.append",
+          "lineNumber": 153
+        },
+        {
+          "caller": "list_indexed_documents",
+          "callee": "\"\\n\".join",
+          "lineNumber": 155
+        },
+        {
+          "caller": "list_indexed_documents",
+          "callee": "str",
+          "lineNumber": 158
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 3,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "tests/test_sanity.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 123,
+      "nonEmptyLines": 103,
+      "functions": [
+        {
+          "name": "test_chunking_and_metadata",
+          "startLine": 18,
+          "endLine": 37,
+          "params": []
+        },
+        {
+          "name": "test_prompts",
+          "startLine": 40,
+          "endLine": 45,
+          "params": []
+        },
+        {
+          "name": "test_imports",
+          "startLine": 48,
+          "endLine": 54,
+          "params": []
+        },
+        {
+          "name": "test_mcp_server",
+          "startLine": 58,
+          "endLine": 65,
+          "params": []
+        },
+        {
+          "name": "test_hybrid_retriever_rrf",
+          "startLine": 68,
+          "endLine": 107,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "test_chunking_and_metadata",
+          "line": 18,
+          "isDefault": false
+        },
+        {
+          "name": "test_prompts",
+          "line": 40,
+          "isDefault": false
+        },
+        {
+          "name": "test_imports",
+          "line": 48,
+          "isDefault": false
+        },
+        {
+          "name": "test_mcp_server",
+          "line": 58,
+          "isDefault": false
+        },
+        {
+          "name": "test_hybrid_retriever_rrf",
+          "line": 68,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "test_chunking_and_metadata",
+          "callee": "print",
+          "lineNumber": 19
+        },
+        {
+          "caller": "test_chunking_and_metadata",
+          "callee": "Document",
+          "lineNumber": 27
+        },
+        {
+          "caller": "test_chunking_and_metadata",
+          "callee": "chunk_documents",
+          "lineNumber": 32
+        },
+        {
+          "caller": "test_chunking_and_metadata",
+          "callee": "len",
+          "lineNumber": 33
+        },
+        {
+          "caller": "test_chunking_and_metadata",
+          "callee": "print",
+          "lineNumber": 37
+        },
+        {
+          "caller": "test_chunking_and_metadata",
+          "callee": "len",
+          "lineNumber": 37
+        },
+        {
+          "caller": "test_prompts",
+          "callee": "print",
+          "lineNumber": 41
+        },
+        {
+          "caller": "test_prompts",
+          "callee": "print",
+          "lineNumber": 45
+        },
+        {
+          "caller": "test_imports",
+          "callee": "print",
+          "lineNumber": 49
+        },
+        {
+          "caller": "test_imports",
+          "callee": "print",
+          "lineNumber": 54
+        },
+        {
+          "caller": "test_mcp_server",
+          "callee": "print",
+          "lineNumber": 59
+        },
+        {
+          "caller": "test_mcp_server",
+          "callee": "list_indexed_documents",
+          "lineNumber": 63
+        },
+        {
+          "caller": "test_mcp_server",
+          "callee": "isinstance",
+          "lineNumber": 64
+        },
+        {
+          "caller": "test_mcp_server",
+          "callee": "print",
+          "lineNumber": 65
+        },
+        {
+          "caller": "test_hybrid_retriever_rrf",
+          "callee": "print",
+          "lineNumber": 69
+        },
+        {
+          "caller": "test_hybrid_retriever_rrf",
+          "callee": "Document",
+          "lineNumber": 75
+        },
+        {
+          "caller": "test_hybrid_retriever_rrf",
+          "callee": "Document",
+          "lineNumber": 79
+        },
+        {
+          "caller": "test_hybrid_retriever_rrf",
+          "callee": "Document",
+          "lineNumber": 83
+        },
+        {
+          "caller": "test_hybrid_retriever_rrf",
+          "callee": "Document",
+          "lineNumber": 87
+        },
+        {
+          "caller": "as_retriever",
+          "callee": "BM25Retriever.from_documents",
+          "lineNumber": 95
+        },
+        {
+          "caller": "test_hybrid_retriever_rrf",
+          "callee": "build_hybrid_retriever",
+          "lineNumber": 97
+        },
+        {
+          "caller": "test_hybrid_retriever_rrf",
+          "callee": "_MockVectorStore",
+          "lineNumber": 98
+        },
+        {
+          "caller": "test_hybrid_retriever_rrf",
+          "callee": "hybrid.invoke",
+          "lineNumber": 104
+        },
+        {
+          "caller": "test_hybrid_retriever_rrf",
+          "callee": "len",
+          "lineNumber": 105
+        },
+        {
+          "caller": "test_hybrid_retriever_rrf",
+          "callee": "print",
+          "lineNumber": 107
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 5,
+        "functionCount": 5,
+        "classCount": 0
+      }
+    }
+  ]
+}

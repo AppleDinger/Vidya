@@ -1,0 +1,13 @@
+{
+  "fixedSectionOk": true,
+  "nodesRecovered": 0,
+  "edgesRestored": 0,
+  "crossBatchEdgesAdded": 0,
+  "typesRemapped": 0,
+  "complexityRemapped": 0,
+  "notes": [
+    "Merge script reported 0 mechanical fixes and 0 dropped items (144 nodes in/out, 342 edges in/out).",
+    "All 144 nodes have valid types (function: 98, file: 16, class: 15, document: 8, config: 6, pipeline: 1), valid complexities (simple: 65, moderate: 59, complex: 20), and all core fields present.",
+    "All 31 import relationships in scan-result.json importMap are already represented as imports edges; 0 cross-batch edges needed."
+  ]
+}

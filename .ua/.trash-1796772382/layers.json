@@ -1,0 +1,82 @@
+[
+  {
+    "id": "layer:interface",
+    "name": "Application Interfaces",
+    "description": "Streamlit web UI and FastMCP agent server exposing Vidya's document indexing and grounded RAG capabilities to users and external AI clients.",
+    "nodeIds": [
+      "file:app.py",
+      "file:src/mcp_server.py"
+    ]
+  },
+  {
+    "id": "layer:service",
+    "name": "Core RAG & Ingestion",
+    "description": "Core PDF chunking, Gemini embedding, ChromaDB persistence, hybrid dense-plus-BM25 retrieval, FlashRank reranking, and zero-hallucination synthesis pipeline.",
+    "nodeIds": [
+      "file:src/chain.py",
+      "file:src/ingestion.py",
+      "file:src/__init__.py"
+    ]
+  },
+  {
+    "id": "layer:evaluation",
+    "name": "Evaluation & Benchmarking",
+    "description": "Automated RAGAS evaluation suite, synthetic QA dataset generator, and regression benchmark gate for validating retrieval modes.",
+    "nodeIds": [
+      "file:src/eval_dataset.py",
+      "file:src/eval_scoring.py",
+      "file:src/eval_benchmark.py"
+    ]
+  },
+  {
+    "id": "layer:test",
+    "name": "Tests & Diagnostics",
+    "description": "Offline unit and sanity test suites for RAG and evaluation modules along with Gemini API quota diagnostics.",
+    "nodeIds": [
+      "file:tests/test_sanity.py",
+      "file:tests/test_eval_dataset.py",
+      "file:tests/test_eval_scoring.py",
+      "file:tests/test_eval_benchmark.py",
+      "file:tests/check_gemini_quota.py"
+    ]
+  },
+  {
+    "id": "layer:data",
+    "name": "Evaluation Datasets & Reports",
+    "description": "Persisted synthetic QA datasets, metadata manifests, and RAGAS evaluation and regression benchmark reports.",
+    "nodeIds": [
+      "file:data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl",
+      "config:data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.meta.json",
+      "config:data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json",
+      "document:data/eval_results/Partially_Hybrid_PQC_Auth_eval_summary.md",
+      "config:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json",
+      "document:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_summary.md"
+    ]
+  },
+  {
+    "id": "layer:config",
+    "name": "Configuration & CI/CD",
+    "description": "Centralized runtime settings, environment and MCP templates, pinned dependencies, GitHub Actions CI workflow, and repository tooling artifacts.",
+    "nodeIds": [
+      "file:src/config.py",
+      "config:.env.example",
+      "file:mcp_config.json.example",
+      "document:requirements.txt",
+      "pipeline:.github/workflows/eval_ci.yml",
+      "config:repomix-output.xml",
+      "config:.ua/tmp/ua-scan-files.json"
+    ]
+  },
+  {
+    "id": "layer:documentation",
+    "name": "Documentation & Governance",
+    "description": "Project documentation, software requirements specification, release changelog, AI engineering constraints, and AGPL license.",
+    "nodeIds": [
+      "document:README.md",
+      "document:SRS.md",
+      "document:CHANGELOG.md",
+      "document:GEMINI.md",
+      "document:LICENSE.md"
+    ]
+  }
+]

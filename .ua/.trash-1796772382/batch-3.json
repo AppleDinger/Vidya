@@ -1,0 +1,20 @@
+{
+  "nodes": [
+    {
+      "id": "pipeline:.github/workflows/eval_ci.yml",
+      "type": "pipeline",
+      "name": "eval_ci.yml",
+      "filePath": ".github/workflows/eval_ci.yml",
+      "summary": "GitHub Actions CI workflow running offline validation tests and baseline threshold benchmarks on push or pull request, with an optional live Gemini RAGAS benchmark job on manual workflow dispatch.",
+      "tags": [
+        "ci-cd",
+        "deployment",
+        "evaluation",
+        "testing",
+        "github-actions"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": []
+}

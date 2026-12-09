@@ -1,0 +1,223 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 4,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 4,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 0,
+      "failed": 0,
+      "skipped": 4
+    }
+  },
+  "results": [
+    {
+      "path": "data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 175,
+      "nonEmptyLines": 175,
+      "sections": [
+        {
+          "heading": "schema_version",
+          "level": 1,
+          "line": 2
+        },
+        {
+          "heading": "report_path",
+          "level": 1,
+          "line": 3
+        },
+        {
+          "heading": "baseline_path",
+          "level": 1,
+          "line": 4
+        },
+        {
+          "heading": "generated_at",
+          "level": 1,
+          "line": 5
+        },
+        {
+          "heading": "max_regression_delta",
+          "level": 1,
+          "line": 6
+        },
+        {
+          "heading": "min_valid_ratio",
+          "level": 1,
+          "line": 7
+        },
+        {
+          "heading": "modes_checked",
+          "level": 1,
+          "line": 8
+        },
+        {
+          "heading": "total_checks",
+          "level": 1,
+          "line": 13
+        },
+        {
+          "heading": "passed_checks",
+          "level": 1,
+          "line": 14
+        },
+        {
+          "heading": "failed_checks",
+          "level": 1,
+          "line": 15
+        },
+        {
+          "heading": "passed",
+          "level": 1,
+          "line": 16
+        },
+        {
+          "heading": "checks",
+          "level": 1,
+          "line": 17
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 12
+      }
+    },
+    {
+      "path": "data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_summary.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 26,
+      "nonEmptyLines": 22,
+      "sections": [
+        {
+          "heading": "Vidya Regression Benchmark Summary",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Per-Mode Threshold & Baseline Comparison",
+          "level": 2,
+          "line": 11
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 2
+      }
+    },
+    {
+      "path": "data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 2313,
+      "nonEmptyLines": 2313,
+      "sections": [
+        {
+          "heading": "schema_version",
+          "level": 1,
+          "line": 2
+        },
+        {
+          "heading": "dataset_path",
+          "level": 1,
+          "line": 3
+        },
+        {
+          "heading": "source_pdf",
+          "level": 1,
+          "line": 4
+        },
+        {
+          "heading": "judge_model",
+          "level": 1,
+          "line": 5
+        },
+        {
+          "heading": "embedding_model",
+          "level": 1,
+          "line": 6
+        },
+        {
+          "heading": "retrieval_k",
+          "level": 1,
+          "line": 7
+        },
+        {
+          "heading": "modes_evaluated",
+          "level": 1,
+          "line": 8
+        },
+        {
+          "heading": "generated_at",
+          "level": 1,
+          "line": 13
+        },
+        {
+          "heading": "summaries",
+          "level": 1,
+          "line": 14
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 9
+      }
+    },
+    {
+      "path": "data/eval_results/Partially_Hybrid_PQC_Auth_eval_summary.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 53,
+      "nonEmptyLines": 44,
+      "sections": [
+        {
+          "heading": "Vidya Automated RAGAS Evaluation Summary",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Mode Comparison",
+          "level": 2,
+          "line": 11
+        },
+        {
+          "heading": "Delta vs `dense_only`",
+          "level": 2,
+          "line": 19
+        },
+        {
+          "heading": "Per-Question-Type Breakdown",
+          "level": 2,
+          "line": 27
+        },
+        {
+          "heading": "Lowest-Scoring & Diagnostic Samples",
+          "level": 2,
+          "line": 41
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 5
+      }
+    }
+  ]
+}

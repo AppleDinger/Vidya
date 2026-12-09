@@ -1,0 +1,23 @@
+{
+  "projectRoot": "C:\\Users\\ramhm\\Desktop\\Ram_imp\\Vidya",
+  "batchFiles": [
+    {"path": ".env.example", "language": "config", "sizeLines": 25, "fileCategory": "config"},
+    {"path": "CHANGELOG.md", "language": "markdown", "sizeLines": 116, "fileCategory": "docs"},
+    {"path": "GEMINI.md", "language": "markdown", "sizeLines": 22, "fileCategory": "docs"},
+    {"path": "LICENSE.md", "language": "markdown", "sizeLines": 661, "fileCategory": "docs"},
+    {"path": "README.md", "language": "markdown", "sizeLines": 259, "fileCategory": "docs"},
+    {"path": "SRS.md", "language": "markdown", "sizeLines": 101, "fileCategory": "docs"},
+    {"path": "repomix-output.xml", "language": "xml", "sizeLines": 348314, "fileCategory": "config"},
+    {"path": "requirements.txt", "language": "txt", "sizeLines": 12, "fileCategory": "docs"}
+  ],
+  "batchImportData": {
+    ".env.example": [],
+    "CHANGELOG.md": [],
+    "GEMINI.md": [],
+    "LICENSE.md": [],
+    "README.md": [],
+    "SRS.md": [],
+    "repomix-output.xml": [],
+    "requirements.txt": []
+  }
+}

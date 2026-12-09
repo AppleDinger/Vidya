@@ -1,0 +1,2654 @@
+{
+  "nodes": [
+    {
+      "id": "file:src/config.py",
+      "name": "config.py",
+      "filePath": "src/config.py",
+      "summary": "Centralized configuration module defining model lists, chunking defaults, zero-temperature RAG settings, evaluation thresholds, directory paths, and API key helpers.",
+      "type": "file"
+    },
+    {
+      "id": "file:src/eval_benchmark.py",
+      "name": "eval_benchmark.py",
+      "filePath": "src/eval_benchmark.py",
+      "summary": "Regression benchmark harness that gates candidate RAGAS evaluation reports against per-mode metric thresholds, baseline deltas, and valid-score ratios.",
+      "type": "file"
+    },
+    {
+      "id": "file:src/eval_dataset.py",
+      "name": "eval_dataset.py",
+      "filePath": "src/eval_dataset.py",
+      "summary": "Synthetic QA dataset generator that samples page-stratified PDF chunk groups and uses structured Gemini synthesis with retries and atomic JSONL persistence.",
+      "type": "file"
+    },
+    {
+      "id": "file:src/eval_scoring.py",
+      "name": "eval_scoring.py",
+      "filePath": "src/eval_scoring.py",
+      "summary": "Automated RAGAS scoring suite that builds isolated ChromaDB indexes, runs single-turn RAG inference across retrieval modes, and emits strict JSON and Markdown reports.",
+      "type": "file"
+    },
+    {
+      "id": "file:tests/check_gemini_quota.py",
+      "name": "check_gemini_quota.py",
+      "filePath": "tests/check_gemini_quota.py",
+      "summary": "Diagnostic utility script that lists available Gemini models, inspects token limits, and probes configured LLM and embedding quotas.",
+      "type": "file"
+    },
+    {
+      "id": "file:tests/test_eval_benchmark.py",
+      "name": "test_eval_benchmark.py",
+      "filePath": "tests/test_eval_benchmark.py",
+      "summary": "Offline unit and tracer test suite verifying benchmark threshold overrides, regression delta gates, valid-ratio checks, secret redaction, and CI workflow configuration.",
+      "type": "file"
+    },
+    {
+      "id": "file:tests/test_eval_dataset.py",
+      "name": "test_eval_dataset.py",
+      "filePath": "tests/test_eval_dataset.py",
+      "summary": "Offline unit and tracer test suite verifying stratified chunk sampling, low-signal filtering, retry/fallback synthesis, atomic JSONL roundtrips, and RAGAS projection.",
+      "type": "file"
+    },
+    {
+      "id": "file:tests/test_eval_scoring.py",
+      "name": "test_eval_scoring.py",
+      "filePath": "tests/test_eval_scoring.py",
+      "summary": "Offline unit and tracer test suite verifying preflight API key gating, three-mode RAGAS aggregation, NaN resilience, retry fallback, and vectorstore caching.",
+      "type": "file"
+    },
+    {
+      "id": "file:app.py",
+      "name": "app.py",
+      "filePath": "app.py",
+      "summary": "Streamlit application entrypoint providing the interactive PDF upload, indexing, chat interface, and source chunk inspection UI.",
+      "type": "file"
+    },
+    {
+      "id": "file:src/chain.py",
+      "name": "chain.py",
+      "filePath": "src/chain.py",
+      "summary": "Implements the conversational RAG pipeline with history-aware query reformulation, hybrid dense-plus-BM25 retrieval, FlashRank reranking, and strict citation prompting.",
+      "type": "file"
+    },
+    {
+      "id": "file:src/ingestion.py",
+      "name": "ingestion.py",
+      "filePath": "src/ingestion.py",
+      "summary": "Manages PDF loading, recursive text chunking with normalized page metadata, resilient Gemini embeddings, and persistent ChromaDB vectorstore lifecycle.",
+      "type": "file"
+    },
+    {
+      "id": "file:src/mcp_server.py",
+      "name": "mcp_server.py",
+      "filePath": "src/mcp_server.py",
+      "summary": "FastMCP server exposing Vidya's indexed ChromaDB knowledge base to external AI agents via search_documents and list_indexed_documents tools.",
+      "type": "file"
+    },
+    {
+      "id": "file:tests/test_sanity.py",
+      "name": "test_sanity.py",
+      "filePath": "tests/test_sanity.py",
+      "summary": "Sanity and unit verification test suite validating document chunking, prompt templates, module imports, MCP server tools, and hybrid RRF retrieval.",
+      "type": "file"
+    },
+    {
+      "id": "pipeline:.github/workflows/eval_ci.yml",
+      "name": "eval_ci.yml",
+      "filePath": ".github/workflows/eval_ci.yml",
+      "summary": "GitHub Actions CI workflow running offline validation tests and baseline threshold benchmarks on push or pull request, with an optional live Gemini RAGAS benchmark job on manual workflow dispatch.",
+      "type": "pipeline"
+    },
+    {
+      "id": "config:.env.example",
+      "name": ".env.example",
+      "filePath": ".env.example",
+      "summary": "Environment configuration template defining the required Gemini API key and optional LLM, embedding model, and ChromaDB persistence directory variables.",
+      "type": "config"
+    },
+    {
+      "id": "document:CHANGELOG.md",
+      "name": "CHANGELOG.md",
+      "filePath": "CHANGELOG.md",
+      "summary": "Keep a Changelog release history documenting Vidya milestones v0.1.0 through v0.4.0 and v0.5.0 RAGAS evaluation phases 2 through 4.",
+      "type": "document"
+    },
+    {
+      "id": "document:GEMINI.md",
+      "name": "GEMINI.md",
+      "filePath": "GEMINI.md",
+      "summary": "Mandatory project instructions defining zero-hallucination constraints, strict module boundaries, secret hygiene, atomic persistence, and GSD phase documentation sync rules.",
+      "type": "document"
+    },
+    {
+      "id": "document:LICENSE.md",
+      "name": "LICENSE.md",
+      "filePath": "LICENSE.md",
+      "summary": "GNU Affero General Public License (AGPL v3.0) governing distribution and network server usage of the Vidya codebase.",
+      "type": "document"
+    },
+    {
+      "id": "document:README.md",
+      "name": "README.md",
+      "filePath": "README.md",
+      "summary": "Primary project documentation covering Hybrid RAG architecture, local setup, FastMCP integration, evaluation benchmarking CLI, CI/CD workflows, and Streamlit Cloud deployment.",
+      "type": "document"
+    },
+    {
+      "id": "document:SRS.md",
+      "name": "SRS.md",
+      "filePath": "SRS.md",
+      "summary": "Software Requirements Specification detailing Vidya module boundaries, default technology stack, functional requirements FR-01 through FR-13, non-functional constraints, and milestone status.",
+      "type": "document"
+    },
+    {
+      "id": "config:repomix-output.xml",
+      "name": "repomix-output.xml",
+      "filePath": "repomix-output.xml",
+      "summary": "Auto-generated Repomix XML bundle packing the entire repository's directory structure and file contents for AI context consumption.",
+      "type": "config"
+    },
+    {
+      "id": "document:requirements.txt",
+      "name": "requirements.txt",
+      "filePath": "requirements.txt",
+      "summary": "Pinned Python package dependencies including Streamlit, LangChain, ChromaDB, Google GenAI, FastMCP, rank_bm25, FlashRank, and RAGAS.",
+      "type": "document"
+    },
+    {
+      "id": "config:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json",
+      "name": "Partially_Hybrid_PQC_Auth_benchmark_report.json",
+      "filePath": "data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json",
+      "summary": "Machine-readable regression benchmark report comparing candidate and baseline RAGAS evaluation metrics across dense_only, hybrid_rrf, and hybrid_reranked modes (12/12 checks passed).",
+      "type": "config"
+    },
+    {
+      "id": "document:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_summary.md",
+      "name": "Partially_Hybrid_PQC_Auth_benchmark_summary.md",
+      "filePath": "data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_summary.md",
+      "summary": "Markdown summary of the regression benchmark verdict (PASS, 12/12 checks) with per-mode threshold and baseline comparison tables.",
+      "type": "document"
+    },
+    {
+      "id": "config:data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json",
+      "name": "Partially_Hybrid_PQC_Auth_eval_report.json",
+      "filePath": "data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json",
+      "summary": "Detailed automated RAGAS evaluation report for Partially_Hybrid_PQC_Auth containing aggregate metrics, deltas vs dense_only, question-type breakdowns, and per-sample results across 3 retrieval modes.",
+      "type": "config"
+    },
+    {
+      "id": "document:data/eval_results/Partially_Hybrid_PQC_Auth_eval_summary.md",
+      "name": "Partially_Hybrid_PQC_Auth_eval_summary.md",
+      "filePath": "data/eval_results/Partially_Hybrid_PQC_Auth_eval_summary.md",
+      "summary": "Markdown summary of the automated RAGAS evaluation presenting mode comparisons, deltas vs dense_only, per-question-type breakdowns, and lowest-scoring diagnostic samples.",
+      "type": "document"
+    },
+    {
+      "id": "config:.ua/tmp/ua-scan-files.json",
+      "name": "ua-scan-files.json",
+      "filePath": ".ua/tmp/ua-scan-files.json",
+      "summary": "Temporary project scanner output listing discovered repository files, language classifications, line counts, and complexity statistics.",
+      "type": "config"
+    },
+    {
+      "id": "file:data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl",
+      "name": "Partially_Hybrid_PQC_Auth_qa.jsonl",
+      "filePath": "data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl",
+      "summary": "JSONL evaluation dataset containing 12 synthetic question-answering samples with reference contexts and page citations generated from Partially_Hybrid_PQC_Auth.pdf.",
+      "type": "file"
+    },
+    {
+      "id": "config:data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.meta.json",
+      "name": "Partially_Hybrid_PQC_Auth_qa.meta.json",
+      "filePath": "data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.meta.json",
+      "summary": "Metadata manifest recording generation parameters, seed, chunking settings, and model details for the Partially_Hybrid_PQC_Auth_qa.jsonl evaluation dataset.",
+      "type": "config"
+    },
+    {
+      "id": "file:mcp_config.json.example",
+      "name": "mcp_config.json.example",
+      "filePath": "mcp_config.json.example",
+      "summary": "Example MCP client configuration template defining how to launch the vidya-docs FastMCP server via src/mcp_server.py with GEMINI_API_KEY.",
+      "type": "file"
+    },
+    {
+      "id": "file:src/__init__.py",
+      "name": "__init__.py",
+      "filePath": "src/__init__.py",
+      "summary": "Root package marker for the src module defining the Vidya package docstring and __version__ (1.0.0).",
+      "type": "file"
+    }
+  ],
+  "layers": [
+    {
+      "id": "layer:interface",
+      "name": "Application Interfaces",
+      "description": "Streamlit web UI and FastMCP agent server exposing Vidya's document indexing and grounded RAG capabilities to users and external AI clients."
+    },
+    {
+      "id": "layer:service",
+      "name": "Core RAG & Ingestion",
+      "description": "Core PDF chunking, Gemini embedding, ChromaDB persistence, hybrid dense-plus-BM25 retrieval, FlashRank reranking, and zero-hallucination synthesis pipeline."
+    },
+    {
+      "id": "layer:evaluation",
+      "name": "Evaluation & Benchmarking",
+      "description": "Automated RAGAS evaluation suite, synthetic QA dataset generator, and regression benchmark gate for validating retrieval modes."
+    },
+    {
+      "id": "layer:test",
+      "name": "Tests & Diagnostics",
+      "description": "Offline unit and sanity test suites for RAG and evaluation modules along with Gemini API quota diagnostics."
+    },
+    {
+      "id": "layer:data",
+      "name": "Evaluation Datasets & Reports",
+      "description": "Persisted synthetic QA datasets, metadata manifests, and RAGAS evaluation and regression benchmark reports."
+    },
+    {
+      "id": "layer:config",
+      "name": "Configuration & CI/CD",
+      "description": "Centralized runtime settings, environment and MCP templates, pinned dependencies, GitHub Actions CI workflow, and repository tooling artifacts."
+    },
+    {
+      "id": "layer:documentation",
+      "name": "Documentation & Governance",
+      "description": "Project documentation, software requirements specification, release changelog, AI engineering constraints, and AGPL license."
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/config.py",
+      "target": "function:src/config.py:get_active_api_key",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/config.py",
+      "target": "function:src/config.py:get_active_api_key",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/config.py",
+      "target": "function:src/config.py:is_api_key_configured",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/config.py",
+      "target": "function:src/config.py:is_api_key_configured",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_benchmark.py",
+      "target": "class:src/eval_benchmark.py:BenchmarkCheckRecord",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_benchmark.py",
+      "target": "class:src/eval_benchmark.py:BenchmarkCheckRecord",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_benchmark.py",
+      "target": "class:src/eval_benchmark.py:BenchmarkReport",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_benchmark.py",
+      "target": "class:src/eval_benchmark.py:BenchmarkReport",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_benchmark.py",
+      "target": "function:src/eval_benchmark.py:load_eval_report",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_benchmark.py",
+      "target": "function:src/eval_benchmark.py:load_eval_report",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_benchmark.py",
+      "target": "function:src/eval_benchmark.py:load_thresholds_override",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_benchmark.py",
+      "target": "function:src/eval_benchmark.py:load_thresholds_override",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_benchmark.py",
+      "target": "function:src/eval_benchmark.py:_parse_modes_arg",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_benchmark.py",
+      "target": "function:src/eval_benchmark.py:_parse_modes_arg",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_benchmark.py",
+      "target": "function:src/eval_benchmark.py:_validate_gate_bounds",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_benchmark.py",
+      "target": "function:src/eval_benchmark.py:_validate_gate_bounds",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_benchmark.py",
+      "target": "function:src/eval_benchmark.py:evaluate_benchmark",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_benchmark.py",
+      "target": "function:src/eval_benchmark.py:evaluate_benchmark",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_benchmark.py",
+      "target": "function:src/eval_benchmark.py:render_benchmark_markdown",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_benchmark.py",
+      "target": "function:src/eval_benchmark.py:render_benchmark_markdown",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_benchmark.py",
+      "target": "function:src/eval_benchmark.py:save_benchmark_report",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_benchmark.py",
+      "target": "function:src/eval_benchmark.py:save_benchmark_report",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_benchmark.py",
+      "target": "function:src/eval_benchmark.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_benchmark.py",
+      "target": "function:src/eval_benchmark.py:main",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "class:src/eval_dataset.py:GeneratedQAItem",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "class:src/eval_dataset.py:GeneratedQAItem",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "class:src/eval_dataset.py:QASampleRecord",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "class:src/eval_dataset.py:QASampleRecord",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "function:src/eval_dataset.py:_ensure_active_api_key",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "function:src/eval_dataset.py:_ensure_active_api_key",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "function:src/eval_dataset.py:_to_repo_posix_path",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "function:src/eval_dataset.py:_to_repo_posix_path",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "function:src/eval_dataset.py:_is_low_signal_chunk",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "function:src/eval_dataset.py:_is_low_signal_chunk",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "function:src/eval_dataset.py:load_and_prepare_chunks",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "function:src/eval_dataset.py:load_and_prepare_chunks",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "function:src/eval_dataset.py:_is_proximate_window",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "function:src/eval_dataset.py:_is_proximate_window",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "function:src/eval_dataset.py:_select_multi_context_positions",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "function:src/eval_dataset.py:_select_multi_context_positions",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "function:src/eval_dataset.py:sample_chunk_groups",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "function:src/eval_dataset.py:sample_chunk_groups",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "function:src/eval_dataset.py:_build_qa_prompt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "function:src/eval_dataset.py:_build_qa_prompt",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "function:src/eval_dataset.py:_validate_generated_qa_item",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "function:src/eval_dataset.py:_validate_generated_qa_item",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "function:src/eval_dataset.py:_invoke_structured_with_resilience",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "function:src/eval_dataset.py:_invoke_structured_with_resilience",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "function:src/eval_dataset.py:generate_eval_dataset",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "function:src/eval_dataset.py:generate_eval_dataset",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "function:src/eval_dataset.py:_atomic_write_text",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "function:src/eval_dataset.py:_atomic_write_text",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "function:src/eval_dataset.py:save_qa_dataset",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "function:src/eval_dataset.py:save_qa_dataset",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "function:src/eval_dataset.py:load_qa_dataset",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "function:src/eval_dataset.py:load_qa_dataset",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "function:src/eval_dataset.py:to_ragas_records",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "function:src/eval_dataset.py:to_ragas_records",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "function:src/eval_dataset.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "function:src/eval_dataset.py:main",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "class:src/eval_scoring.py:RetrievedChunkLineage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "class:src/eval_scoring.py:RetrievedChunkLineage",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "class:src/eval_scoring.py:SampleScoreRecord",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "class:src/eval_scoring.py:SampleScoreRecord",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "class:src/eval_scoring.py:MetricAggregateStats",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "class:src/eval_scoring.py:MetricAggregateStats",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "class:src/eval_scoring.py:ModeAggregateSummary",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "class:src/eval_scoring.py:ModeAggregateSummary",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "class:src/eval_scoring.py:EvalReport",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "class:src/eval_scoring.py:EvalReport",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:_ensure_active_api_key",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:_ensure_active_api_key",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:_sanitize_score",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:_sanitize_score",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:_redact_secrets",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:_redact_secrets",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:_invoke_with_resilience",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:_invoke_with_resilience",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:_to_repo_posix_path",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:_to_repo_posix_path",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:ensure_eval_vectorstore",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:ensure_eval_vectorstore",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:_build_ragas_metrics",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:_build_ragas_metrics",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:_compute_metric_stats",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:_compute_metric_stats",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:aggregate_eval_results",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:aggregate_eval_results",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:_extract_metric_score",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:_extract_metric_score",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:score_retrieval_mode",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:score_retrieval_mode",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:render_eval_markdown",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:render_eval_markdown",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:save_eval_report",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:save_eval_report",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:_load_dataset_manifest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:_load_dataset_manifest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:_resolve_source_pdf",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:_resolve_source_pdf",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:_compute_deltas_vs_dense_only",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:_compute_deltas_vs_dense_only",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:_count_valid_scores",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:_count_valid_scores",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:run_evaluation",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:run_evaluation",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:_parse_modes_arg",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:_parse_modes_arg",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "function:src/eval_scoring.py:main",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eval_benchmark.py",
+      "target": "file:src/config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/eval_benchmark.py",
+      "target": "file:src/eval_dataset.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/eval_benchmark.py",
+      "target": "file:src/eval_scoring.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "file:src/chain.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "file:src/config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "file:src/ingestion.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "file:src/chain.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "file:src/config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "file:src/eval_dataset.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "file:src/ingestion.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "function:src/eval_benchmark.py:evaluate_benchmark",
+      "target": "function:src/eval_scoring.py:_sanitize_score",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/eval_benchmark.py:evaluate_benchmark",
+      "target": "function:src/eval_dataset.py:_to_repo_posix_path",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/eval_benchmark.py:save_benchmark_report",
+      "target": "function:src/eval_dataset.py:_atomic_write_text",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/eval_benchmark.py:main",
+      "target": "function:src/config.py:is_api_key_configured",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/eval_benchmark.py:main",
+      "target": "function:src/eval_scoring.py:run_evaluation",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/eval_benchmark.py:main",
+      "target": "function:src/eval_scoring.py:_redact_secrets",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/eval_dataset.py:_ensure_active_api_key",
+      "target": "function:src/config.py:is_api_key_configured",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/eval_dataset.py:load_and_prepare_chunks",
+      "target": "function:src/ingestion.py:load_pdf",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/eval_dataset.py:load_and_prepare_chunks",
+      "target": "function:src/ingestion.py:chunk_documents",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/eval_dataset.py:_invoke_structured_with_resilience",
+      "target": "function:src/chain.py:get_llm",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/eval_scoring.py:_ensure_active_api_key",
+      "target": "function:src/config.py:is_api_key_configured",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/eval_scoring.py:_ensure_active_api_key",
+      "target": "function:src/config.py:get_active_api_key",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/eval_scoring.py:ensure_eval_vectorstore",
+      "target": "function:src/ingestion.py:get_vectorstore",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/eval_scoring.py:ensure_eval_vectorstore",
+      "target": "function:src/ingestion.py:load_pdf",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/eval_scoring.py:ensure_eval_vectorstore",
+      "target": "function:src/ingestion.py:chunk_documents",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/eval_scoring.py:ensure_eval_vectorstore",
+      "target": "function:src/ingestion.py:create_or_update_vectorstore",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/eval_scoring.py:ensure_eval_vectorstore",
+      "target": "function:src/eval_dataset.py:_atomic_write_text",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/eval_scoring.py:score_retrieval_mode",
+      "target": "function:src/chain.py:build_rag_chain",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/eval_scoring.py:score_retrieval_mode",
+      "target": "function:src/ingestion.py:get_embeddings",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/eval_scoring.py:score_retrieval_mode",
+      "target": "function:src/chain.py:get_llm",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/eval_scoring.py:save_eval_report",
+      "target": "function:src/eval_dataset.py:_atomic_write_text",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/eval_scoring.py:run_evaluation",
+      "target": "function:src/eval_dataset.py:load_qa_dataset",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/config.py",
+      "target": "file:tests/test_eval_benchmark.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:src/config.py",
+      "target": "file:tests/test_eval_dataset.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:src/config.py",
+      "target": "file:tests/test_eval_scoring.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:src/eval_benchmark.py",
+      "target": "file:tests/test_eval_benchmark.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "file:tests/test_eval_dataset.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:src/eval_dataset.py",
+      "target": "file:tests/test_eval_scoring.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "file:tests/test_eval_benchmark.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:src/eval_scoring.py",
+      "target": "file:tests/test_eval_scoring.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/check_gemini_quota.py",
+      "target": "function:tests/check_gemini_quota.py:_format_rate_error",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/check_gemini_quota.py",
+      "target": "function:tests/check_gemini_quota.py:_format_rate_error",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/check_gemini_quota.py",
+      "target": "function:tests/check_gemini_quota.py:check_models_and_quotas",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/check_gemini_quota.py",
+      "target": "function:tests/check_gemini_quota.py:check_models_and_quotas",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_benchmark.py",
+      "target": "function:tests/test_eval_benchmark.py:test_config_constants",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_benchmark.py",
+      "target": "function:tests/test_eval_benchmark.py:test_config_constants",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_benchmark.py",
+      "target": "function:tests/test_eval_benchmark.py:test_tracer_baseline_passes",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_benchmark.py",
+      "target": "function:tests/test_eval_benchmark.py:test_tracer_baseline_passes",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_benchmark.py",
+      "target": "function:tests/test_eval_benchmark.py:test_tracer_regression_fails",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_benchmark.py",
+      "target": "function:tests/test_eval_benchmark.py:test_tracer_regression_fails",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_benchmark.py",
+      "target": "function:tests/test_eval_benchmark.py:test_thresholds_override_and_validation",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_benchmark.py",
+      "target": "function:tests/test_eval_benchmark.py:test_thresholds_override_and_validation",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_benchmark.py",
+      "target": "function:tests/test_eval_benchmark.py:test_modes_filtering_and_unknown_mode",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_benchmark.py",
+      "target": "function:tests/test_eval_benchmark.py:test_modes_filtering_and_unknown_mode",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_benchmark.py",
+      "target": "function:tests/test_eval_benchmark.py:test_relative_drop_regression_fails",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_benchmark.py",
+      "target": "function:tests/test_eval_benchmark.py:test_relative_drop_regression_fails",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_benchmark.py",
+      "target": "function:tests/test_eval_benchmark.py:test_valid_ratio_gating",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_benchmark.py",
+      "target": "function:tests/test_eval_benchmark.py:test_valid_ratio_gating",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_benchmark.py",
+      "target": "function:tests/test_eval_benchmark.py:test_cli_bounds_and_floor_only_baseline",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_benchmark.py",
+      "target": "function:tests/test_eval_benchmark.py:test_cli_bounds_and_floor_only_baseline",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_benchmark.py",
+      "target": "function:tests/test_eval_benchmark.py:test_live_gating_and_secret_redaction",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_benchmark.py",
+      "target": "function:tests/test_eval_benchmark.py:test_live_gating_and_secret_redaction",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_benchmark.py",
+      "target": "function:tests/test_eval_benchmark.py:test_ci_workflow_yaml",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_benchmark.py",
+      "target": "function:tests/test_eval_benchmark.py:test_ci_workflow_yaml",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_dataset.py",
+      "target": "class:tests/test_eval_dataset.py:_MockStructuredRunnable",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_dataset.py",
+      "target": "class:tests/test_eval_dataset.py:_MockStructuredRunnable",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_dataset.py",
+      "target": "class:tests/test_eval_dataset.py:_MockStructuredLLM",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_dataset.py",
+      "target": "class:tests/test_eval_dataset.py:_MockStructuredLLM",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_dataset.py",
+      "target": "function:tests/test_eval_dataset.py:_make_sample_corpus",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_dataset.py",
+      "target": "function:tests/test_eval_dataset.py:_make_sample_corpus",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_dataset.py",
+      "target": "function:tests/test_eval_dataset.py:test_config_eval_defaults",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_dataset.py",
+      "target": "function:tests/test_eval_dataset.py:test_config_eval_defaults",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_dataset.py",
+      "target": "function:tests/test_eval_dataset.py:test_missing_api_key_raises_without_llm",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_dataset.py",
+      "target": "function:tests/test_eval_dataset.py:test_missing_api_key_raises_without_llm",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_dataset.py",
+      "target": "function:tests/test_eval_dataset.py:test_single_hop_tracer_end_to_end_and_jsonl_roundtrip",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_dataset.py",
+      "target": "function:tests/test_eval_dataset.py:test_single_hop_tracer_end_to_end_and_jsonl_roundtrip",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_dataset.py",
+      "target": "function:tests/test_eval_dataset.py:test_ragas_projection_strips_extra_fields",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_dataset.py",
+      "target": "function:tests/test_eval_dataset.py:test_ragas_projection_strips_extra_fields",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_dataset.py",
+      "target": "function:tests/test_eval_dataset.py:test_stratified_sampling_determinism_and_multicontext",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_dataset.py",
+      "target": "function:tests/test_eval_dataset.py:test_stratified_sampling_determinism_and_multicontext",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_dataset.py",
+      "target": "function:tests/test_eval_dataset.py:test_low_signal_filtering_and_empty_single_chunk_guards",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_dataset.py",
+      "target": "function:tests/test_eval_dataset.py:test_low_signal_filtering_and_empty_single_chunk_guards",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_dataset.py",
+      "target": "function:tests/test_eval_dataset.py:test_resilient_invocation_retry_and_perday_model_fallback",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_dataset.py",
+      "target": "function:tests/test_eval_dataset.py:test_resilient_invocation_retry_and_perday_model_fallback",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_dataset.py",
+      "target": "function:tests/test_eval_dataset.py:test_idempotency_atomic_write_utf8_and_secret_hygiene",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_dataset.py",
+      "target": "function:tests/test_eval_dataset.py:test_idempotency_atomic_write_utf8_and_secret_hygiene",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_dataset.py",
+      "target": "function:tests/test_eval_dataset.py:test_multicontext_proximity_never_bridges_bibliography_gaps",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_dataset.py",
+      "target": "function:tests/test_eval_dataset.py:test_multicontext_proximity_never_bridges_bibliography_gaps",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_scoring.py",
+      "target": "class:tests/test_eval_scoring.py:_MockRAGChain",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_scoring.py",
+      "target": "class:tests/test_eval_scoring.py:_MockRAGChain",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_scoring.py",
+      "target": "class:tests/test_eval_scoring.py:_MockEvaluateResult",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_scoring.py",
+      "target": "class:tests/test_eval_scoring.py:_MockEvaluateResult",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_scoring.py",
+      "target": "class:tests/test_eval_scoring.py:_MockVectorStore",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_scoring.py",
+      "target": "class:tests/test_eval_scoring.py:_MockVectorStore",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_scoring.py",
+      "target": "function:tests/test_eval_scoring.py:test_config_and_gitignore",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_scoring.py",
+      "target": "function:tests/test_eval_scoring.py:test_config_and_gitignore",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_scoring.py",
+      "target": "function:tests/test_eval_scoring.py:test_preflight_api_key_gate",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_scoring.py",
+      "target": "function:tests/test_eval_scoring.py:test_preflight_api_key_gate",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_scoring.py",
+      "target": "function:tests/test_eval_scoring.py:test_tracer_end_to_end_single_mode",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_scoring.py",
+      "target": "function:tests/test_eval_scoring.py:test_tracer_end_to_end_single_mode",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_scoring.py",
+      "target": "function:tests/test_eval_scoring.py:test_ragas_imports_and_metric_names",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_scoring.py",
+      "target": "function:tests/test_eval_scoring.py:test_ragas_imports_and_metric_names",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_scoring.py",
+      "target": "function:tests/test_eval_scoring.py:_make_sample_records",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_scoring.py",
+      "target": "function:tests/test_eval_scoring.py:_make_sample_records",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_scoring.py",
+      "target": "function:tests/test_eval_scoring.py:test_three_mode_comparison_and_aggregations",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_scoring.py",
+      "target": "function:tests/test_eval_scoring.py:test_three_mode_comparison_and_aggregations",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_scoring.py",
+      "target": "function:tests/test_eval_scoring.py:test_nan_and_midrun_failure_resilience",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_scoring.py",
+      "target": "function:tests/test_eval_scoring.py:test_nan_and_midrun_failure_resilience",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_scoring.py",
+      "target": "function:tests/test_eval_scoring.py:test_rate_limit_retry_and_perday_model_fallback",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_scoring.py",
+      "target": "function:tests/test_eval_scoring.py:test_rate_limit_retry_and_perday_model_fallback",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_scoring.py",
+      "target": "function:tests/test_eval_scoring.py:test_eval_vectorstore_cache_and_rebuild",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_scoring.py",
+      "target": "function:tests/test_eval_scoring.py:test_eval_vectorstore_cache_and_rebuild",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_eval_scoring.py",
+      "target": "function:tests/test_eval_scoring.py:test_cli_flags_and_meta_manifest",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_eval_scoring.py",
+      "target": "function:tests/test_eval_scoring.py:test_cli_flags_and_meta_manifest",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/check_gemini_quota.py",
+      "target": "file:src/config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_eval_benchmark.py",
+      "target": "file:src/config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_eval_benchmark.py",
+      "target": "file:src/eval_benchmark.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_eval_benchmark.py",
+      "target": "file:src/eval_scoring.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_eval_dataset.py",
+      "target": "file:src/config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_eval_dataset.py",
+      "target": "file:src/eval_dataset.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_eval_scoring.py",
+      "target": "file:src/config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_eval_scoring.py",
+      "target": "file:src/eval_dataset.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_eval_scoring.py",
+      "target": "file:src/eval_scoring.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "function:tests/check_gemini_quota.py:check_models_and_quotas",
+      "target": "function:src/config.py:is_api_key_configured",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:tests/check_gemini_quota.py:check_models_and_quotas",
+      "target": "function:src/config.py:get_active_api_key",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "file:src/chain.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app.py",
+      "target": "file:src/config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app.py",
+      "target": "file:src/ingestion.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:render_source_chunks",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:app.py:render_source_chunks",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:src/chain.py:build_rag_chain",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:src/ingestion.py:load_pdf",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:src/ingestion.py:chunk_documents",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:src/ingestion.py:create_or_update_vectorstore",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:src/ingestion.py:clear_vectorstore",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:src/config.py:is_api_key_configured",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:app.py",
+      "target": "function:src/config.py:get_active_api_key",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/chain.py",
+      "target": "file:src/config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/chain.py",
+      "target": "file:src/ingestion.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/chain.py",
+      "target": "function:src/chain.py:get_llm",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/chain.py",
+      "target": "function:src/chain.py:build_hybrid_retriever",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/chain.py",
+      "target": "function:src/chain.py:build_rag_chain",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/chain.py",
+      "target": "function:src/chain.py:get_llm",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/chain.py",
+      "target": "function:src/chain.py:build_hybrid_retriever",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/chain.py",
+      "target": "function:src/chain.py:build_rag_chain",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/chain.py:get_llm",
+      "target": "function:src/config.py:get_active_api_key",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/chain.py:build_hybrid_retriever",
+      "target": "function:src/ingestion.py:get_all_documents_from_vectorstore",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/chain.py:build_rag_chain",
+      "target": "function:src/chain.py:get_llm",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/chain.py:build_rag_chain",
+      "target": "function:src/chain.py:build_hybrid_retriever",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "file:src/config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "class:src/ingestion.py:_ResilientGoogleEmbeddings",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "function:src/ingestion.py:load_pdf",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "function:src/ingestion.py:chunk_documents",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "function:src/ingestion.py:get_embeddings",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "function:src/ingestion.py:_clear_collection_entries",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "function:src/ingestion.py:create_or_update_vectorstore",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "function:src/ingestion.py:get_vectorstore",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "function:src/ingestion.py:get_all_documents_from_vectorstore",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "function:src/ingestion.py:clear_vectorstore",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "class:src/ingestion.py:_ResilientGoogleEmbeddings",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "function:src/ingestion.py:load_pdf",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "function:src/ingestion.py:chunk_documents",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "function:src/ingestion.py:get_embeddings",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "function:src/ingestion.py:_clear_collection_entries",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "function:src/ingestion.py:create_or_update_vectorstore",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "function:src/ingestion.py:get_vectorstore",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "function:src/ingestion.py:get_all_documents_from_vectorstore",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "function:src/ingestion.py:clear_vectorstore",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/ingestion.py:get_embeddings",
+      "target": "function:src/config.py:get_active_api_key",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/ingestion.py:get_embeddings",
+      "target": "class:src/ingestion.py:_ResilientGoogleEmbeddings",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/ingestion.py:_clear_collection_entries",
+      "target": "function:src/ingestion.py:clear_vectorstore",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/ingestion.py:create_or_update_vectorstore",
+      "target": "function:src/ingestion.py:get_embeddings",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/ingestion.py:create_or_update_vectorstore",
+      "target": "function:src/ingestion.py:_clear_collection_entries",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/ingestion.py:get_vectorstore",
+      "target": "function:src/ingestion.py:get_embeddings",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/mcp_server.py",
+      "target": "file:src/chain.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/mcp_server.py",
+      "target": "file:src/config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/mcp_server.py",
+      "target": "file:src/ingestion.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/mcp_server.py",
+      "target": "function:src/mcp_server.py:_ensure_active_api_key",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/mcp_server.py",
+      "target": "function:src/mcp_server.py:search_documents",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/mcp_server.py",
+      "target": "function:src/mcp_server.py:list_indexed_documents",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/mcp_server.py",
+      "target": "function:src/mcp_server.py:_ensure_active_api_key",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/mcp_server.py",
+      "target": "function:src/mcp_server.py:search_documents",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/mcp_server.py",
+      "target": "function:src/mcp_server.py:list_indexed_documents",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/mcp_server.py:_ensure_active_api_key",
+      "target": "function:src/config.py:is_api_key_configured",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/mcp_server.py:search_documents",
+      "target": "function:src/mcp_server.py:_ensure_active_api_key",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/mcp_server.py:search_documents",
+      "target": "function:src/ingestion.py:get_vectorstore",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/mcp_server.py:search_documents",
+      "target": "function:src/chain.py:build_hybrid_retriever",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/mcp_server.py:list_indexed_documents",
+      "target": "function:src/mcp_server.py:_ensure_active_api_key",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/mcp_server.py:list_indexed_documents",
+      "target": "function:src/ingestion.py:get_vectorstore",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_sanity.py",
+      "target": "file:src/chain.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_sanity.py",
+      "target": "file:src/config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_sanity.py",
+      "target": "file:src/ingestion.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_sanity.py",
+      "target": "function:tests/test_sanity.py:test_chunking_and_metadata",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_sanity.py",
+      "target": "function:tests/test_sanity.py:test_prompts",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_sanity.py",
+      "target": "function:tests/test_sanity.py:test_imports",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_sanity.py",
+      "target": "function:tests/test_sanity.py:test_mcp_server",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_sanity.py",
+      "target": "function:tests/test_sanity.py:test_hybrid_retriever_rrf",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_sanity.py",
+      "target": "function:tests/test_sanity.py:test_chunking_and_metadata",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_sanity.py",
+      "target": "function:tests/test_sanity.py:test_prompts",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_sanity.py",
+      "target": "function:tests/test_sanity.py:test_imports",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_sanity.py",
+      "target": "function:tests/test_sanity.py:test_mcp_server",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_sanity.py",
+      "target": "function:tests/test_sanity.py:test_hybrid_retriever_rrf",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:tests/test_sanity.py:test_chunking_and_metadata",
+      "target": "function:src/ingestion.py:chunk_documents",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:tests/test_sanity.py:test_mcp_server",
+      "target": "function:src/mcp_server.py:list_indexed_documents",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:tests/test_sanity.py:test_hybrid_retriever_rrf",
+      "target": "function:src/chain.py:build_hybrid_retriever",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/ingestion.py",
+      "target": "file:tests/test_sanity.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:src/chain.py",
+      "target": "file:tests/test_sanity.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:src/mcp_server.py",
+      "target": "file:tests/test_sanity.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:src/config.py",
+      "target": "file:tests/test_sanity.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:.env.example",
+      "target": "file:src/config.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:app.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:src/eval_benchmark.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:src/mcp_server.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:SRS.md",
+      "target": "file:app.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:SRS.md",
+      "target": "file:src/config.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:SRS.md",
+      "target": "file:src/ingestion.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:SRS.md",
+      "target": "file:src/chain.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:SRS.md",
+      "target": "file:src/mcp_server.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:SRS.md",
+      "target": "file:src/eval_dataset.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:SRS.md",
+      "target": "file:src/eval_scoring.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:SRS.md",
+      "target": "file:src/eval_benchmark.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:SRS.md",
+      "target": "document:CHANGELOG.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:GEMINI.md",
+      "target": "document:CHANGELOG.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:GEMINI.md",
+      "target": "document:SRS.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:GEMINI.md",
+      "target": "file:app.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:GEMINI.md",
+      "target": "file:src/config.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:requirements.txt",
+      "target": "file:app.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json",
+      "target": "config:data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "document:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_summary.md",
+      "target": "config:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_summary.md",
+      "target": "config:data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:data/eval_results/Partially_Hybrid_PQC_Auth_eval_summary.md",
+      "target": "config:data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.meta.json",
+      "target": "file:data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

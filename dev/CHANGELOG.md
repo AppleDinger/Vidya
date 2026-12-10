@@ -4,11 +4,11 @@ All notable changes to **Vidya** are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-> **GSD Sync Policy:** This changelog and [SRS.md](SRS.md) are updated at the completion of every GSD phase and milestone (enforced via `GEMINI.md` and `.planning/PROJECT.md`).
+> **GSD Sync Policy & Naming:** This changelog and [SRS.md](SRS.md) are updated at every GSD phase and milestone (see `../GEMINI.md`). Each **Milestone (`v0.X.Y`)** groups one or more **Phases** (e.g., `v0.4.0` = Phase 1; `v0.5.0` = Phases 2–4).
 
 ---
 
-## [Unreleased] — v0.5.0 RAGAS Automated Evaluation Pipeline
+## [Unreleased] — v0.5.0 (Phases 2–4: RAGAS Automated Evaluation Pipeline)
 
 ### Phase 4: Regression Benchmarking — 2026-12-08
 *(Requirements `EVAL-05`, `EVAL-06`)*
@@ -55,7 +55,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
-## [0.4.0] — 2026-11-30
+## [0.4.0] (Phase 1: Hybrid Search & Retrieval Augmentation) — 2026-11-30
 
 ### Added
 - **Hybrid Lexical + Semantic Retrieval (`src/chain.py`)**: Implemented `build_hybrid_retriever()` combining dense `ChromaDB` vector similarity with sparse `BM25Retriever` (`rank_bm25`) using **Reciprocal Rank Fusion (RRF)** via `EnsembleRetriever`.

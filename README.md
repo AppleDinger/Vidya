@@ -157,8 +157,11 @@ Vidya/
 │   └── workflows/
 │       └── eval_ci.yml       # Offline CI (push/PR) + manual live workflow_dispatch
 ├── AGENTS.md                 # Agentic operating guidelines & architectural boundaries
-├── CHANGELOG.md              # Keep a Changelog per-phase & milestone history
-├── SRS.md                    # Software Requirements Specification & milestone roadmap
+├── dev/
+│   ├── CHANGELOG.md          # Keep a Changelog per-phase & milestone history
+│   ├── SRS.md                # Software Requirements Specification & milestone roadmap
+│   ├── UI_RULES.md           # UI/UX design system & styling guidelines
+│   └── repomix-output.xml    # Packed repository context snapshot
 ├── README.md                 # System documentation & architectural spec
 ├── app.py                    # Streamlit frontend with hybrid controls & chunk inspector
 ├── mcp_config.json.example   # Example MCP client configuration for Cursor / Claude Desktop
@@ -190,7 +193,7 @@ Vidya/
 
 ## 📊 Evaluation & Regression Benchmarking
 
-Vidya includes an automated RAGAS evaluation and regression-gating pipeline (`v0.5.0`) to prevent retrieval or grounding degradation across chunking, prompt, or model changes.
+Vidya includes an automated RAGAS evaluation and regression-gating pipeline (`v0.5.0`, Phases 2–4) to prevent retrieval or grounding degradation across chunking, prompt, or model changes.
 
 ### Threshold & Regression Policy (`src/config.py`)
 - **Calibrated Per-Mode Floors (`DEFAULT_EVAL_THRESHOLDS`):**
@@ -199,7 +202,7 @@ Vidya includes an automated RAGAS evaluation and regression-gating pipeline (`v0
   - `hybrid_reranked`: `faithfulness >= 0.90`, `answer_relevancy >= 0.80`, `context_recall >= 0.85`, `context_precision >= 0.70`
 - **Relative Regression Guard (`DEFAULT_EVAL_MAX_REGRESSION_DELTA = 0.05`):** When comparing against a baseline `EvalReport`, any drop exceeding `0.05` (`delta < -0.05`) fails the gate even if the absolute floor is met.
 - **Metric Validity Ratio (`DEFAULT_EVAL_MIN_VALID_RATIO = 0.75`):** Each metric must have `valid_count / (valid_count + failed_count) >= 0.75` and a non-null `mean` so transient single-sample API skips do not mask systemic failures.
-- **Tracked PQC Baseline:** `data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json` and `Partially_Hybrid_PQC_Auth_benchmark_summary.md` record a **PASS** (`12/12` checks) against the Phase 3 PQC baseline.
+- **Tracked PQC Baseline:** `data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json` and `Partially_Hybrid_PQC_Auth_benchmark_summary.md` record a **PASS** (`12/12` checks) against the `v0.5.0` (Phase 3) PQC baseline.
 
 ### CLI Usage (`src/eval_benchmark.py`)
 

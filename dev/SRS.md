@@ -91,10 +91,10 @@ Vidya enforces strict separation of concerns across its Python modules:
 | Milestone | Scope / Phase | Status | Target / Completed |
 |---|---|---|---|
 | `v0.1.0` – `v0.3.0` | Core RAG Pipeline, Streamlit UI, FastMCP Server, Google Gemini Migration | Shipped | 2026-10-24 – 2026-10-25 |
-| `v0.4.0` | **Phase 1:** Hybrid Search (BM25 + RRF), FlashRank Reranking, Gemini 2.5 Migration | Shipped | 2026-11-30 |
-| `v0.5.0` | **Phase 2:** Synthetic QA Dataset Generation (`EVAL-01`, `EVAL-02`) | Complete | 2026-12-07 |
-| `v0.5.0` | **Phase 3:** Automated Scoring Suite (`EVAL-03`, `EVAL-04`) | Complete | 2026-12-07 |
-| `v0.5.0` | **Phase 4:** Regression Benchmarking (`EVAL-05`, `EVAL-06`) | Complete | 2026-12-08 |
+| `v0.4.0` (Phase 1) | Hybrid Search (BM25 + RRF), FlashRank Reranking, Gemini 2.5 Migration | Shipped | 2026-11-30 |
+| `v0.5.0` (Phase 2) | Synthetic QA Dataset Generation (`EVAL-01`, `EVAL-02`) | Complete | 2026-12-07 |
+| `v0.5.0` (Phase 3) | Automated Scoring Suite (`EVAL-03`, `EVAL-04`) | Complete | 2026-12-07 |
+| `v0.5.0` (Phase 4) | Regression Benchmarking (`EVAL-05`, `EVAL-06`) | Complete | 2026-12-08 |
 | `v0.6.0` | Cloud Deployment & Containerization (`DEPLOY-01`, `DEPLOY-02`) | Planned | Future |
 | `v0.7.0` | Portfolio Demonstration Asset (`PORT-01`, `PORT-02`) | Planned | Future |
 

@@ -1,0 +1,5192 @@
+{
+  "version": 1,
+  "baseCommit": "500b34134390a35f6b4266169d2946b4aa9673b9",
+  "headCommit": "2179856caa7105744f925cfd2f164cb17b82d933",
+  "files": [
+    {
+      "filePath": ".agents/.gsd-profile",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-advisor-researcher.compact.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-advisor-researcher.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-ai-researcher.compact.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-ai-researcher.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-assumptions-analyzer.compact.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-assumptions-analyzer.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-behavior-verifier.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-code-fixer.compact.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-code-fixer.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-code-reviewer.compact.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-code-reviewer.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-codebase-mapper.compact.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-codebase-mapper.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-debug-session-manager.compact.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-debug-session-manager.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-debugger.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-doc-classifier.compact.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-doc-classifier.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-doc-synthesizer.compact.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-doc-synthesizer.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-doc-verifier.compact.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-doc-verifier.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-doc-writer.compact.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-doc-writer.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-dom-verifier.compact.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-dom-verifier.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-domain-researcher.compact.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-domain-researcher.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-eval-auditor.compact.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-eval-auditor.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-eval-planner.compact.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-eval-planner.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-executor.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-framework-selector.compact.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-framework-selector.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-integration-checker.compact.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-integration-checker.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-intel-updater.compact.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-intel-updater.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-mempalace-curator.compact.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-mempalace-curator.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-nyquist-auditor.compact.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-nyquist-auditor.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-pattern-mapper.compact.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-pattern-mapper.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-phase-researcher.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-plan-checker.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-planner.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-project-researcher.compact.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-project-researcher.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-research-synthesizer.compact.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-research-synthesizer.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-roadmapper.compact.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-roadmapper.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-security-auditor.compact.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-security-auditor.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-ui-auditor.compact.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-ui-auditor.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-ui-checker.compact.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-ui-checker.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-ui-researcher.compact.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-ui-researcher.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-user-profiler.compact.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-user-profiler.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/agents/gsd-verifier.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/.gsd-runtime",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/VERSION",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/check-latest-version.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/ensure-runtime-build.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/gsd-tools.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/gsd_run",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/active-workstream-store.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/adapter-declarative.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/adapter-imperative.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/adr-parser.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/agent-command-router.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/agent-install-check.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/api-coverage.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/args-terminator.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/artifacts.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/assumption-delta.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/audit-command-router.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/audit.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/broken-windows.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/capability-activation.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/capability-command-router.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/capability-consent.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/capability-ledger.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/capability-lifecycle.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/capability-loader.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/capability-lock.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/capability-registry.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/capability-source.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/capability-state.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/capability-trust.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/capability-validator.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/capability-writer.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/check-auto-mode.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/check-command-router.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/cjs-command-router-adapter.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/claude-orchestration-command-router.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/claude-orchestration.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/cli-exit.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/cli-skew-check.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/cli-surface.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/clock.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/clusters.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/code-review-depth.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/code-review-flags.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/code-unit-cap.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/codex-agent-toml.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/command-aliases.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/command-arg-projection.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/command-roster.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/command-routing-hub.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/commands.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/commonjs-marker.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/complexity-trigger.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/config-file-read.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/config-loader.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/config-schema-defaults.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/config-schema.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/config-types.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/config-value-resolver.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/config.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/configuration.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/context-composer.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/context-predicates.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/context-utilization.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/core-utils.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/coverage.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/criterion-baseline.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/criterion-replay.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/decision-coverage-support.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/decisions.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/dispatch-isolation.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/docs.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/drift.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/edge-probe.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/embedding-adapter.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/estimate-cli.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/eval-command-router.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/eval.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/executor-type.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/exit-code-registry.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/external-descriptor-trust.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/external-job.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/fallow-runner.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/federated-config.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/file-overlap-partitioner.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/frontmatter-fence.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/frontmatter-splice.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/frontmatter.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/gap-checker.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/gate-api-coverage-verify-pre.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/gate-args.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/gate-codebase-drift.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/gate-config.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/gate-context-drift.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/gate-decision-coverage-plan.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/gate-decision-coverage-verify.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/gate-evaluation-scope.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/gate-evidence.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/gate-exit.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/gate-gap-analysis-plan-post.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/gate-phase-context.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/gate-predicate-evaluator.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/gate-predicate.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/gate-prohibition-enforcement.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/gate-schema-drift.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/gate-tdd-red-evidence.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/gate-tdd-review-checkpoint.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/gate-ui-plan.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/gate-ui-safety.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/gate-verdict.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/gate-verify-command-paths.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/gate-verify-failure-directions.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/git-base-branch.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/git-info-exclude.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/graphify-command-router.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/graphify.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/gsd-tool-dir.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/gsd2-import.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/handshake-serialized.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/health-diagnostic-rules/agent-install.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/health-diagnostic-rules/config-validation.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/health-diagnostic-rules/consistency.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/health-diagnostic-rules/context-bridge.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/health-diagnostic-rules/install-surface-shadowing.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/health-diagnostic-rules/milestone-archive-hygiene.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/health-diagnostic-rules/phase-structure.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/health-diagnostic-rules/project-skills-budget.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/health-diagnostic-rules/roadmap-disk-consistency.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/health-diagnostic-rules/root-existence.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/health-diagnostic-rules/state-consistency.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/health-diagnostic-rules/worktree-health.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/health-diagnostic-types.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/health-diagnostic.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/hook-bus.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/host-integration-adapters/cline-sdk-binding.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/host-integration-adapters/imperative-hook-bus.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/host-integration-sdk.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/host-integration.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/host-runtime-detection.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/http-body-cap.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/in-process-cli.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/init-command-router.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/init.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/install-effort-resolver.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/install-engine.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/install-fs-adapter.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/install-manifest-record.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/install-model-override-resolver.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/install-profiles.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/install-scope.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/install-shadow-report.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/installed-surface-resolver.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/installer-migration-authoring.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/installer-migration-report.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/installer-migrations.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/installer-migrations/000-first-time-baseline.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/installer-migrations/001-legacy-orphan-files.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/installer-migrations/002-codex-legacy-hooks-json.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/installer-migrations/003-rename-get-shit-done-to-gsd-core.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/installer-migrations/004-prune-stale-pristine-snapshots.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/installer-migrations/005-opencode-baseline-commands-dir.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/installer-migrations/006-pi-extension-cjs-to-js.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/installer-migrations/007-retire-config-root-commonjs-marker.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/installer-migrations/008-cursor-retire-commands-surface.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/installer-migrations/009-pi-retire-reserved-hooks-dir.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/installer-migrations/010-antigravity-retire-confighome-artifacts.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/installer-migrations/011-opencode-mcp-no-prompts.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/intel-command-router.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/intel.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/invocation-scope.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/io.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/jsonc-edit.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/learnings.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/legacy-cleanup.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/loop-host-contract.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/loop-resolver.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/markdown-line-diff.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/markdown-sectionizer.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/markdown-table.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/mcp-catalog.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/mcp-server.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/milestone-lock.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/milestone-release-map.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/milestone-release-tags.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/milestone.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/model-adapter.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/model-catalog.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/model-profiles.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/model-resolver.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/normalize-test-command.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/observability/event.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/observability/logger.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/observability/redaction.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/onboard-projection.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/opencode-mcp-entry.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/opencode-version.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/package-identity.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/package-legitimacy.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/pattern.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/phase-command-router.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/phase-entry-grammar.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/phase-estimation.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/phase-id-card.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/phase-id-display.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/phase-id.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/phase-lifecycle.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/phase-locator.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/phase-status.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/phase.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/phases-command-router.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/plan-dependency-graph.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/plan-document.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/plan-drift-guard.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/plan-scan.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/planning-command-router.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/planning-document.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/planning-inspect.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/planning-scope.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/planning-snapshot.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/planning-workspace.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/pr-branch-patterns.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/pristine-baseline.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/probe-core.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/profile-output.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/profile-pipeline-command-router.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/profile-pipeline.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/prohibition-enforcement.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/project-context.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/project-root.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/prompt-budget.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/quick-batch-command-router.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/quick-batch-dispatch.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/quick-batch.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/read-only-git-env.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/real-home-guard.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/refactor-trigger-command-router.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/report-parser.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/research-provider.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/research-store.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/resolution.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/retired-artifact-cleanup.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/review-lane-descriptor.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/review-lane-invocation.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/review-lane-runner.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/review-reviewer-selection.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/reviewer-step-dispatch.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/roadmap-command-router.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/roadmap-parser.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/roadmap-progress.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/roadmap-upgrade.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/roadmap.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/runtime-artifact-conversion.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/runtime-artifact-install-plan.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/runtime-artifact-layout.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/runtime-config-adapter-registry.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/runtime-homes.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/runtime-hooks-surface.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/runtime-identity.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/runtime-name-policy.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/runtime-slash.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/schema-detect.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/secrets.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/section-manifest.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/security.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/semver-compare.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/session-store.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/settings-jsonc.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/shell-command-projection.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/smart-entry.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/spec-section.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/stale-bake-guard.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/state-command-router.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/state-contract.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/state-document.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/state-io.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/state-md-schema.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/state-transition.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/state.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/surface.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/task-command-router.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/task-content-resolution.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/tdd-red-evidence.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/tdd-test-files.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/teams-status.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/template.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/text-lines.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/token-scanner.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/uat-predicate.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/uat.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/ui-consideration-probe.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/ui-frontend-evidence.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/ui-safety-gate.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/undo-commit-selection.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/unusable-input.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/update-context.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/user-artifact-staging.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/validate-command-router.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/validate.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/verification-command-router.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/verification.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/verify-command-grounding.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/verify-command-router.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/verify.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/workflow-fragments.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/workstream-inventory-builder.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/workstream-inventory.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/workstream-name-policy.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/workstream.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/worktree-base-ref.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/worktree-safety.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/lib/write-set.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/shared/config-defaults.manifest.json",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/shared/config-schema.manifest.json",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/shared/exit-codes.json",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/shared/exit-codes.sh",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/shared/model-catalog.json",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/shared/runtime-aliases.manifest.json",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/bin/verify-reapply-patches.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/contexts/dev.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/contexts/research.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/contexts/review.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/agent-contracts.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/agent-skills-bootstrap.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/ai-evals.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/ai-frameworks.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/api-coverage.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/artifact-types.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/autonomous-smart-discuss.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/autonomous-ui-design-contract.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/checkpoints.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/cicd-review-patterns.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/common-bug-patterns.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/compact-content-gate.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/context-budget.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/continuation-format.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/debugger-bug-taxonomy.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/debugger-fix-acceptance.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/debugger-philosophy.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/debugger-prevention.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/debugger-rca-branching.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/debugger-repro-hardening.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/debugger-sbfl.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/debugger-semantic-recall.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/debugger-techniques.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/decimal-phase-calculation.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/dispatch-isolation-gate.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/doc-conflict-engine.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/domain-probes.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/edge-probe-fixtures/01-round-half-even/expected-coverage.json",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/edge-probe-fixtures/01-round-half-even/requirements.json",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/edge-probe-fixtures/02-merge-intervals/expected-coverage.json",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/edge-probe-fixtures/02-merge-intervals/requirements.json",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/edge-probe-fixtures/03-truncate-graphemes/expected-coverage.json",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/edge-probe-fixtures/03-truncate-graphemes/requirements.json",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/edge-probe-fixtures/04-money-rounding/expected-coverage.json",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/edge-probe-fixtures/04-money-rounding/requirements.json",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/edge-probe-fixtures/05-list-dedupe/expected-coverage.json",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/edge-probe-fixtures/05-list-dedupe/requirements.json",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/edge-probe-fixtures/06-resolved-mixed/expected-coverage.json",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/edge-probe-fixtures/06-resolved-mixed/requirements.json",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/edge-probe-fixtures/06-resolved-mixed/resolutions.json",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/edge-probe.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/execute-mvp-tdd.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/execute-phase-between-wave-reset.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/execute-phase-context-guard.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/execute-phase-quota-recovery.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/execute-phase-requirement-revert.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/execute-phase-response-language.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/execute-phase-wave-guard.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/executor-examples.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/failing-direction.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/few-shot-examples/plan-checker.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/few-shot-examples/verifier.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/gate-prompts.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/gates.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/git-integration.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/git-planning-commit.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/gsd-run-resolver.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/honest-verifier.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/ios-scaffold.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/loop-hook-dispatch.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/mandatory-initial-read.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/model-profile-resolution.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/model-profiles.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/mvp-concepts.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/necessity-review.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/nyquist-compliance.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/offer-next.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/phase-argument-parsing.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/phase-id-convention.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/plan-checker-examples.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/planner-antipatterns.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/planner-chunked.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/planner-coupling.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/planner-failing-direction.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/planner-gap-closure.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/planner-graphify-auto-update.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/planner-guidance.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/planner-human-verify-mode.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/planner-interface-context.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/planner-load-graph-context.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/planner-mvp-mode.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/planner-preconditions.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/planner-quick-batch.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/planner-reversibility.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/planner-reviews.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/planner-revision.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/planner-source-audit.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/planner-verify-command-grounding.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/planner-verify-command-validation.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/planning-config.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/prohibition-probe-fixtures/01-streak-reminder/expected.json",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/prohibition-probe-fixtures/02-clean-utility/expected.json",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/prohibition-probe-fixtures/03-multi-prohibition/expected.json",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/prohibition-probe.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/project-skills-discovery.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/questioning.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/research-documentation-lookup.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/research-philosophy.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/research-verification-protocol.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/response-language-directive.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/reviewer-instances.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/revision-loop.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/runtime-aware-dispatch.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/scout-codebase.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/security-asvs-levels.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/skeleton-template.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/sketch-interactivity.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/sketch-theme-system.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/sketch-tooling.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/sketch-variant-patterns.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/specless-probe-fallback.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/spidr-splitting.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/tdd-gate-dispatch.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/tdd.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/thinking-models-debug.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/thinking-models-execution.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/thinking-models-planning.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/thinking-models-research.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/thinking-models-verification.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/thinking-partner.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/ui-brand.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/ui-consideration-probe.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/universal-anti-patterns.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/untrusted-input-boundary.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/user-profiling.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/user-story-template.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/verification-overrides.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/verification-patterns.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/verifier-evidence-gate.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/verifier-phase-gates.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/verifier-wiring-patterns.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/verify-command-path-resolvability.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/verify-mvp-mode.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/workstream-flag.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/worktree-branch-check.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/references/worktree-path-safety.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/AI-SPEC.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/DEBUG.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/README.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/SECURITY.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/UAT.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/UI-SPEC.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/VALIDATION.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/codebase/architecture.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/codebase/stack.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/config.json",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/context.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/continue-here.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/copilot-instructions.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/dev-preferences.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/discussion-log.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/milestone-archive.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/milestone.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/phase-prompt.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/planner-subagent-prompt.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/project.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/requirements.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/research-project/ARCHITECTURE.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/research-project/FEATURES.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/research-project/PITFALLS.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/research-project/STACK.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/research-project/SUMMARY.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/research.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/retrospective.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/roadmap.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/spec.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/state.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/summary-complex.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/summary-minimal.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/summary-standard.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/summary.compact.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/summary.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/user-profile.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/user-setup.compact.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/user-setup.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/templates/verification-report.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/_runtime-launcher.snippet.sh",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/add-backlog.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/add-phase.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/add-tests.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/add-todo.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/ai-integration-phase.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/analyze-dependencies.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/audit-fix.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/audit-milestone.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/audit-uat.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/autonomous.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/autonomous/steps/converge-banner.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/autonomous/steps/converge-dispatch-bg.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/autonomous/steps/converge-dispatch-inline.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/autonomous/steps/converge-fail-fast.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/autonomous/steps/converge-loop.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/autonomous/templates/minimal-context.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/check-todos.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/cleanup.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/code-review-fix.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/code-review.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/code-review/steps/dispatch-fix.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/code-review/steps/structural-pre-pass.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/complete-milestone.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/complete-milestone/detail/elaboration.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/complete-milestone/steps/git-tag.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/complete-milestone/steps/project-md-evolution-review.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/complete-milestone/steps/release-map.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/debug.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/diagnose-issues.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/discuss-phase-assumptions.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/discuss-phase-assumptions/steps/auto-advance-dispatch.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/discuss-phase-power.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/discuss-phase.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/discuss-phase/modes/advisor.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/discuss-phase/modes/all.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/discuss-phase/modes/analyze.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/discuss-phase/modes/auto.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/discuss-phase/modes/batch.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/discuss-phase/modes/chain.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/discuss-phase/modes/default.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/discuss-phase/modes/power.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/discuss-phase/modes/text.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/discuss-phase/templates/checkpoint.json",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/discuss-phase/templates/context.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/discuss-phase/templates/discussion-log.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/do.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/docs-update.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/docs-update/detail/elaboration.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/docs-update/steps/dispatch-monorepo-packages.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/edit-phase.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/eval-review.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/execute-phase.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/execute-phase/detail/elaboration.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/execute-phase/steps/code-review-disposition.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/execute-phase/steps/codebase-drift-gate.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/execute-phase/steps/completion-reconciliation.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/execute-phase/steps/cross-runtime-executor-dispatch.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/execute-phase/steps/executor-isolation-dispatch.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/execute-phase/steps/executor-progress-policy.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/execute-phase/steps/gap-closure-artifacts.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/execute-phase/steps/partial-wave.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/execute-phase/steps/per-plan-executor-routing.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/execute-phase/steps/per-plan-worktree-gate.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/execute-phase/steps/post-merge-gate.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/execute-phase/steps/post-wave-requirements.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/execute-phase/steps/pre-execute-gate-hooks.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/execute-phase/steps/protected-branch.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/execute-phase/steps/ready-wave-gate.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/execute-phase/steps/regression-gate-run.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/execute-phase/steps/regression-gate.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/execute-phase/steps/sequential-root-pin.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/execute-phase/steps/tdd-applicability-resolution.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/execute-phase/steps/tdd-gate-split-dispatch.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/execute-phase/steps/threat-id-gate.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/execute-phase/steps/verify-phase-goal.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/execute-phase/steps/wave-post-gate-hooks.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/execute-phase/steps/worktree-base-check.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/execute-phase/steps/worktree-recovery-policy.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/execute-plan.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/explore.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/extract-learnings.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/fast.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/forensics.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/graduation.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/health.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/help.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/help/modes/brief.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/help/modes/default.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/help/modes/full.compact.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/help/modes/full.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/help/modes/topic.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/import.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/inbox.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/ingest-docs.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/insert-phase.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/list-phase-assumptions.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/list-seeds.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/list-workspaces.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/manager.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/map-codebase.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/milestone-summary.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/mvp-phase.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/new-milestone.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/new-milestone/steps/project-md-milestone-write.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/new-milestone/steps/reset-phase-safety.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/new-project.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/new-project/detail/elaboration.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/new-project/steps/auto-mode-config.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/new-project/steps/auto-mode-detection.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/new-project/steps/codebase-map-offer.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/new-workspace.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/next.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/node-repair.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/note.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/onboard.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/pause-work.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/plan-phase.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/plan-phase/detail/elaboration.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/plan-phase/steps/adr-ingest-express-path.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/plan-phase/steps/auto-advance-check.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/plan-phase/steps/chunked-planning-mode.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/plan-phase/steps/closed-phase-gate.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/plan-phase/steps/plan-pre-dispatch.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/plan-phase/steps/prd-express-gate.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/plan-phase/steps/prd-express-path.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/plan-phase/steps/research-only-early-exit.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/plan-phase/steps/research-only-modifiers.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/plan-phase/steps/reviews-prerequisite.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/plan-phase/steps/stall-detection-helpers.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/plan-phase/steps/windows-troubleshooting.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/plan-review-convergence.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/plant-seed.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/pr-branch.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/profile-user.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/progress.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/progress/steps/forensic-audit.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/progress/steps/mvp-display.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/quick-batch.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/quick-batch/steps/batch-init.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/quick-batch/steps/completion.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/quick-batch/steps/merge-wave.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/quick-batch/steps/plan-checker-loop.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/quick-batch/steps/planner-wave.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/quick-batch/steps/research-phase.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/quick-batch/steps/resume-mode.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/quick-batch/steps/verification-wave.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/quick-batch/steps/worktree-dispatch.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/quick.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/quick/steps/discussion-phase.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/quick/steps/plan-checker-loop.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/quick/steps/quick-verification.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/quick/steps/research-phase.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/quick/steps/worktree-pre-dispatch-commit.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/reapply-patches.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/remove-phase.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/remove-workspace.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/resume-project.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/review.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/review/steps/reviewer-instances-note-1.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/review/steps/reviewer-instances-note-2.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/scan.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/section-manifest.json",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/secure-phase.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/session-report.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/settings-advanced.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/settings-integrations.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/settings.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/ship.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/sketch-wrap-up.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/sketch.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/smart-entry.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/spec-phase.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/spike-wrap-up.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/spike.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/stats.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/sync-skills.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/thread.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/transition.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/transition/steps/workstream-collision-check.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/ui-phase.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/ui-review.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/ultraplan-phase.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/undo.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/update.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/update/steps/channel-banner.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/validate-phase.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/verify-work.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/verify-work/detail/elaboration.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/verify-work/steps/automated-ui-verification.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-core/workflows/verify-work/steps/mvp-uat-framing.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-file-manifest.json",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-install-state.json",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-migration-journal/2026-12-05T23-22-00-264Z-dcfa77f4b2feee49-backups/agents/gsd-researcher.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-migration-journal/2026-12-05T23-22-00-264Z-dcfa77f4b2feee49-rollback/agents/gsd-researcher.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/gsd-migration-journal/2026-12-05T23-22-00-264Z-dcfa77f4b2feee49.json",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/gsd-agent-isolation-guard.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/gsd-check-update-worker.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/gsd-check-update.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/gsd-config-reload.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/gsd-context-monitor.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/gsd-cursor-post-tool.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/gsd-cursor-pre-tool.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/gsd-cursor-session-start.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/gsd-cursor-stop.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/gsd-cursor-subagent-start.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/gsd-cursor-subagent-stop.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/gsd-ensure-canonical-path.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/gsd-graphify-update.sh",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/gsd-node-runner.sh",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/gsd-path-export.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/gsd-phase-boundary.sh",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/gsd-prompt-guard.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/gsd-read-guard.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/gsd-read-injection-scanner.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/gsd-secret-read-guard.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/gsd-session-state.sh",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/gsd-statusline.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/gsd-update-banner.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/gsd-validate-commit.sh",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/gsd-windsurf-pre-command.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/gsd-windsurf-pre-write.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/gsd-workflow-guard.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/gsd-worktree-path-guard.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/gsd-write-guard.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/lib/cli-exit.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/lib/config-read.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/lib/cursor-workspace.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/lib/dispatch-identity.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/lib/exit-code-registry.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/lib/filename-classification.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/lib/git-cmd.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/lib/git-head-tree.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/lib/git-probe.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/lib/gsd-graphify-rebuild.sh",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/lib/hook-exit.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/lib/injection-patterns.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/lib/isolation-deny-reason.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/lib/isolation-sentinel.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/lib/secret-read-exemptions.js",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/managed-hooks-registry.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/hooks/package.json",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/mcp_config.json",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/scripts/changeset/README.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/scripts/changeset/cli.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/scripts/changeset/github-release-notes.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/scripts/changeset/lint.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/scripts/changeset/new.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/scripts/changeset/parse.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/scripts/changeset/render.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/scripts/changeset/serialize.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/scripts/fix-slash-commands.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/scripts/gen-capability-registry.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/scripts/gen-loop-host-contract.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/scripts/lib/alias-drift-families.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/scripts/lib/allowlist-ratchet.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/scripts/lib/ci-job-timing.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/scripts/lib/cli-exit.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/scripts/lib/drift-scan.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/scripts/lib/exit-code-registry.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/scripts/lib/ndjson-reporter.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/scripts/lib/npm-version-check-diagnosis.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/scripts/lib/registration-ledger-preload.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/scripts/lib/shellcheck-fetch.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/scripts/lib/suite-detection.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/scripts/lib/vendor-bundle.cjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/settings.json",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/codebase-mapper/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/context-compressor/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/context-fetch/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/context-health-monitor/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/debugger/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/empirical-validation/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/executor/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-add-tests/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-ai-integration-phase/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-audit-fix/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-audit-milestone/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-audit-uat/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-autonomous/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-capture/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-cleanup/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-code-review/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-complete-milestone/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-config/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-debug/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-discuss-phase/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-docs-update/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-eval-review/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-execute-phase/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-explore/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-extract-learnings/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-fast/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-forensics/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-graphify/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-health/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-help/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-import/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-inbox/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-ingest-docs/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-manager/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-map-codebase/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-mempalace-capture/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-mempalace-recall/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-milestone-summary/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-mvp-phase/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-new-milestone/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-new-project/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-next/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-ns-context/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-ns-ideate/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-ns-manage/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-ns-project/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-ns-review/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-ns-workflow/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-onboard/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-pause-work/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-phase/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-plan-phase/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-plan-review-convergence/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-pr-branch/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-profile-user/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-progress/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-quick-batch/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-quick/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-resume-work/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-review-backlog/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-review/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-secure-phase/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-settings/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-ship/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-sketch/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-spec-phase/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-spike/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-stats/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-surface/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-thread/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-ui-phase/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-ui-review/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-ultraplan-phase/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-undo/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-update/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-validate-phase/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-verify-work/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-workspace/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/gsd-workstreams/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/plan-checker/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/planner/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/subagent-delegation/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/token-budget/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand-chat/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand-dashboard/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand-diff/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand-domain/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand-domain/extract-domain-context.py",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand-explain/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand-figma/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand-figma/figma-merge.mjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand-figma/figma-scan.mjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand-knowledge/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand-knowledge/merge-knowledge-graph.py",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand-knowledge/parse-knowledge-base.py",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand-onboard/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/build-fingerprints.mjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/compute-batches.mjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/extract-import-map.mjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/extract-structure-result.mjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/extract-structure.mjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/finalize-incremental.mjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/frameworks/django.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/frameworks/express.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/frameworks/fastapi.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/frameworks/flask.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/frameworks/gin.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/frameworks/nextjs.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/frameworks/rails.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/frameworks/react.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/frameworks/spring.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/frameworks/vue.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/generate-ignore.mjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/languages/cpp.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/languages/csharp.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/languages/css.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/languages/dockerfile.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/languages/go.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/languages/graphql.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/languages/html.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/languages/java.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/languages/javascript.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/languages/json.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/languages/kotlin.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/languages/markdown.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/languages/php.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/languages/protobuf.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/languages/python.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/languages/ruby.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/languages/rust.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/languages/scala.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/languages/shell.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/languages/sql.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/languages/swift.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/languages/terraform.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/languages/typescript.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/languages/yaml.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/locales/en.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/locales/ja.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/locales/ko.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/locales/ru.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/locales/vi.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/locales/zh-TW.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/locales/zh.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/merge-batch-graphs.py",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/merge-subdomain-graphs.py",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/normalize-tour.mjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/prepare-incremental.mjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/prepare-symbol-retry.mjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/prune-code-lessons.mjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/scan-project.mjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/understand/validate-incremental-symbols.mjs",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".agents/skills/verifier/SKILL.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/MILESTONES.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/PROJECT.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/REQUIREMENTS.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/ROADMAP.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/STATE.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/codebase/ARCHITECTURE.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/codebase/CONCERNS.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/codebase/CONVENTIONS.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/codebase/INTEGRATIONS.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/codebase/STACK.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/codebase/STRUCTURE.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/codebase/TESTING.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/config.json",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/milestones/v0.4-REQUIREMENTS.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/milestones/v0.4-ROADMAP.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/milestones/v0.4-phases/01-hybrid-search-retrieval/01-01-PLAN.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/milestones/v0.4-phases/01-hybrid-search-retrieval/01-01-SUMMARY.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/02-synthetic-qa-dataset-generation/02-01-PLAN.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/02-synthetic-qa-dataset-generation/02-01-SUMMARY.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/02-synthetic-qa-dataset-generation/02-CONTEXT.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/02-synthetic-qa-dataset-generation/02-PATTERNS.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/02-synthetic-qa-dataset-generation/02-RESEARCH.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/02-synthetic-qa-dataset-generation/02-REVIEW-DISPOSITION.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/02-synthetic-qa-dataset-generation/02-REVIEW.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/02-synthetic-qa-dataset-generation/02-SECURITY.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/02-synthetic-qa-dataset-generation/02-UAT.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/02-synthetic-qa-dataset-generation/02-VALIDATION.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/02-synthetic-qa-dataset-generation/02-VERIFICATION.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/03-automated-scoring-suite/03-01-PLAN.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/03-automated-scoring-suite/03-01-SUMMARY.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/03-automated-scoring-suite/03-02-PLAN.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/03-automated-scoring-suite/03-02-SUMMARY.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/03-automated-scoring-suite/03-CONTEXT.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/03-automated-scoring-suite/03-COVERAGE.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/03-automated-scoring-suite/03-DISCUSSION-LOG.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/03-automated-scoring-suite/03-PATTERNS.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/03-automated-scoring-suite/03-RESEARCH.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/03-automated-scoring-suite/03-SECURITY.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/03-automated-scoring-suite/03-UAT.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/03-automated-scoring-suite/03-VALIDATION.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/03-automated-scoring-suite/03-VERIFICATION.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/04-regression-benchmarking/04-01-PLAN.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/04-regression-benchmarking/04-01-SUMMARY.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/04-regression-benchmarking/04-02-PLAN.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/04-regression-benchmarking/04-02-SUMMARY.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/04-regression-benchmarking/04-CONTEXT.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/04-regression-benchmarking/04-DISCUSSION-LOG.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/04-regression-benchmarking/04-PATTERNS.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/04-regression-benchmarking/04-RESEARCH.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/04-regression-benchmarking/04-UAT.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/04-regression-benchmarking/04-VALIDATION.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/phases/04-regression-benchmarking/04-VERIFICATION.md",
+      "nodes": [],
+      "edges": []
+    },
+    {
+      "filePath": ".planning/state.json",
+      "nodes": [],
+      "edges": []
+    }
+  ]
+}

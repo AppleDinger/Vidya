@@ -1,0 +1,5279 @@
+{
+  "baseCommit": "500b34134390a35f6b4266169d2946b4aa9673b9",
+  "scan": {
+    "name": "Vidya",
+    "description": "Document Intelligence & Grounded Hybrid RAG platform built with Python, Streamlit, LangChain, ChromaDB, Google Gemini, and FastMCP.",
+    "languages": [
+      "config",
+      "example",
+      "json",
+      "jsonl",
+      "markdown",
+      "python",
+      "txt",
+      "xml",
+      "yaml"
+    ],
+    "frameworks": [
+      "Streamlit",
+      "LangChain",
+      "ChromaDB",
+      "Google Gemini",
+      "FastMCP",
+      "FlashRank",
+      "RAGAS",
+      "GitHub Actions"
+    ],
+    "files": [
+      {
+        "path": ".env.example",
+        "language": "config",
+        "sizeLines": 25,
+        "fileCategory": "config"
+      },
+      {
+        "path": ".github/workflows/eval_ci.yml",
+        "language": "yaml",
+        "sizeLines": 128,
+        "fileCategory": "infra"
+      },
+      {
+        "path": ".ua/tmp/ua-scan-files.json",
+        "language": "json",
+        "sizeLines": 6435,
+        "fileCategory": "config"
+      },
+      {
+        "path": "CHANGELOG.md",
+        "language": "markdown",
+        "sizeLines": 116,
+        "fileCategory": "docs"
+      },
+      {
+        "path": "GEMINI.md",
+        "language": "markdown",
+        "sizeLines": 22,
+        "fileCategory": "docs"
+      },
+      {
+        "path": "LICENSE.md",
+        "language": "markdown",
+        "sizeLines": 661,
+        "fileCategory": "docs"
+      },
+      {
+        "path": "README.md",
+        "language": "markdown",
+        "sizeLines": 259,
+        "fileCategory": "docs"
+      },
+      {
+        "path": "SRS.md",
+        "language": "markdown",
+        "sizeLines": 101,
+        "fileCategory": "docs"
+      },
+      {
+        "path": "app.py",
+        "language": "python",
+        "sizeLines": 593,
+        "fileCategory": "code"
+      },
+      {
+        "path": "data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl",
+        "language": "jsonl",
+        "sizeLines": 12,
+        "fileCategory": "code"
+      },
+      {
+        "path": "data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.meta.json",
+        "language": "json",
+        "sizeLines": 17,
+        "fileCategory": "config"
+      },
+      {
+        "path": "data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json",
+        "language": "json",
+        "sizeLines": 175,
+        "fileCategory": "config"
+      },
+      {
+        "path": "data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_summary.md",
+        "language": "markdown",
+        "sizeLines": 26,
+        "fileCategory": "docs"
+      },
+      {
+        "path": "data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json",
+        "language": "json",
+        "sizeLines": 2313,
+        "fileCategory": "config"
+      },
+      {
+        "path": "data/eval_results/Partially_Hybrid_PQC_Auth_eval_summary.md",
+        "language": "markdown",
+        "sizeLines": 53,
+        "fileCategory": "docs"
+      },
+      {
+        "path": "mcp_config.json.example",
+        "language": "example",
+        "sizeLines": 12,
+        "fileCategory": "code"
+      },
+      {
+        "path": "repomix-output.xml",
+        "language": "xml",
+        "sizeLines": 348314,
+        "fileCategory": "config"
+      },
+      {
+        "path": "requirements.txt",
+        "language": "txt",
+        "sizeLines": 12,
+        "fileCategory": "docs"
+      },
+      {
+        "path": "src/__init__.py",
+        "language": "python",
+        "sizeLines": 4,
+        "fileCategory": "code"
+      },
+      {
+        "path": "src/chain.py",
+        "language": "python",
+        "sizeLines": 226,
+        "fileCategory": "code"
+      },
+      {
+        "path": "src/config.py",
+        "language": "python",
+        "sizeLines": 144,
+        "fileCategory": "code"
+      },
+      {
+        "path": "src/eval_benchmark.py",
+        "language": "python",
+        "sizeLines": 524,
+        "fileCategory": "code"
+      },
+      {
+        "path": "src/eval_dataset.py",
+        "language": "python",
+        "sizeLines": 864,
+        "fileCategory": "code"
+      },
+      {
+        "path": "src/eval_scoring.py",
+        "language": "python",
+        "sizeLines": 952,
+        "fileCategory": "code"
+      },
+      {
+        "path": "src/ingestion.py",
+        "language": "python",
+        "sizeLines": 324,
+        "fileCategory": "code"
+      },
+      {
+        "path": "src/mcp_server.py",
+        "language": "python",
+        "sizeLines": 163,
+        "fileCategory": "code"
+      },
+      {
+        "path": "tests/check_gemini_quota.py",
+        "language": "python",
+        "sizeLines": 135,
+        "fileCategory": "code"
+      },
+      {
+        "path": "tests/test_eval_benchmark.py",
+        "language": "python",
+        "sizeLines": 417,
+        "fileCategory": "code"
+      },
+      {
+        "path": "tests/test_eval_dataset.py",
+        "language": "python",
+        "sizeLines": 583,
+        "fileCategory": "code"
+      },
+      {
+        "path": "tests/test_eval_scoring.py",
+        "language": "python",
+        "sizeLines": 633,
+        "fileCategory": "code"
+      },
+      {
+        "path": "tests/test_sanity.py",
+        "language": "python",
+        "sizeLines": 123,
+        "fileCategory": "code"
+      }
+    ],
+    "totalFiles": 31,
+    "filteredByIgnore": 1037,
+    "estimatedComplexity": "moderate",
+    "importMap": {
+      ".env.example": [],
+      ".github/workflows/eval_ci.yml": [],
+      ".ua/tmp/ua-scan-files.json": [],
+      "CHANGELOG.md": [],
+      "GEMINI.md": [],
+      "LICENSE.md": [],
+      "README.md": [],
+      "SRS.md": [],
+      "app.py": [
+        "src/chain.py",
+        "src/config.py",
+        "src/ingestion.py"
+      ],
+      "data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl": [],
+      "data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.meta.json": [],
+      "data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json": [],
+      "data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_summary.md": [],
+      "data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json": [],
+      "data/eval_results/Partially_Hybrid_PQC_Auth_eval_summary.md": [],
+      "mcp_config.json.example": [],
+      "repomix-output.xml": [],
+      "requirements.txt": [],
+      "src/__init__.py": [],
+      "src/chain.py": [
+        "src/config.py",
+        "src/ingestion.py"
+      ],
+      "src/config.py": [],
+      "src/eval_benchmark.py": [
+        "src/config.py",
+        "src/eval_dataset.py",
+        "src/eval_scoring.py"
+      ],
+      "src/eval_dataset.py": [
+        "src/chain.py",
+        "src/config.py",
+        "src/ingestion.py"
+      ],
+      "src/eval_scoring.py": [
+        "src/chain.py",
+        "src/config.py",
+        "src/eval_dataset.py",
+        "src/ingestion.py"
+      ],
+      "src/ingestion.py": [
+        "src/config.py"
+      ],
+      "src/mcp_server.py": [
+        "src/chain.py",
+        "src/config.py",
+        "src/ingestion.py"
+      ],
+      "tests/check_gemini_quota.py": [
+        "src/config.py"
+      ],
+      "tests/test_eval_benchmark.py": [
+        "src/config.py",
+        "src/eval_benchmark.py",
+        "src/eval_scoring.py"
+      ],
+      "tests/test_eval_dataset.py": [
+        "src/config.py",
+        "src/eval_dataset.py"
+      ],
+      "tests/test_eval_scoring.py": [
+        "src/config.py",
+        "src/eval_dataset.py",
+        "src/eval_scoring.py"
+      ],
+      "tests/test_sanity.py": [
+        "src/chain.py",
+        "src/config.py",
+        "src/ingestion.py"
+      ]
+    }
+  },
+  "graph": {
+    "version": "1.0.0",
+    "project": {
+      "name": "Vidya",
+      "languages": [
+        "config",
+        "example",
+        "json",
+        "jsonl",
+        "markdown",
+        "python",
+        "txt",
+        "xml",
+        "yaml"
+      ],
+      "frameworks": [
+        "Streamlit",
+        "LangChain",
+        "ChromaDB",
+        "Google Gemini",
+        "FastMCP",
+        "FlashRank",
+        "RAGAS",
+        "GitHub Actions"
+      ],
+      "description": "Document Intelligence & Grounded Hybrid RAG platform built with Python, Streamlit, LangChain, ChromaDB, Google Gemini, and FastMCP.",
+      "analyzedAt": "2026-12-08T23:25:28.007Z",
+      "gitCommitHash": "500b34134390a35f6b4266169d2946b4aa9673b9"
+    },
+    "nodes": [
+      {
+        "id": "file:src/config.py",
+        "type": "file",
+        "name": "config.py",
+        "filePath": "src/config.py",
+        "summary": "Centralized configuration module defining model lists, chunking defaults, zero-temperature RAG settings, evaluation thresholds, directory paths, and API key helpers.",
+        "tags": [
+          "config",
+          "constants",
+          "environment",
+          "api-key",
+          "defaults",
+          "tested"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:src/config.py:get_active_api_key",
+        "type": "function",
+        "name": "get_active_api_key",
+        "filePath": "src/config.py",
+        "lineRange": [
+          135,
+          137
+        ],
+        "summary": "Returns the active Gemini or Google API key from environment variables or config fallback.",
+        "tags": [
+          "config",
+          "api-key",
+          "utility"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:src/config.py:is_api_key_configured",
+        "type": "function",
+        "name": "is_api_key_configured",
+        "filePath": "src/config.py",
+        "lineRange": [
+          140,
+          143
+        ],
+        "summary": "Checks whether a non-placeholder Gemini or Google API key is configured.",
+        "tags": [
+          "config",
+          "api-key",
+          "validation"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "file:src/eval_benchmark.py",
+        "type": "file",
+        "name": "eval_benchmark.py",
+        "filePath": "src/eval_benchmark.py",
+        "summary": "Regression benchmark harness that gates candidate RAGAS evaluation reports against per-mode metric thresholds, baseline deltas, and valid-score ratios.",
+        "tags": [
+          "evaluation",
+          "benchmark",
+          "regression-gate",
+          "cli",
+          "reporting",
+          "tested"
+        ],
+        "complexity": "complex"
+      },
+      {
+        "id": "class:src/eval_benchmark.py:BenchmarkCheckRecord",
+        "type": "class",
+        "name": "BenchmarkCheckRecord",
+        "filePath": "src/eval_benchmark.py",
+        "lineRange": [
+          49,
+          62
+        ],
+        "summary": "Pydantic model representing the outcome of a single mode and metric threshold/regression gate check.",
+        "tags": [
+          "data-model",
+          "benchmark",
+          "validation"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "class:src/eval_benchmark.py:BenchmarkReport",
+        "type": "class",
+        "name": "BenchmarkReport",
+        "filePath": "src/eval_benchmark.py",
+        "lineRange": [
+          65,
+          79
+        ],
+        "summary": "Pydantic model for the top-level regression benchmark report persisted to JSON and Markdown.",
+        "tags": [
+          "data-model",
+          "benchmark",
+          "reporting"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:src/eval_benchmark.py:load_eval_report",
+        "type": "function",
+        "name": "load_eval_report",
+        "filePath": "src/eval_benchmark.py",
+        "lineRange": [
+          82,
+          87
+        ],
+        "summary": "Loads and validates an EvalReport JSON file from disk.",
+        "tags": [
+          "io",
+          "validation",
+          "benchmark"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:src/eval_benchmark.py:load_thresholds_override",
+        "type": "function",
+        "name": "load_thresholds_override",
+        "filePath": "src/eval_benchmark.py",
+        "lineRange": [
+          90,
+          126
+        ],
+        "summary": "Loads and validates a JSON file of per-mode metric threshold overrides.",
+        "tags": [
+          "config",
+          "validation",
+          "io"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:src/eval_benchmark.py:_parse_modes_arg",
+        "type": "function",
+        "name": "_parse_modes_arg",
+        "filePath": "src/eval_benchmark.py",
+        "lineRange": [
+          129,
+          139
+        ],
+        "summary": "Parses space- or comma-separated retrieval mode tokens from CLI arguments.",
+        "tags": [
+          "cli",
+          "parsing",
+          "utility"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:src/eval_benchmark.py:_validate_gate_bounds",
+        "type": "function",
+        "name": "_validate_gate_bounds",
+        "filePath": "src/eval_benchmark.py",
+        "lineRange": [
+          142,
+          156
+        ],
+        "summary": "Validates numeric bounds for maximum regression delta and minimum valid score ratio.",
+        "tags": [
+          "validation",
+          "benchmark",
+          "utility"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:src/eval_benchmark.py:evaluate_benchmark",
+        "type": "function",
+        "name": "evaluate_benchmark",
+        "filePath": "src/eval_benchmark.py",
+        "lineRange": [
+          159,
+          276
+        ],
+        "summary": "Evaluates a candidate EvalReport against metric floors, baseline regression deltas, and valid-ratio gates.",
+        "tags": [
+          "benchmark",
+          "regression-gate",
+          "evaluation"
+        ],
+        "complexity": "complex"
+      },
+      {
+        "id": "function:src/eval_benchmark.py:render_benchmark_markdown",
+        "type": "function",
+        "name": "render_benchmark_markdown",
+        "filePath": "src/eval_benchmark.py",
+        "lineRange": [
+          279,
+          315
+        ],
+        "summary": "Renders a human-readable Markdown summary table from a BenchmarkReport.",
+        "tags": [
+          "reporting",
+          "markdown",
+          "benchmark"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:src/eval_benchmark.py:save_benchmark_report",
+        "type": "function",
+        "name": "save_benchmark_report",
+        "filePath": "src/eval_benchmark.py",
+        "lineRange": [
+          318,
+          346
+        ],
+        "summary": "Atomically writes a BenchmarkReport as strict JSON (allow_nan=False) and sibling Markdown.",
+        "tags": [
+          "io",
+          "serialization",
+          "atomic-write"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:src/eval_benchmark.py:main",
+        "type": "function",
+        "name": "main",
+        "filePath": "src/eval_benchmark.py",
+        "lineRange": [
+          349,
+          520
+        ],
+        "summary": "CLI entrypoint for running regression benchmarks against baseline or live evaluations.",
+        "tags": [
+          "cli",
+          "entry-point",
+          "benchmark"
+        ],
+        "complexity": "complex"
+      },
+      {
+        "id": "file:src/eval_dataset.py",
+        "type": "file",
+        "name": "eval_dataset.py",
+        "filePath": "src/eval_dataset.py",
+        "summary": "Synthetic QA dataset generator that samples page-stratified PDF chunk groups and uses structured Gemini synthesis with retries and atomic JSONL persistence.",
+        "tags": [
+          "evaluation",
+          "dataset-generation",
+          "synthetic-qa",
+          "ragas",
+          "cli",
+          "tested"
+        ],
+        "complexity": "complex"
+      },
+      {
+        "id": "class:src/eval_dataset.py:GeneratedQAItem",
+        "type": "class",
+        "name": "GeneratedQAItem",
+        "filePath": "src/eval_dataset.py",
+        "lineRange": [
+          59,
+          72
+        ],
+        "summary": "Pydantic schema for structured LLM output representing a single grounded synthetic QA pair.",
+        "tags": [
+          "data-model",
+          "llm-output",
+          "validation"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "class:src/eval_dataset.py:QASampleRecord",
+        "type": "class",
+        "name": "QASampleRecord",
+        "filePath": "src/eval_dataset.py",
+        "lineRange": [
+          75,
+          90
+        ],
+        "summary": "Pydantic model combining RAGAS evaluation fields with auditable PDF chunk provenance.",
+        "tags": [
+          "data-model",
+          "dataset",
+          "lineage"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:src/eval_dataset.py:_ensure_active_api_key",
+        "type": "function",
+        "name": "_ensure_active_api_key",
+        "filePath": "src/eval_dataset.py",
+        "lineRange": [
+          93,
+          107
+        ],
+        "summary": "Verifies that an active Gemini or Google API key is configured before LLM calls.",
+        "tags": [
+          "validation",
+          "api-key",
+          "guard"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:src/eval_dataset.py:_to_repo_posix_path",
+        "type": "function",
+        "name": "_to_repo_posix_path",
+        "filePath": "src/eval_dataset.py",
+        "lineRange": [
+          110,
+          116
+        ],
+        "summary": "Converts a filesystem path to a POSIX string relative to PROJECT_ROOT when possible.",
+        "tags": [
+          "utility",
+          "path",
+          "formatting"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:src/eval_dataset.py:_is_low_signal_chunk",
+        "type": "function",
+        "name": "_is_low_signal_chunk",
+        "filePath": "src/eval_dataset.py",
+        "lineRange": [
+          119,
+          150
+        ],
+        "summary": "Filters out ultra-short, symbol-heavy, or bibliography/citation-list chunks.",
+        "tags": [
+          "filtering",
+          "text-processing",
+          "quality"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:src/eval_dataset.py:load_and_prepare_chunks",
+        "type": "function",
+        "name": "load_and_prepare_chunks",
+        "filePath": "src/eval_dataset.py",
+        "lineRange": [
+          153,
+          188
+        ],
+        "summary": "Loads a PDF and splits it into chunks using Vidya's canonical ingestion pipeline.",
+        "tags": [
+          "ingestion",
+          "chunking",
+          "pdf"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:src/eval_dataset.py:_is_proximate_window",
+        "type": "function",
+        "name": "_is_proximate_window",
+        "filePath": "src/eval_dataset.py",
+        "lineRange": [
+          191,
+          220
+        ],
+        "summary": "Checks whether consecutive chunks in a candidate multi-context window are proximate in source order.",
+        "tags": [
+          "sampling",
+          "validation",
+          "utility"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:src/eval_dataset.py:_select_multi_context_positions",
+        "type": "function",
+        "name": "_select_multi_context_positions",
+        "filePath": "src/eval_dataset.py",
+        "lineRange": [
+          223,
+          259
+        ],
+        "summary": "Selects an unseen, chunk-proximate 2-3 chunk window around an anchor position.",
+        "tags": [
+          "sampling",
+          "multi-context",
+          "algorithm"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:src/eval_dataset.py:sample_chunk_groups",
+        "type": "function",
+        "name": "sample_chunk_groups",
+        "filePath": "src/eval_dataset.py",
+        "lineRange": [
+          262,
+          374
+        ],
+        "summary": "Deterministically selects page-stratified single-hop and multi-context chunk groups.",
+        "tags": [
+          "sampling",
+          "stratified",
+          "deterministic"
+        ],
+        "complexity": "complex"
+      },
+      {
+        "id": "function:src/eval_dataset.py:_build_qa_prompt",
+        "type": "function",
+        "name": "_build_qa_prompt",
+        "filePath": "src/eval_dataset.py",
+        "lineRange": [
+          377,
+          418
+        ],
+        "summary": "Constructs a zero-hallucination prompt for structured synthetic QA generation.",
+        "tags": [
+          "prompting",
+          "llm",
+          "zero-hallucination"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:src/eval_dataset.py:_validate_generated_qa_item",
+        "type": "function",
+        "name": "_validate_generated_qa_item",
+        "filePath": "src/eval_dataset.py",
+        "lineRange": [
+          421,
+          430
+        ],
+        "summary": "Validates structured LLM output and rejects empty question or reference fields.",
+        "tags": [
+          "validation",
+          "llm-output",
+          "guard"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:src/eval_dataset.py:_invoke_structured_with_resilience",
+        "type": "function",
+        "name": "_invoke_structured_with_resilience",
+        "filePath": "src/eval_dataset.py",
+        "lineRange": [
+          433,
+          501
+        ],
+        "summary": "Invokes structured Gemini synthesis with bounded retries and PerDay quota model fallback.",
+        "tags": [
+          "llm",
+          "resilience",
+          "retry"
+        ],
+        "complexity": "complex"
+      },
+      {
+        "id": "function:src/eval_dataset.py:generate_eval_dataset",
+        "type": "function",
+        "name": "generate_eval_dataset",
+        "filePath": "src/eval_dataset.py",
+        "lineRange": [
+          504,
+          619
+        ],
+        "summary": "Generates a deterministic, grounded synthetic QA evaluation dataset from a PDF.",
+        "tags": [
+          "dataset-generation",
+          "pipeline",
+          "llm"
+        ],
+        "complexity": "complex"
+      },
+      {
+        "id": "function:src/eval_dataset.py:_atomic_write_text",
+        "type": "function",
+        "name": "_atomic_write_text",
+        "filePath": "src/eval_dataset.py",
+        "lineRange": [
+          622,
+          646
+        ],
+        "summary": "Atomically writes UTF-8 text via a temporary file in the target directory.",
+        "tags": [
+          "io",
+          "atomic-write",
+          "utility"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:src/eval_dataset.py:save_qa_dataset",
+        "type": "function",
+        "name": "save_qa_dataset",
+        "filePath": "src/eval_dataset.py",
+        "lineRange": [
+          649,
+          709
+        ],
+        "summary": "Persists generated QA records to UTF-8 JSONL alongside a sibling .meta.json manifest.",
+        "tags": [
+          "io",
+          "serialization",
+          "jsonl"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:src/eval_dataset.py:load_qa_dataset",
+        "type": "function",
+        "name": "load_qa_dataset",
+        "filePath": "src/eval_dataset.py",
+        "lineRange": [
+          712,
+          736
+        ],
+        "summary": "Loads and validates QASampleRecord entries from a UTF-8 JSONL dataset file.",
+        "tags": [
+          "io",
+          "deserialization",
+          "validation"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:src/eval_dataset.py:to_ragas_records",
+        "type": "function",
+        "name": "to_ragas_records",
+        "filePath": "src/eval_dataset.py",
+        "lineRange": [
+          739,
+          759
+        ],
+        "summary": "Projects Vidya QA records into strict RAGAS SingleTurnSample-compatible dictionaries.",
+        "tags": [
+          "serialization",
+          "ragas",
+          "projection"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:src/eval_dataset.py:main",
+        "type": "function",
+        "name": "main",
+        "filePath": "src/eval_dataset.py",
+        "lineRange": [
+          762,
+          860
+        ],
+        "summary": "CLI entrypoint for generating synthetic QA evaluation datasets from PDFs.",
+        "tags": [
+          "cli",
+          "entry-point",
+          "dataset-generation"
+        ],
+        "complexity": "complex"
+      },
+      {
+        "id": "file:src/eval_scoring.py",
+        "type": "file",
+        "name": "eval_scoring.py",
+        "filePath": "src/eval_scoring.py",
+        "summary": "Automated RAGAS scoring suite that builds isolated ChromaDB indexes, runs single-turn RAG inference across retrieval modes, and emits strict JSON and Markdown reports.",
+        "tags": [
+          "evaluation",
+          "ragas",
+          "scoring",
+          "benchmarking",
+          "cli",
+          "tested"
+        ],
+        "complexity": "complex"
+      },
+      {
+        "id": "class:src/eval_scoring.py:RetrievedChunkLineage",
+        "type": "class",
+        "name": "RetrievedChunkLineage",
+        "filePath": "src/eval_scoring.py",
+        "lineRange": [
+          91,
+          97
+        ],
+        "summary": "Pydantic model capturing retrieved chunk provenance during single-turn RAG inference.",
+        "tags": [
+          "data-model",
+          "lineage",
+          "retrieval"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "class:src/eval_scoring.py:SampleScoreRecord",
+        "type": "class",
+        "name": "SampleScoreRecord",
+        "filePath": "src/eval_scoring.py",
+        "lineRange": [
+          100,
+          115
+        ],
+        "summary": "Pydantic model storing per-sample RAG inference output, lineage, and RAGAS scores.",
+        "tags": [
+          "data-model",
+          "ragas",
+          "scoring"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "class:src/eval_scoring.py:MetricAggregateStats",
+        "type": "class",
+        "name": "MetricAggregateStats",
+        "filePath": "src/eval_scoring.py",
+        "lineRange": [
+          118,
+          125
+        ],
+        "summary": "Pydantic model summarizing mean, min, max, valid_count, and failed_count for a metric.",
+        "tags": [
+          "data-model",
+          "statistics",
+          "metrics"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "class:src/eval_scoring.py:ModeAggregateSummary",
+        "type": "class",
+        "name": "ModeAggregateSummary",
+        "filePath": "src/eval_scoring.py",
+        "lineRange": [
+          128,
+          138
+        ],
+        "summary": "Pydantic model for aggregated RAGAS metrics and diagnostics for one retrieval mode.",
+        "tags": [
+          "data-model",
+          "aggregation",
+          "metrics"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "class:src/eval_scoring.py:EvalReport",
+        "type": "class",
+        "name": "EvalReport",
+        "filePath": "src/eval_scoring.py",
+        "lineRange": [
+          141,
+          152
+        ],
+        "summary": "Pydantic model for the top-level RAGAS evaluation report persisted to JSON and Markdown.",
+        "tags": [
+          "data-model",
+          "reporting",
+          "evaluation"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:src/eval_scoring.py:_ensure_active_api_key",
+        "type": "function",
+        "name": "_ensure_active_api_key",
+        "filePath": "src/eval_scoring.py",
+        "lineRange": [
+          155,
+          173
+        ],
+        "summary": "Verifies that an active Gemini or Google API key is configured before GenAI or RAGAS calls.",
+        "tags": [
+          "validation",
+          "api-key",
+          "guard"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:src/eval_scoring.py:_sanitize_score",
+        "type": "function",
+        "name": "_sanitize_score",
+        "filePath": "src/eval_scoring.py",
+        "lineRange": [
+          176,
+          186
+        ],
+        "summary": "Converts NaN, infinite, or missing metric values to None for strict JSON safety.",
+        "tags": [
+          "validation",
+          "sanitization",
+          "utility"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:src/eval_scoring.py:_redact_secrets",
+        "type": "function",
+        "name": "_redact_secrets",
+        "filePath": "src/eval_scoring.py",
+        "lineRange": [
+          189,
+          197
+        ],
+        "summary": "Strips API keys and credential patterns from diagnostic error messages.",
+        "tags": [
+          "security",
+          "redaction",
+          "utility"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:src/eval_scoring.py:_invoke_with_resilience",
+        "type": "function",
+        "name": "_invoke_with_resilience",
+        "filePath": "src/eval_scoring.py",
+        "lineRange": [
+          200,
+          235
+        ],
+        "summary": "Executes a callable with bounded exponential backoff and PerDay model fallback.",
+        "tags": [
+          "resilience",
+          "retry",
+          "rate-limit"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:src/eval_scoring.py:_to_repo_posix_path",
+        "type": "function",
+        "name": "_to_repo_posix_path",
+        "filePath": "src/eval_scoring.py",
+        "lineRange": [
+          238,
+          244
+        ],
+        "summary": "Converts a path to a POSIX string relative to PROJECT_ROOT when possible.",
+        "tags": [
+          "utility",
+          "path",
+          "formatting"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:src/eval_scoring.py:ensure_eval_vectorstore",
+        "type": "function",
+        "name": "ensure_eval_vectorstore",
+        "filePath": "src/eval_scoring.py",
+        "lineRange": [
+          247,
+          301
+        ],
+        "summary": "Builds or reuses an isolated ChromaDB vectorstore for evaluation in chroma_dir.",
+        "tags": [
+          "vectorstore",
+          "chromadb",
+          "caching"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:src/eval_scoring.py:_build_ragas_metrics",
+        "type": "function",
+        "name": "_build_ragas_metrics",
+        "filePath": "src/eval_scoring.py",
+        "lineRange": [
+          304,
+          311
+        ],
+        "summary": "Instantiates the four reference-grounded RAGAS 0.4.x evaluation metrics.",
+        "tags": [
+          "ragas",
+          "metrics",
+          "factory"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:src/eval_scoring.py:_compute_metric_stats",
+        "type": "function",
+        "name": "_compute_metric_stats",
+        "filePath": "src/eval_scoring.py",
+        "lineRange": [
+          314,
+          326
+        ],
+        "summary": "Computes mean, min, max, valid_count, and failed_count over sanitized scores.",
+        "tags": [
+          "statistics",
+          "metrics",
+          "utility"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:src/eval_scoring.py:aggregate_eval_results",
+        "type": "function",
+        "name": "aggregate_eval_results",
+        "filePath": "src/eval_scoring.py",
+        "lineRange": [
+          329,
+          379
+        ],
+        "summary": "Computes overall, per-question-type, and lowest-scoring aggregates for one retrieval mode.",
+        "tags": [
+          "aggregation",
+          "statistics",
+          "ragas"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:src/eval_scoring.py:_extract_metric_score",
+        "type": "function",
+        "name": "_extract_metric_score",
+        "filePath": "src/eval_scoring.py",
+        "lineRange": [
+          382,
+          389
+        ],
+        "summary": "Extracts a metric score defensively across RAGAS 0.4.x key aliases.",
+        "tags": [
+          "ragas",
+          "parsing",
+          "utility"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:src/eval_scoring.py:score_retrieval_mode",
+        "type": "function",
+        "name": "score_retrieval_mode",
+        "filePath": "src/eval_scoring.py",
+        "lineRange": [
+          392,
+          559
+        ],
+        "summary": "Executes single-turn RAG inference for a retrieval mode and scores all samples with RAGAS.",
+        "tags": [
+          "ragas",
+          "scoring",
+          "rag-inference"
+        ],
+        "complexity": "complex"
+      },
+      {
+        "id": "function:src/eval_scoring.py:render_eval_markdown",
+        "type": "function",
+        "name": "render_eval_markdown",
+        "filePath": "src/eval_scoring.py",
+        "lineRange": [
+          562,
+          651
+        ],
+        "summary": "Renders a human-readable Markdown summary of the RAGAS evaluation report.",
+        "tags": [
+          "reporting",
+          "markdown",
+          "evaluation"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:src/eval_scoring.py:save_eval_report",
+        "type": "function",
+        "name": "save_eval_report",
+        "filePath": "src/eval_scoring.py",
+        "lineRange": [
+          654,
+          678
+        ],
+        "summary": "Atomically persists EvalReport as strict JSON (allow_nan=False) and sibling Markdown.",
+        "tags": [
+          "io",
+          "serialization",
+          "atomic-write"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:src/eval_scoring.py:_load_dataset_manifest",
+        "type": "function",
+        "name": "_load_dataset_manifest",
+        "filePath": "src/eval_scoring.py",
+        "lineRange": [
+          681,
+          686
+        ],
+        "summary": "Reads the sibling .meta.json dataset manifest when present.",
+        "tags": [
+          "io",
+          "metadata",
+          "utility"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:src/eval_scoring.py:_resolve_source_pdf",
+        "type": "function",
+        "name": "_resolve_source_pdf",
+        "filePath": "src/eval_scoring.py",
+        "lineRange": [
+          689,
+          710
+        ],
+        "summary": "Resolves the source PDF path from CLI override, .meta.json manifest, or first QA record.",
+        "tags": [
+          "resolution",
+          "path",
+          "utility"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:src/eval_scoring.py:_compute_deltas_vs_dense_only",
+        "type": "function",
+        "name": "_compute_deltas_vs_dense_only",
+        "filePath": "src/eval_scoring.py",
+        "lineRange": [
+          713,
+          727
+        ],
+        "summary": "Populates deltas_vs_dense_only on every mode summary when dense_only is present.",
+        "tags": [
+          "comparison",
+          "metrics",
+          "aggregation"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:src/eval_scoring.py:_count_valid_scores",
+        "type": "function",
+        "name": "_count_valid_scores",
+        "filePath": "src/eval_scoring.py",
+        "lineRange": [
+          730,
+          736
+        ],
+        "summary": "Counts total valid non-null RAGAS metric scores across all evaluated modes.",
+        "tags": [
+          "validation",
+          "metrics",
+          "utility"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:src/eval_scoring.py:run_evaluation",
+        "type": "function",
+        "name": "run_evaluation",
+        "filePath": "src/eval_scoring.py",
+        "lineRange": [
+          739,
+          844
+        ],
+        "summary": "Orchestrates the automated RAGAS evaluation pipeline and saves JSON and Markdown reports.",
+        "tags": [
+          "orchestration",
+          "ragas",
+          "pipeline"
+        ],
+        "complexity": "complex"
+      },
+      {
+        "id": "function:src/eval_scoring.py:_parse_modes_arg",
+        "type": "function",
+        "name": "_parse_modes_arg",
+        "filePath": "src/eval_scoring.py",
+        "lineRange": [
+          847,
+          855
+        ],
+        "summary": "Parses space- or comma-separated retrieval mode tokens from CLI arguments.",
+        "tags": [
+          "cli",
+          "parsing",
+          "utility"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:src/eval_scoring.py:main",
+        "type": "function",
+        "name": "main",
+        "filePath": "src/eval_scoring.py",
+        "lineRange": [
+          858,
+          948
+        ],
+        "summary": "CLI entrypoint for Vidya automated RAGAS scoring.",
+        "tags": [
+          "cli",
+          "entry-point",
+          "evaluation"
+        ],
+        "complexity": "complex"
+      },
+      {
+        "id": "file:tests/check_gemini_quota.py",
+        "type": "file",
+        "name": "check_gemini_quota.py",
+        "filePath": "tests/check_gemini_quota.py",
+        "summary": "Diagnostic utility script that lists available Gemini models, inspects token limits, and probes configured LLM and embedding quotas.",
+        "tags": [
+          "diagnostic",
+          "quota",
+          "gemini",
+          "utility",
+          "cli"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:tests/check_gemini_quota.py:_format_rate_error",
+        "type": "function",
+        "name": "_format_rate_error",
+        "filePath": "tests/check_gemini_quota.py",
+        "lineRange": [
+          32,
+          51
+        ],
+        "summary": "Extracts concise quota metric, limit, and retry delay from a GenAI API error.",
+        "tags": [
+          "diagnostic",
+          "error-formatting",
+          "utility"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:tests/check_gemini_quota.py:check_models_and_quotas",
+        "type": "function",
+        "name": "check_models_and_quotas",
+        "filePath": "tests/check_gemini_quota.py",
+        "lineRange": [
+          54,
+          124
+        ],
+        "summary": "Lists Gemini model token limits and probes Vidya's configured LLM and embedding models.",
+        "tags": [
+          "diagnostic",
+          "quota",
+          "gemini"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "file:tests/test_eval_benchmark.py",
+        "type": "file",
+        "name": "test_eval_benchmark.py",
+        "filePath": "tests/test_eval_benchmark.py",
+        "summary": "Offline unit and tracer test suite verifying benchmark threshold overrides, regression delta gates, valid-ratio checks, secret redaction, and CI workflow configuration.",
+        "tags": [
+          "test",
+          "unit-test",
+          "benchmark",
+          "regression-gate",
+          "offline"
+        ],
+        "complexity": "complex"
+      },
+      {
+        "id": "function:tests/test_eval_benchmark.py:test_config_constants",
+        "type": "function",
+        "name": "test_config_constants",
+        "filePath": "tests/test_eval_benchmark.py",
+        "lineRange": [
+          30,
+          43
+        ],
+        "summary": "Verifies benchmark threshold, schema version, and report path constants in config.",
+        "tags": [
+          "test",
+          "config",
+          "assertions"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:tests/test_eval_benchmark.py:test_tracer_baseline_passes",
+        "type": "function",
+        "name": "test_tracer_baseline_passes",
+        "filePath": "tests/test_eval_benchmark.py",
+        "lineRange": [
+          46,
+          72
+        ],
+        "summary": "Tests that a passing candidate report clears baseline and threshold gates end-to-end.",
+        "tags": [
+          "test",
+          "benchmark",
+          "tracer"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:tests/test_eval_benchmark.py:test_tracer_regression_fails",
+        "type": "function",
+        "name": "test_tracer_regression_fails",
+        "filePath": "tests/test_eval_benchmark.py",
+        "lineRange": [
+          75,
+          110
+        ],
+        "summary": "Tests that a regressed candidate report fails the benchmark gate with exit code 1.",
+        "tags": [
+          "test",
+          "benchmark",
+          "regression-gate"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:tests/test_eval_benchmark.py:test_thresholds_override_and_validation",
+        "type": "function",
+        "name": "test_thresholds_override_and_validation",
+        "filePath": "tests/test_eval_benchmark.py",
+        "lineRange": [
+          113,
+          144
+        ],
+        "summary": "Tests JSON threshold override loading and rejection of malformed or NaN values.",
+        "tags": [
+          "test",
+          "validation",
+          "config"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:tests/test_eval_benchmark.py:test_modes_filtering_and_unknown_mode",
+        "type": "function",
+        "name": "test_modes_filtering_and_unknown_mode",
+        "filePath": "tests/test_eval_benchmark.py",
+        "lineRange": [
+          147,
+          170
+        ],
+        "summary": "Tests --modes filtering and error handling for unknown retrieval modes.",
+        "tags": [
+          "test",
+          "cli",
+          "validation"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:tests/test_eval_benchmark.py:test_relative_drop_regression_fails",
+        "type": "function",
+        "name": "test_relative_drop_regression_fails",
+        "filePath": "tests/test_eval_benchmark.py",
+        "lineRange": [
+          173,
+          201
+        ],
+        "summary": "Tests that relative score drops exceeding max_regression_delta trigger failure.",
+        "tags": [
+          "test",
+          "regression-gate",
+          "assertions"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:tests/test_eval_benchmark.py:test_valid_ratio_gating",
+        "type": "function",
+        "name": "test_valid_ratio_gating",
+        "filePath": "tests/test_eval_benchmark.py",
+        "lineRange": [
+          204,
+          230
+        ],
+        "summary": "Tests that modes with valid score ratios below min_valid_ratio fail the gate.",
+        "tags": [
+          "test",
+          "validation",
+          "gating"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:tests/test_eval_benchmark.py:test_cli_bounds_and_floor_only_baseline",
+        "type": "function",
+        "name": "test_cli_bounds_and_floor_only_baseline",
+        "filePath": "tests/test_eval_benchmark.py",
+        "lineRange": [
+          233,
+          270
+        ],
+        "summary": "Tests CLI gate bound validation and floor-only evaluation without a baseline file.",
+        "tags": [
+          "test",
+          "cli",
+          "boundary"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:tests/test_eval_benchmark.py:test_live_gating_and_secret_redaction",
+        "type": "function",
+        "name": "test_live_gating_and_secret_redaction",
+        "filePath": "tests/test_eval_benchmark.py",
+        "lineRange": [
+          273,
+          330
+        ],
+        "summary": "Tests live evaluation API key gating and credential redaction in error output.",
+        "tags": [
+          "test",
+          "security",
+          "redaction"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:tests/test_eval_benchmark.py:test_ci_workflow_yaml",
+        "type": "function",
+        "name": "test_ci_workflow_yaml",
+        "filePath": "tests/test_eval_benchmark.py",
+        "lineRange": [
+          333,
+          396
+        ],
+        "summary": "Tests that the GitHub Actions eval-benchmark workflow YAML matches expected triggers and flags.",
+        "tags": [
+          "test",
+          "ci-cd",
+          "yaml"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "file:tests/test_eval_dataset.py",
+        "type": "file",
+        "name": "test_eval_dataset.py",
+        "filePath": "tests/test_eval_dataset.py",
+        "summary": "Offline unit and tracer test suite verifying stratified chunk sampling, low-signal filtering, retry/fallback synthesis, atomic JSONL roundtrips, and RAGAS projection.",
+        "tags": [
+          "test",
+          "unit-test",
+          "dataset-generation",
+          "mocking",
+          "offline"
+        ],
+        "complexity": "complex"
+      },
+      {
+        "id": "class:tests/test_eval_dataset.py:_MockStructuredRunnable",
+        "type": "class",
+        "name": "_MockStructuredRunnable",
+        "filePath": "tests/test_eval_dataset.py",
+        "lineRange": [
+          34,
+          55
+        ],
+        "summary": "Mock runnable returned by _MockStructuredLLM.with_structured_output for offline tests.",
+        "tags": [
+          "test-helper",
+          "mock",
+          "llm"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "class:tests/test_eval_dataset.py:_MockStructuredLLM",
+        "type": "class",
+        "name": "_MockStructuredLLM",
+        "filePath": "tests/test_eval_dataset.py",
+        "lineRange": [
+          58,
+          67
+        ],
+        "summary": "Offline stub mimicking ChatGoogleGenerativeAI.with_structured_output().",
+        "tags": [
+          "test-helper",
+          "mock",
+          "llm"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:tests/test_eval_dataset.py:_make_sample_corpus",
+        "type": "function",
+        "name": "_make_sample_corpus",
+        "filePath": "tests/test_eval_dataset.py",
+        "lineRange": [
+          70,
+          113
+        ],
+        "summary": "Builds a multi-page technical Document corpus including a bibliography chunk for tests.",
+        "tags": [
+          "test-helper",
+          "fixture",
+          "corpus"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:tests/test_eval_dataset.py:test_config_eval_defaults",
+        "type": "function",
+        "name": "test_config_eval_defaults",
+        "filePath": "tests/test_eval_dataset.py",
+        "lineRange": [
+          116,
+          127
+        ],
+        "summary": "Verifies evaluation dataset default constants in config.",
+        "tags": [
+          "test",
+          "config",
+          "assertions"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:tests/test_eval_dataset.py:test_missing_api_key_raises_without_llm",
+        "type": "function",
+        "name": "test_missing_api_key_raises_without_llm",
+        "filePath": "tests/test_eval_dataset.py",
+        "lineRange": [
+          130,
+          147
+        ],
+        "summary": "Tests that dataset generation raises when no API key is configured.",
+        "tags": [
+          "test",
+          "api-key",
+          "guard"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:tests/test_eval_dataset.py:test_single_hop_tracer_end_to_end_and_jsonl_roundtrip",
+        "type": "function",
+        "name": "test_single_hop_tracer_end_to_end_and_jsonl_roundtrip",
+        "filePath": "tests/test_eval_dataset.py",
+        "lineRange": [
+          150,
+          211
+        ],
+        "summary": "Tests single-hop QA synthesis, JSONL persistence, and roundtrip loading.",
+        "tags": [
+          "test",
+          "tracer",
+          "jsonl"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:tests/test_eval_dataset.py:test_ragas_projection_strips_extra_fields",
+        "type": "function",
+        "name": "test_ragas_projection_strips_extra_fields",
+        "filePath": "tests/test_eval_dataset.py",
+        "lineRange": [
+          214,
+          237
+        ],
+        "summary": "Tests that to_ragas_records strips Vidya lineage metadata for RAGAS.",
+        "tags": [
+          "test",
+          "ragas",
+          "projection"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:tests/test_eval_dataset.py:test_stratified_sampling_determinism_and_multicontext",
+        "type": "function",
+        "name": "test_stratified_sampling_determinism_and_multicontext",
+        "filePath": "tests/test_eval_dataset.py",
+        "lineRange": [
+          240,
+          261
+        ],
+        "summary": "Tests deterministic page-stratified sampling and multi-context window selection.",
+        "tags": [
+          "test",
+          "sampling",
+          "determinism"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:tests/test_eval_dataset.py:test_low_signal_filtering_and_empty_single_chunk_guards",
+        "type": "function",
+        "name": "test_low_signal_filtering_and_empty_single_chunk_guards",
+        "filePath": "tests/test_eval_dataset.py",
+        "lineRange": [
+          264,
+          327
+        ],
+        "summary": "Tests low-signal chunk filtering and empty/single-chunk edge-case guards.",
+        "tags": [
+          "test",
+          "filtering",
+          "edge-case"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:tests/test_eval_dataset.py:test_resilient_invocation_retry_and_perday_model_fallback",
+        "type": "function",
+        "name": "test_resilient_invocation_retry_and_perday_model_fallback",
+        "filePath": "tests/test_eval_dataset.py",
+        "lineRange": [
+          330,
+          395
+        ],
+        "summary": "Tests bounded retry on transient errors and model fallback on PerDay quota errors.",
+        "tags": [
+          "test",
+          "resilience",
+          "retry"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:tests/test_eval_dataset.py:test_idempotency_atomic_write_utf8_and_secret_hygiene",
+        "type": "function",
+        "name": "test_idempotency_atomic_write_utf8_and_secret_hygiene",
+        "filePath": "tests/test_eval_dataset.py",
+        "lineRange": [
+          398,
+          487
+        ],
+        "summary": "Tests atomic UTF-8 writes, idempotent manifests, and secret redaction.",
+        "tags": [
+          "test",
+          "atomic-write",
+          "security"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:tests/test_eval_dataset.py:test_multicontext_proximity_never_bridges_bibliography_gaps",
+        "type": "function",
+        "name": "test_multicontext_proximity_never_bridges_bibliography_gaps",
+        "filePath": "tests/test_eval_dataset.py",
+        "lineRange": [
+          490,
+          563
+        ],
+        "summary": "Tests that multi-context sampling never bridges across filtered bibliography gaps.",
+        "tags": [
+          "test",
+          "sampling",
+          "proximity"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "file:tests/test_eval_scoring.py",
+        "type": "file",
+        "name": "test_eval_scoring.py",
+        "filePath": "tests/test_eval_scoring.py",
+        "summary": "Offline unit and tracer test suite verifying preflight API key gating, three-mode RAGAS aggregation, NaN resilience, retry fallback, and vectorstore caching.",
+        "tags": [
+          "test",
+          "unit-test",
+          "ragas",
+          "scoring",
+          "offline"
+        ],
+        "complexity": "complex"
+      },
+      {
+        "id": "class:tests/test_eval_scoring.py:_MockRAGChain",
+        "type": "class",
+        "name": "_MockRAGChain",
+        "filePath": "tests/test_eval_scoring.py",
+        "lineRange": [
+          28,
+          45
+        ],
+        "summary": "Offline stub mimicking build_rag_chain() runnable.",
+        "tags": [
+          "test-helper",
+          "mock",
+          "rag"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "class:tests/test_eval_scoring.py:_MockEvaluateResult",
+        "type": "class",
+        "name": "_MockEvaluateResult",
+        "filePath": "tests/test_eval_scoring.py",
+        "lineRange": [
+          48,
+          52
+        ],
+        "summary": "Offline stub mimicking ragas.EvaluationResult with a scores list.",
+        "tags": [
+          "test-helper",
+          "mock",
+          "ragas"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "class:tests/test_eval_scoring.py:_MockVectorStore",
+        "type": "class",
+        "name": "_MockVectorStore",
+        "filePath": "tests/test_eval_scoring.py",
+        "lineRange": [
+          55,
+          58
+        ],
+        "summary": "Offline stub mimicking a Chroma vectorstore.",
+        "tags": [
+          "test-helper",
+          "mock",
+          "vectorstore"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:tests/test_eval_scoring.py:test_config_and_gitignore",
+        "type": "function",
+        "name": "test_config_and_gitignore",
+        "filePath": "tests/test_eval_scoring.py",
+        "lineRange": [
+          61,
+          73
+        ],
+        "summary": "Verifies evaluation scoring constants and .gitignore rules for eval_chroma_db.",
+        "tags": [
+          "test",
+          "config",
+          "hygiene"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:tests/test_eval_scoring.py:test_preflight_api_key_gate",
+        "type": "function",
+        "name": "test_preflight_api_key_gate",
+        "filePath": "tests/test_eval_scoring.py",
+        "lineRange": [
+          76,
+          120
+        ],
+        "summary": "Tests that scoring functions fail fast when no API key is configured.",
+        "tags": [
+          "test",
+          "api-key",
+          "guard"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:tests/test_eval_scoring.py:test_tracer_end_to_end_single_mode",
+        "type": "function",
+        "name": "test_tracer_end_to_end_single_mode",
+        "filePath": "tests/test_eval_scoring.py",
+        "lineRange": [
+          123,
+          211
+        ],
+        "summary": "Tests single-mode RAGAS evaluation end-to-end with offline mocks.",
+        "tags": [
+          "test",
+          "tracer",
+          "ragas"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:tests/test_eval_scoring.py:test_ragas_imports_and_metric_names",
+        "type": "function",
+        "name": "test_ragas_imports_and_metric_names",
+        "filePath": "tests/test_eval_scoring.py",
+        "lineRange": [
+          214,
+          225
+        ],
+        "summary": "Verifies RAGAS 0.4.x metric imports and canonical metric names.",
+        "tags": [
+          "test",
+          "ragas",
+          "imports"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:tests/test_eval_scoring.py:_make_sample_records",
+        "type": "function",
+        "name": "_make_sample_records",
+        "filePath": "tests/test_eval_scoring.py",
+        "lineRange": [
+          228,
+          275
+        ],
+        "summary": "Creates synthetic QASampleRecord fixtures for scoring tests.",
+        "tags": [
+          "test-helper",
+          "fixture",
+          "dataset"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:tests/test_eval_scoring.py:test_three_mode_comparison_and_aggregations",
+        "type": "function",
+        "name": "test_three_mode_comparison_and_aggregations",
+        "filePath": "tests/test_eval_scoring.py",
+        "lineRange": [
+          278,
+          371
+        ],
+        "summary": "Tests three-mode retrieval comparison and delta calculations vs dense_only.",
+        "tags": [
+          "test",
+          "aggregation",
+          "comparison"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:tests/test_eval_scoring.py:test_nan_and_midrun_failure_resilience",
+        "type": "function",
+        "name": "test_nan_and_midrun_failure_resilience",
+        "filePath": "tests/test_eval_scoring.py",
+        "lineRange": [
+          374,
+          471
+        ],
+        "summary": "Tests NaN sanitization and mid-run sample failure resilience.",
+        "tags": [
+          "test",
+          "resilience",
+          "sanitization"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:tests/test_eval_scoring.py:test_rate_limit_retry_and_perday_model_fallback",
+        "type": "function",
+        "name": "test_rate_limit_retry_and_perday_model_fallback",
+        "filePath": "tests/test_eval_scoring.py",
+        "lineRange": [
+          474,
+          515
+        ],
+        "summary": "Tests exponential backoff retry and PerDay model fallback during scoring.",
+        "tags": [
+          "test",
+          "resilience",
+          "rate-limit"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:tests/test_eval_scoring.py:test_eval_vectorstore_cache_and_rebuild",
+        "type": "function",
+        "name": "test_eval_vectorstore_cache_and_rebuild",
+        "filePath": "tests/test_eval_scoring.py",
+        "lineRange": [
+          518,
+          547
+        ],
+        "summary": "Tests evaluation vectorstore reuse and --rebuild-index behavior.",
+        "tags": [
+          "test",
+          "vectorstore",
+          "caching"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:tests/test_eval_scoring.py:test_cli_flags_and_meta_manifest",
+        "type": "function",
+        "name": "test_cli_flags_and_meta_manifest",
+        "filePath": "tests/test_eval_scoring.py",
+        "lineRange": [
+          550,
+          613
+        ],
+        "summary": "Tests scoring CLI flags and .meta.json PDF path resolution.",
+        "tags": [
+          "test",
+          "cli",
+          "metadata"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "file:app.py",
+        "type": "file",
+        "name": "app.py",
+        "filePath": "app.py",
+        "summary": "Streamlit application entrypoint providing the interactive PDF upload, indexing, chat interface, and source chunk inspection UI.",
+        "tags": [
+          "entry-point",
+          "ui",
+          "streamlit",
+          "rag",
+          "chat"
+        ],
+        "complexity": "complex"
+      },
+      {
+        "id": "function:app.py:render_source_chunks",
+        "type": "function",
+        "name": "render_source_chunks",
+        "filePath": "app.py",
+        "lineRange": [
+          448,
+          478
+        ],
+        "summary": "Renders an expandable Streamlit panel displaying retrieved document chunks, source filenames, page numbers, and relevance scores.",
+        "tags": [
+          "ui",
+          "rendering",
+          "citations",
+          "streamlit"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "file:src/chain.py",
+        "type": "file",
+        "name": "chain.py",
+        "filePath": "src/chain.py",
+        "summary": "Implements the conversational RAG pipeline with history-aware query reformulation, hybrid dense-plus-BM25 retrieval, FlashRank reranking, and strict citation prompting.",
+        "tags": [
+          "rag",
+          "retrieval",
+          "langchain",
+          "hybrid-search",
+          "reranking",
+          "tested"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:src/chain.py:get_llm",
+        "type": "function",
+        "name": "get_llm",
+        "filePath": "src/chain.py",
+        "lineRange": [
+          92,
+          111
+        ],
+        "summary": "Initializes and returns a configured ChatGoogleGenerativeAI instance using the active Gemini API key and temperature settings.",
+        "tags": [
+          "factory",
+          "llm",
+          "gemini",
+          "configuration"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:src/chain.py:build_hybrid_retriever",
+        "type": "function",
+        "name": "build_hybrid_retriever",
+        "filePath": "src/chain.py",
+        "lineRange": [
+          114,
+          166
+        ],
+        "summary": "Constructs a dense Chroma retriever optionally combined with BM25 lexical search via Reciprocal Rank Fusion and FlashRank cross-encoder reranking.",
+        "tags": [
+          "retrieval",
+          "hybrid-search",
+          "bm25",
+          "reranking"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:src/chain.py:build_rag_chain",
+        "type": "function",
+        "name": "build_rag_chain",
+        "filePath": "src/chain.py",
+        "lineRange": [
+          169,
+          226
+        ],
+        "summary": "Assembles the end-to-end LCEL conversational retrieval chain combining history-aware query rewriting, hybrid retrieval, and grounded QA synthesis.",
+        "tags": [
+          "rag",
+          "lcel",
+          "chain",
+          "conversational-ai"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "file:src/ingestion.py",
+        "type": "file",
+        "name": "ingestion.py",
+        "filePath": "src/ingestion.py",
+        "summary": "Manages PDF loading, recursive text chunking with normalized page metadata, resilient Gemini embeddings, and persistent ChromaDB vectorstore lifecycle.",
+        "tags": [
+          "ingestion",
+          "chunking",
+          "embeddings",
+          "chromadb",
+          "vectorstore",
+          "tested"
+        ],
+        "complexity": "complex"
+      },
+      {
+        "id": "class:src/ingestion.py:_ResilientGoogleEmbeddings",
+        "type": "class",
+        "name": "_ResilientGoogleEmbeddings",
+        "filePath": "src/ingestion.py",
+        "lineRange": [
+          104,
+          126
+        ],
+        "summary": "Wrapper around GoogleGenerativeAIEmbeddings that retries transient gRPC/event-loop errors with exponential backoff and fresh client fallback.",
+        "tags": [
+          "embeddings",
+          "resilience",
+          "retry",
+          "gemini"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:src/ingestion.py:load_pdf",
+        "type": "function",
+        "name": "load_pdf",
+        "filePath": "src/ingestion.py",
+        "lineRange": [
+          31,
+          57
+        ],
+        "summary": "Loads a PDF file with PyPDFLoader and normalizes document metadata to 1-indexed page numbers and clean filenames.",
+        "tags": [
+          "pdf",
+          "loader",
+          "metadata",
+          "ingestion"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:src/ingestion.py:chunk_documents",
+        "type": "function",
+        "name": "chunk_documents",
+        "filePath": "src/ingestion.py",
+        "lineRange": [
+          60,
+          101
+        ],
+        "summary": "Splits loaded documents into overlapping chunks using RecursiveCharacterTextSplitter while preserving source and chunk index metadata.",
+        "tags": [
+          "chunking",
+          "text-splitter",
+          "ingestion",
+          "metadata"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:src/ingestion.py:get_embeddings",
+        "type": "function",
+        "name": "get_embeddings",
+        "filePath": "src/ingestion.py",
+        "lineRange": [
+          129,
+          143
+        ],
+        "summary": "Creates a resilient Gemini embedding client after validating that an active API key is available.",
+        "tags": [
+          "factory",
+          "embeddings",
+          "gemini",
+          "validation"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:src/ingestion.py:_clear_collection_entries",
+        "type": "function",
+        "name": "_clear_collection_entries",
+        "filePath": "src/ingestion.py",
+        "lineRange": [
+          146,
+          170
+        ],
+        "summary": "Deletes an existing ChromaDB collection or its entries so re-indexing can replace prior document chunks cleanly.",
+        "tags": [
+          "chromadb",
+          "cleanup",
+          "vectorstore"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:src/ingestion.py:create_or_update_vectorstore",
+        "type": "function",
+        "name": "create_or_update_vectorstore",
+        "filePath": "src/ingestion.py",
+        "lineRange": [
+          173,
+          248
+        ],
+        "summary": "Indexes document chunks into a persistent ChromaDB vectorstore in batches with retry/backoff handling and optional collection replacement.",
+        "tags": [
+          "chromadb",
+          "indexing",
+          "batch-processing",
+          "vectorstore"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:src/ingestion.py:get_vectorstore",
+        "type": "function",
+        "name": "get_vectorstore",
+        "filePath": "src/ingestion.py",
+        "lineRange": [
+          251,
+          279
+        ],
+        "summary": "Loads an existing persistent ChromaDB vectorstore and aligns its embedding model with stored collection metadata.",
+        "tags": [
+          "chromadb",
+          "vectorstore",
+          "loader"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:src/ingestion.py:get_all_documents_from_vectorstore",
+        "type": "function",
+        "name": "get_all_documents_from_vectorstore",
+        "filePath": "src/ingestion.py",
+        "lineRange": [
+          282,
+          306
+        ],
+        "summary": "Extracts all indexed text chunks and metadata from a Chroma vectorstore as LangChain Document objects for BM25 corpus construction.",
+        "tags": [
+          "chromadb",
+          "bm25",
+          "retrieval",
+          "utility"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:src/ingestion.py:clear_vectorstore",
+        "type": "function",
+        "name": "clear_vectorstore",
+        "filePath": "src/ingestion.py",
+        "lineRange": [
+          309,
+          324
+        ],
+        "summary": "Removes the persisted ChromaDB directory or deletes all collections when file locks prevent directory removal.",
+        "tags": [
+          "chromadb",
+          "cleanup",
+          "vectorstore"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "file:src/mcp_server.py",
+        "type": "file",
+        "name": "mcp_server.py",
+        "filePath": "src/mcp_server.py",
+        "summary": "FastMCP server exposing Vidya's indexed ChromaDB knowledge base to external AI agents via search_documents and list_indexed_documents tools.",
+        "tags": [
+          "mcp",
+          "server",
+          "fastmcp",
+          "api-handler",
+          "search",
+          "tested"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:src/mcp_server.py:_ensure_active_api_key",
+        "type": "function",
+        "name": "_ensure_active_api_key",
+        "filePath": "src/mcp_server.py",
+        "lineRange": [
+          32,
+          38
+        ],
+        "summary": "Validates that a Gemini or Google API key is configured before executing MCP search or listing operations.",
+        "tags": [
+          "validation",
+          "security",
+          "api-key",
+          "mcp"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:src/mcp_server.py:search_documents",
+        "type": "function",
+        "name": "search_documents",
+        "filePath": "src/mcp_server.py",
+        "lineRange": [
+          43,
+          103
+        ],
+        "summary": "MCP tool that queries Vidya's ChromaDB vectorstore using hybrid dense/BM25 retrieval with optional FlashRank reranking and formats cited chunks.",
+        "tags": [
+          "mcp",
+          "api-handler",
+          "hybrid-search",
+          "reranking"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:src/mcp_server.py:list_indexed_documents",
+        "type": "function",
+        "name": "list_indexed_documents",
+        "filePath": "src/mcp_server.py",
+        "lineRange": [
+          107,
+          158
+        ],
+        "summary": "MCP tool that inspects the persisted ChromaDB collection and returns a summary of indexed PDF filenames, page counts, and total chunks.",
+        "tags": [
+          "mcp",
+          "api-handler",
+          "chromadb",
+          "metadata"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "file:tests/test_sanity.py",
+        "type": "file",
+        "name": "test_sanity.py",
+        "filePath": "tests/test_sanity.py",
+        "summary": "Sanity and unit verification test suite validating document chunking, prompt templates, module imports, MCP server tools, and hybrid RRF retrieval.",
+        "tags": [
+          "test",
+          "sanity-check",
+          "unit-test",
+          "verification"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "function:tests/test_sanity.py:test_chunking_and_metadata",
+        "type": "function",
+        "name": "test_chunking_and_metadata",
+        "filePath": "tests/test_sanity.py",
+        "lineRange": [
+          18,
+          37
+        ],
+        "summary": "Verifies that chunk_documents splits text while preserving page number and source filename metadata.",
+        "tags": [
+          "test",
+          "chunking",
+          "metadata"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:tests/test_sanity.py:test_prompts",
+        "type": "function",
+        "name": "test_prompts",
+        "filePath": "tests/test_sanity.py",
+        "lineRange": [
+          40,
+          45
+        ],
+        "summary": "Verifies that the contextualization and QA prompt templates include expected input and history variables.",
+        "tags": [
+          "test",
+          "prompts",
+          "validation"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:tests/test_sanity.py:test_imports",
+        "type": "function",
+        "name": "test_imports",
+        "filePath": "tests/test_sanity.py",
+        "lineRange": [
+          48,
+          54
+        ],
+        "summary": "Verifies that core Vidya modules and functions import cleanly without missing dependencies.",
+        "tags": [
+          "test",
+          "imports",
+          "smoke-test"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:tests/test_sanity.py:test_mcp_server",
+        "type": "function",
+        "name": "test_mcp_server",
+        "filePath": "tests/test_sanity.py",
+        "lineRange": [
+          58,
+          65
+        ],
+        "summary": "Verifies that the FastMCP server initializes and list_indexed_documents returns a string response.",
+        "tags": [
+          "test",
+          "mcp",
+          "smoke-test"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "function:tests/test_sanity.py:test_hybrid_retriever_rrf",
+        "type": "function",
+        "name": "test_hybrid_retriever_rrf",
+        "filePath": "tests/test_sanity.py",
+        "lineRange": [
+          68,
+          107
+        ],
+        "summary": "Tests build_hybrid_retriever using a mock vectorstore and BM25 corpus to verify Reciprocal Rank Fusion retrieval.",
+        "tags": [
+          "test",
+          "hybrid-search",
+          "bm25",
+          "mocking"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "pipeline:.github/workflows/eval_ci.yml",
+        "type": "pipeline",
+        "name": "eval_ci.yml",
+        "filePath": ".github/workflows/eval_ci.yml",
+        "summary": "GitHub Actions CI workflow running offline validation tests and baseline threshold benchmarks on push or pull request, with an optional live Gemini RAGAS benchmark job on manual workflow dispatch.",
+        "tags": [
+          "ci-cd",
+          "deployment",
+          "evaluation",
+          "testing",
+          "github-actions"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "config:.env.example",
+        "type": "config",
+        "name": ".env.example",
+        "filePath": ".env.example",
+        "summary": "Environment configuration template defining the required Gemini API key and optional LLM, embedding model, and ChromaDB persistence directory variables.",
+        "tags": [
+          "configuration",
+          "environment",
+          "secrets-template",
+          "gemini"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "document:CHANGELOG.md",
+        "type": "document",
+        "name": "CHANGELOG.md",
+        "filePath": "CHANGELOG.md",
+        "summary": "Keep a Changelog release history documenting Vidya milestones v0.1.0 through v0.4.0 and v0.5.0 RAGAS evaluation phases 2 through 4.",
+        "tags": [
+          "documentation",
+          "changelog",
+          "release-history",
+          "governance"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "document:GEMINI.md",
+        "type": "document",
+        "name": "GEMINI.md",
+        "filePath": "GEMINI.md",
+        "summary": "Mandatory project instructions defining zero-hallucination constraints, strict module boundaries, secret hygiene, atomic persistence, and GSD phase documentation sync rules.",
+        "tags": [
+          "documentation",
+          "governance",
+          "constraints",
+          "ai-instructions"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "document:LICENSE.md",
+        "type": "document",
+        "name": "LICENSE.md",
+        "filePath": "LICENSE.md",
+        "summary": "GNU Affero General Public License (AGPL v3.0) governing distribution and network server usage of the Vidya codebase.",
+        "tags": [
+          "documentation",
+          "license",
+          "legal",
+          "agpl-v3"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "document:README.md",
+        "type": "document",
+        "name": "README.md",
+        "filePath": "README.md",
+        "summary": "Primary project documentation covering Hybrid RAG architecture, local setup, FastMCP integration, evaluation benchmarking CLI, CI/CD workflows, and Streamlit Cloud deployment.",
+        "tags": [
+          "documentation",
+          "entry-point",
+          "architecture",
+          "quickstart"
+        ],
+        "complexity": "complex"
+      },
+      {
+        "id": "document:SRS.md",
+        "type": "document",
+        "name": "SRS.md",
+        "filePath": "SRS.md",
+        "summary": "Software Requirements Specification detailing Vidya module boundaries, default technology stack, functional requirements FR-01 through FR-13, non-functional constraints, and milestone status.",
+        "tags": [
+          "documentation",
+          "requirements",
+          "architecture",
+          "specification"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "config:repomix-output.xml",
+        "type": "config",
+        "name": "repomix-output.xml",
+        "filePath": "repomix-output.xml",
+        "summary": "Auto-generated Repomix XML bundle packing the entire repository's directory structure and file contents for AI context consumption.",
+        "tags": [
+          "configuration",
+          "repomix",
+          "ai-context",
+          "generated"
+        ],
+        "complexity": "complex",
+        "languageNotes": "Read-only packed repository snapshot generated by Repomix."
+      },
+      {
+        "id": "document:requirements.txt",
+        "type": "document",
+        "name": "requirements.txt",
+        "filePath": "requirements.txt",
+        "summary": "Pinned Python package dependencies including Streamlit, LangChain, ChromaDB, Google GenAI, FastMCP, rank_bm25, FlashRank, and RAGAS.",
+        "tags": [
+          "documentation",
+          "dependencies",
+          "python",
+          "build-system"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "config:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json",
+        "type": "config",
+        "name": "Partially_Hybrid_PQC_Auth_benchmark_report.json",
+        "filePath": "data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json",
+        "summary": "Machine-readable regression benchmark report comparing candidate and baseline RAGAS evaluation metrics across dense_only, hybrid_rrf, and hybrid_reranked modes (12/12 checks passed).",
+        "tags": [
+          "benchmark",
+          "regression-testing",
+          "evaluation-report",
+          "ragas"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "document:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_summary.md",
+        "type": "document",
+        "name": "Partially_Hybrid_PQC_Auth_benchmark_summary.md",
+        "filePath": "data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_summary.md",
+        "summary": "Markdown summary of the regression benchmark verdict (PASS, 12/12 checks) with per-mode threshold and baseline comparison tables.",
+        "tags": [
+          "documentation",
+          "benchmark",
+          "regression-testing",
+          "summary"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "config:data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json",
+        "type": "config",
+        "name": "Partially_Hybrid_PQC_Auth_eval_report.json",
+        "filePath": "data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json",
+        "summary": "Detailed automated RAGAS evaluation report for Partially_Hybrid_PQC_Auth containing aggregate metrics, deltas vs dense_only, question-type breakdowns, and per-sample results across 3 retrieval modes.",
+        "tags": [
+          "evaluation-report",
+          "ragas",
+          "metrics",
+          "retrieval-modes"
+        ],
+        "complexity": "complex"
+      },
+      {
+        "id": "document:data/eval_results/Partially_Hybrid_PQC_Auth_eval_summary.md",
+        "type": "document",
+        "name": "Partially_Hybrid_PQC_Auth_eval_summary.md",
+        "filePath": "data/eval_results/Partially_Hybrid_PQC_Auth_eval_summary.md",
+        "summary": "Markdown summary of the automated RAGAS evaluation presenting mode comparisons, deltas vs dense_only, per-question-type breakdowns, and lowest-scoring diagnostic samples.",
+        "tags": [
+          "documentation",
+          "evaluation-report",
+          "ragas",
+          "summary"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "config:.ua/tmp/ua-scan-files.json",
+        "type": "config",
+        "name": "ua-scan-files.json",
+        "filePath": ".ua/tmp/ua-scan-files.json",
+        "summary": "Temporary project scanner output listing discovered repository files, language classifications, line counts, and complexity statistics.",
+        "tags": [
+          "configuration",
+          "metadata",
+          "build-system"
+        ],
+        "complexity": "moderate"
+      },
+      {
+        "id": "file:data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl",
+        "type": "file",
+        "name": "Partially_Hybrid_PQC_Auth_qa.jsonl",
+        "filePath": "data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl",
+        "summary": "JSONL evaluation dataset containing 12 synthetic question-answering samples with reference contexts and page citations generated from Partially_Hybrid_PQC_Auth.pdf.",
+        "tags": [
+          "dataset",
+          "evaluation",
+          "qa-samples",
+          "serialization"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "config:data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.meta.json",
+        "type": "config",
+        "name": "Partially_Hybrid_PQC_Auth_qa.meta.json",
+        "filePath": "data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.meta.json",
+        "summary": "Metadata manifest recording generation parameters, seed, chunking settings, and model details for the Partially_Hybrid_PQC_Auth_qa.jsonl evaluation dataset.",
+        "tags": [
+          "configuration",
+          "metadata",
+          "evaluation",
+          "dataset"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "file:mcp_config.json.example",
+        "type": "file",
+        "name": "mcp_config.json.example",
+        "filePath": "mcp_config.json.example",
+        "summary": "Example MCP client configuration template defining how to launch the vidya-docs FastMCP server via src/mcp_server.py with GEMINI_API_KEY.",
+        "tags": [
+          "config",
+          "mcp",
+          "template",
+          "entry-point"
+        ],
+        "complexity": "simple"
+      },
+      {
+        "id": "file:src/__init__.py",
+        "type": "file",
+        "name": "__init__.py",
+        "filePath": "src/__init__.py",
+        "summary": "Root package marker for the src module defining the Vidya package docstring and __version__ (1.0.0).",
+        "tags": [
+          "entry-point",
+          "package-root",
+          "versioning"
+        ],
+        "complexity": "simple"
+      }
+    ],
+    "edges": [
+      {
+        "source": "file:src/config.py",
+        "target": "function:src/config.py:get_active_api_key",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/config.py",
+        "target": "function:src/config.py:get_active_api_key",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/config.py",
+        "target": "function:src/config.py:is_api_key_configured",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/config.py",
+        "target": "function:src/config.py:is_api_key_configured",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_benchmark.py",
+        "target": "class:src/eval_benchmark.py:BenchmarkCheckRecord",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_benchmark.py",
+        "target": "class:src/eval_benchmark.py:BenchmarkCheckRecord",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_benchmark.py",
+        "target": "class:src/eval_benchmark.py:BenchmarkReport",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_benchmark.py",
+        "target": "class:src/eval_benchmark.py:BenchmarkReport",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_benchmark.py",
+        "target": "function:src/eval_benchmark.py:load_eval_report",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_benchmark.py",
+        "target": "function:src/eval_benchmark.py:load_eval_report",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_benchmark.py",
+        "target": "function:src/eval_benchmark.py:load_thresholds_override",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_benchmark.py",
+        "target": "function:src/eval_benchmark.py:load_thresholds_override",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_benchmark.py",
+        "target": "function:src/eval_benchmark.py:_parse_modes_arg",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_benchmark.py",
+        "target": "function:src/eval_benchmark.py:_parse_modes_arg",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_benchmark.py",
+        "target": "function:src/eval_benchmark.py:_validate_gate_bounds",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_benchmark.py",
+        "target": "function:src/eval_benchmark.py:_validate_gate_bounds",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_benchmark.py",
+        "target": "function:src/eval_benchmark.py:evaluate_benchmark",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_benchmark.py",
+        "target": "function:src/eval_benchmark.py:evaluate_benchmark",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_benchmark.py",
+        "target": "function:src/eval_benchmark.py:render_benchmark_markdown",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_benchmark.py",
+        "target": "function:src/eval_benchmark.py:render_benchmark_markdown",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_benchmark.py",
+        "target": "function:src/eval_benchmark.py:save_benchmark_report",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_benchmark.py",
+        "target": "function:src/eval_benchmark.py:save_benchmark_report",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_benchmark.py",
+        "target": "function:src/eval_benchmark.py:main",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_benchmark.py",
+        "target": "function:src/eval_benchmark.py:main",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "class:src/eval_dataset.py:GeneratedQAItem",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "class:src/eval_dataset.py:GeneratedQAItem",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "class:src/eval_dataset.py:QASampleRecord",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "class:src/eval_dataset.py:QASampleRecord",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "function:src/eval_dataset.py:_ensure_active_api_key",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "function:src/eval_dataset.py:_ensure_active_api_key",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "function:src/eval_dataset.py:_to_repo_posix_path",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "function:src/eval_dataset.py:_to_repo_posix_path",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "function:src/eval_dataset.py:_is_low_signal_chunk",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "function:src/eval_dataset.py:_is_low_signal_chunk",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "function:src/eval_dataset.py:load_and_prepare_chunks",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "function:src/eval_dataset.py:load_and_prepare_chunks",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "function:src/eval_dataset.py:_is_proximate_window",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "function:src/eval_dataset.py:_is_proximate_window",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "function:src/eval_dataset.py:_select_multi_context_positions",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "function:src/eval_dataset.py:_select_multi_context_positions",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "function:src/eval_dataset.py:sample_chunk_groups",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "function:src/eval_dataset.py:sample_chunk_groups",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "function:src/eval_dataset.py:_build_qa_prompt",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "function:src/eval_dataset.py:_build_qa_prompt",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "function:src/eval_dataset.py:_validate_generated_qa_item",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "function:src/eval_dataset.py:_validate_generated_qa_item",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "function:src/eval_dataset.py:_invoke_structured_with_resilience",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "function:src/eval_dataset.py:_invoke_structured_with_resilience",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "function:src/eval_dataset.py:generate_eval_dataset",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "function:src/eval_dataset.py:generate_eval_dataset",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "function:src/eval_dataset.py:_atomic_write_text",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "function:src/eval_dataset.py:_atomic_write_text",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "function:src/eval_dataset.py:save_qa_dataset",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "function:src/eval_dataset.py:save_qa_dataset",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "function:src/eval_dataset.py:load_qa_dataset",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "function:src/eval_dataset.py:load_qa_dataset",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "function:src/eval_dataset.py:to_ragas_records",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "function:src/eval_dataset.py:to_ragas_records",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "function:src/eval_dataset.py:main",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "function:src/eval_dataset.py:main",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "class:src/eval_scoring.py:RetrievedChunkLineage",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "class:src/eval_scoring.py:RetrievedChunkLineage",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "class:src/eval_scoring.py:SampleScoreRecord",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "class:src/eval_scoring.py:SampleScoreRecord",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "class:src/eval_scoring.py:MetricAggregateStats",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "class:src/eval_scoring.py:MetricAggregateStats",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "class:src/eval_scoring.py:ModeAggregateSummary",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "class:src/eval_scoring.py:ModeAggregateSummary",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "class:src/eval_scoring.py:EvalReport",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "class:src/eval_scoring.py:EvalReport",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:_ensure_active_api_key",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:_ensure_active_api_key",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:_sanitize_score",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:_sanitize_score",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:_redact_secrets",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:_redact_secrets",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:_invoke_with_resilience",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:_invoke_with_resilience",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:_to_repo_posix_path",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:_to_repo_posix_path",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:ensure_eval_vectorstore",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:ensure_eval_vectorstore",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:_build_ragas_metrics",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:_build_ragas_metrics",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:_compute_metric_stats",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:_compute_metric_stats",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:aggregate_eval_results",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:aggregate_eval_results",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:_extract_metric_score",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:_extract_metric_score",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:score_retrieval_mode",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:score_retrieval_mode",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:render_eval_markdown",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:render_eval_markdown",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:save_eval_report",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:save_eval_report",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:_load_dataset_manifest",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:_load_dataset_manifest",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:_resolve_source_pdf",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:_resolve_source_pdf",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:_compute_deltas_vs_dense_only",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:_compute_deltas_vs_dense_only",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:_count_valid_scores",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:_count_valid_scores",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:run_evaluation",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:run_evaluation",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:_parse_modes_arg",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:_parse_modes_arg",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:main",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "function:src/eval_scoring.py:main",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/eval_benchmark.py",
+        "target": "file:src/config.py",
+        "type": "imports",
+        "direction": "forward",
+        "weight": 0.7
+      },
+      {
+        "source": "file:src/eval_benchmark.py",
+        "target": "file:src/eval_dataset.py",
+        "type": "imports",
+        "direction": "forward",
+        "weight": 0.7
+      },
+      {
+        "source": "file:src/eval_benchmark.py",
+        "target": "file:src/eval_scoring.py",
+        "type": "imports",
+        "direction": "forward",
+        "weight": 0.7
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "file:src/chain.py",
+        "type": "imports",
+        "direction": "forward",
+        "weight": 0.7
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "file:src/config.py",
+        "type": "imports",
+        "direction": "forward",
+        "weight": 0.7
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "file:src/ingestion.py",
+        "type": "imports",
+        "direction": "forward",
+        "weight": 0.7
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "file:src/chain.py",
+        "type": "imports",
+        "direction": "forward",
+        "weight": 0.7
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "file:src/config.py",
+        "type": "imports",
+        "direction": "forward",
+        "weight": 0.7
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "file:src/eval_dataset.py",
+        "type": "imports",
+        "direction": "forward",
+        "weight": 0.7
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "file:src/ingestion.py",
+        "type": "imports",
+        "direction": "forward",
+        "weight": 0.7
+      },
+      {
+        "source": "function:src/eval_benchmark.py:evaluate_benchmark",
+        "target": "function:src/eval_scoring.py:_sanitize_score",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/eval_benchmark.py:evaluate_benchmark",
+        "target": "function:src/eval_dataset.py:_to_repo_posix_path",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/eval_benchmark.py:save_benchmark_report",
+        "target": "function:src/eval_dataset.py:_atomic_write_text",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/eval_benchmark.py:main",
+        "target": "function:src/config.py:is_api_key_configured",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/eval_benchmark.py:main",
+        "target": "function:src/eval_scoring.py:run_evaluation",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/eval_benchmark.py:main",
+        "target": "function:src/eval_scoring.py:_redact_secrets",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/eval_dataset.py:_ensure_active_api_key",
+        "target": "function:src/config.py:is_api_key_configured",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/eval_dataset.py:load_and_prepare_chunks",
+        "target": "function:src/ingestion.py:load_pdf",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/eval_dataset.py:load_and_prepare_chunks",
+        "target": "function:src/ingestion.py:chunk_documents",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/eval_dataset.py:_invoke_structured_with_resilience",
+        "target": "function:src/chain.py:get_llm",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/eval_scoring.py:_ensure_active_api_key",
+        "target": "function:src/config.py:is_api_key_configured",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/eval_scoring.py:_ensure_active_api_key",
+        "target": "function:src/config.py:get_active_api_key",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/eval_scoring.py:ensure_eval_vectorstore",
+        "target": "function:src/ingestion.py:get_vectorstore",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/eval_scoring.py:ensure_eval_vectorstore",
+        "target": "function:src/ingestion.py:load_pdf",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/eval_scoring.py:ensure_eval_vectorstore",
+        "target": "function:src/ingestion.py:chunk_documents",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/eval_scoring.py:ensure_eval_vectorstore",
+        "target": "function:src/ingestion.py:create_or_update_vectorstore",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/eval_scoring.py:ensure_eval_vectorstore",
+        "target": "function:src/eval_dataset.py:_atomic_write_text",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/eval_scoring.py:score_retrieval_mode",
+        "target": "function:src/chain.py:build_rag_chain",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/eval_scoring.py:score_retrieval_mode",
+        "target": "function:src/ingestion.py:get_embeddings",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/eval_scoring.py:score_retrieval_mode",
+        "target": "function:src/chain.py:get_llm",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/eval_scoring.py:save_eval_report",
+        "target": "function:src/eval_dataset.py:_atomic_write_text",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/eval_scoring.py:run_evaluation",
+        "target": "function:src/eval_dataset.py:load_qa_dataset",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/config.py",
+        "target": "file:tests/test_eval_benchmark.py",
+        "type": "tested_by",
+        "direction": "forward",
+        "weight": 0.5
+      },
+      {
+        "source": "file:src/config.py",
+        "target": "file:tests/test_eval_dataset.py",
+        "type": "tested_by",
+        "direction": "forward",
+        "weight": 0.5
+      },
+      {
+        "source": "file:src/config.py",
+        "target": "file:tests/test_eval_scoring.py",
+        "type": "tested_by",
+        "direction": "forward",
+        "weight": 0.5
+      },
+      {
+        "source": "file:src/eval_benchmark.py",
+        "target": "file:tests/test_eval_benchmark.py",
+        "type": "tested_by",
+        "direction": "forward",
+        "weight": 0.5
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "file:tests/test_eval_dataset.py",
+        "type": "tested_by",
+        "direction": "forward",
+        "weight": 0.5
+      },
+      {
+        "source": "file:src/eval_dataset.py",
+        "target": "file:tests/test_eval_scoring.py",
+        "type": "tested_by",
+        "direction": "forward",
+        "weight": 0.5
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "file:tests/test_eval_benchmark.py",
+        "type": "tested_by",
+        "direction": "forward",
+        "weight": 0.5
+      },
+      {
+        "source": "file:src/eval_scoring.py",
+        "target": "file:tests/test_eval_scoring.py",
+        "type": "tested_by",
+        "direction": "forward",
+        "weight": 0.5
+      },
+      {
+        "source": "file:tests/check_gemini_quota.py",
+        "target": "function:tests/check_gemini_quota.py:_format_rate_error",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/check_gemini_quota.py",
+        "target": "function:tests/check_gemini_quota.py:_format_rate_error",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/check_gemini_quota.py",
+        "target": "function:tests/check_gemini_quota.py:check_models_and_quotas",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/check_gemini_quota.py",
+        "target": "function:tests/check_gemini_quota.py:check_models_and_quotas",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_benchmark.py",
+        "target": "function:tests/test_eval_benchmark.py:test_config_constants",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_benchmark.py",
+        "target": "function:tests/test_eval_benchmark.py:test_config_constants",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_benchmark.py",
+        "target": "function:tests/test_eval_benchmark.py:test_tracer_baseline_passes",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_benchmark.py",
+        "target": "function:tests/test_eval_benchmark.py:test_tracer_baseline_passes",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_benchmark.py",
+        "target": "function:tests/test_eval_benchmark.py:test_tracer_regression_fails",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_benchmark.py",
+        "target": "function:tests/test_eval_benchmark.py:test_tracer_regression_fails",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_benchmark.py",
+        "target": "function:tests/test_eval_benchmark.py:test_thresholds_override_and_validation",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_benchmark.py",
+        "target": "function:tests/test_eval_benchmark.py:test_thresholds_override_and_validation",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_benchmark.py",
+        "target": "function:tests/test_eval_benchmark.py:test_modes_filtering_and_unknown_mode",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_benchmark.py",
+        "target": "function:tests/test_eval_benchmark.py:test_modes_filtering_and_unknown_mode",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_benchmark.py",
+        "target": "function:tests/test_eval_benchmark.py:test_relative_drop_regression_fails",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_benchmark.py",
+        "target": "function:tests/test_eval_benchmark.py:test_relative_drop_regression_fails",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_benchmark.py",
+        "target": "function:tests/test_eval_benchmark.py:test_valid_ratio_gating",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_benchmark.py",
+        "target": "function:tests/test_eval_benchmark.py:test_valid_ratio_gating",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_benchmark.py",
+        "target": "function:tests/test_eval_benchmark.py:test_cli_bounds_and_floor_only_baseline",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_benchmark.py",
+        "target": "function:tests/test_eval_benchmark.py:test_cli_bounds_and_floor_only_baseline",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_benchmark.py",
+        "target": "function:tests/test_eval_benchmark.py:test_live_gating_and_secret_redaction",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_benchmark.py",
+        "target": "function:tests/test_eval_benchmark.py:test_live_gating_and_secret_redaction",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_benchmark.py",
+        "target": "function:tests/test_eval_benchmark.py:test_ci_workflow_yaml",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_benchmark.py",
+        "target": "function:tests/test_eval_benchmark.py:test_ci_workflow_yaml",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_dataset.py",
+        "target": "class:tests/test_eval_dataset.py:_MockStructuredRunnable",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_dataset.py",
+        "target": "class:tests/test_eval_dataset.py:_MockStructuredRunnable",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_dataset.py",
+        "target": "class:tests/test_eval_dataset.py:_MockStructuredLLM",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_dataset.py",
+        "target": "class:tests/test_eval_dataset.py:_MockStructuredLLM",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_dataset.py",
+        "target": "function:tests/test_eval_dataset.py:_make_sample_corpus",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_dataset.py",
+        "target": "function:tests/test_eval_dataset.py:_make_sample_corpus",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_dataset.py",
+        "target": "function:tests/test_eval_dataset.py:test_config_eval_defaults",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_dataset.py",
+        "target": "function:tests/test_eval_dataset.py:test_config_eval_defaults",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_dataset.py",
+        "target": "function:tests/test_eval_dataset.py:test_missing_api_key_raises_without_llm",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_dataset.py",
+        "target": "function:tests/test_eval_dataset.py:test_missing_api_key_raises_without_llm",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_dataset.py",
+        "target": "function:tests/test_eval_dataset.py:test_single_hop_tracer_end_to_end_and_jsonl_roundtrip",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_dataset.py",
+        "target": "function:tests/test_eval_dataset.py:test_single_hop_tracer_end_to_end_and_jsonl_roundtrip",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_dataset.py",
+        "target": "function:tests/test_eval_dataset.py:test_ragas_projection_strips_extra_fields",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_dataset.py",
+        "target": "function:tests/test_eval_dataset.py:test_ragas_projection_strips_extra_fields",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_dataset.py",
+        "target": "function:tests/test_eval_dataset.py:test_stratified_sampling_determinism_and_multicontext",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_dataset.py",
+        "target": "function:tests/test_eval_dataset.py:test_stratified_sampling_determinism_and_multicontext",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_dataset.py",
+        "target": "function:tests/test_eval_dataset.py:test_low_signal_filtering_and_empty_single_chunk_guards",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_dataset.py",
+        "target": "function:tests/test_eval_dataset.py:test_low_signal_filtering_and_empty_single_chunk_guards",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_dataset.py",
+        "target": "function:tests/test_eval_dataset.py:test_resilient_invocation_retry_and_perday_model_fallback",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_dataset.py",
+        "target": "function:tests/test_eval_dataset.py:test_resilient_invocation_retry_and_perday_model_fallback",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_dataset.py",
+        "target": "function:tests/test_eval_dataset.py:test_idempotency_atomic_write_utf8_and_secret_hygiene",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_dataset.py",
+        "target": "function:tests/test_eval_dataset.py:test_idempotency_atomic_write_utf8_and_secret_hygiene",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_dataset.py",
+        "target": "function:tests/test_eval_dataset.py:test_multicontext_proximity_never_bridges_bibliography_gaps",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_dataset.py",
+        "target": "function:tests/test_eval_dataset.py:test_multicontext_proximity_never_bridges_bibliography_gaps",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_scoring.py",
+        "target": "class:tests/test_eval_scoring.py:_MockRAGChain",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_scoring.py",
+        "target": "class:tests/test_eval_scoring.py:_MockRAGChain",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_scoring.py",
+        "target": "class:tests/test_eval_scoring.py:_MockEvaluateResult",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_scoring.py",
+        "target": "class:tests/test_eval_scoring.py:_MockEvaluateResult",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_scoring.py",
+        "target": "class:tests/test_eval_scoring.py:_MockVectorStore",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_scoring.py",
+        "target": "class:tests/test_eval_scoring.py:_MockVectorStore",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_scoring.py",
+        "target": "function:tests/test_eval_scoring.py:test_config_and_gitignore",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_scoring.py",
+        "target": "function:tests/test_eval_scoring.py:test_config_and_gitignore",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_scoring.py",
+        "target": "function:tests/test_eval_scoring.py:test_preflight_api_key_gate",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_scoring.py",
+        "target": "function:tests/test_eval_scoring.py:test_preflight_api_key_gate",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_scoring.py",
+        "target": "function:tests/test_eval_scoring.py:test_tracer_end_to_end_single_mode",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_scoring.py",
+        "target": "function:tests/test_eval_scoring.py:test_tracer_end_to_end_single_mode",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_scoring.py",
+        "target": "function:tests/test_eval_scoring.py:test_ragas_imports_and_metric_names",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_scoring.py",
+        "target": "function:tests/test_eval_scoring.py:test_ragas_imports_and_metric_names",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_scoring.py",
+        "target": "function:tests/test_eval_scoring.py:_make_sample_records",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_scoring.py",
+        "target": "function:tests/test_eval_scoring.py:_make_sample_records",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_scoring.py",
+        "target": "function:tests/test_eval_scoring.py:test_three_mode_comparison_and_aggregations",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_scoring.py",
+        "target": "function:tests/test_eval_scoring.py:test_three_mode_comparison_and_aggregations",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_scoring.py",
+        "target": "function:tests/test_eval_scoring.py:test_nan_and_midrun_failure_resilience",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_scoring.py",
+        "target": "function:tests/test_eval_scoring.py:test_nan_and_midrun_failure_resilience",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_scoring.py",
+        "target": "function:tests/test_eval_scoring.py:test_rate_limit_retry_and_perday_model_fallback",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_scoring.py",
+        "target": "function:tests/test_eval_scoring.py:test_rate_limit_retry_and_perday_model_fallback",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_scoring.py",
+        "target": "function:tests/test_eval_scoring.py:test_eval_vectorstore_cache_and_rebuild",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_scoring.py",
+        "target": "function:tests/test_eval_scoring.py:test_eval_vectorstore_cache_and_rebuild",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_eval_scoring.py",
+        "target": "function:tests/test_eval_scoring.py:test_cli_flags_and_meta_manifest",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_eval_scoring.py",
+        "target": "function:tests/test_eval_scoring.py:test_cli_flags_and_meta_manifest",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/check_gemini_quota.py",
+        "target": "file:src/config.py",
+        "type": "imports",
+        "direction": "forward",
+        "weight": 0.7
+      },
+      {
+        "source": "file:tests/test_eval_benchmark.py",
+        "target": "file:src/config.py",
+        "type": "imports",
+        "direction": "forward",
+        "weight": 0.7
+      },
+      {
+        "source": "file:tests/test_eval_benchmark.py",
+        "target": "file:src/eval_benchmark.py",
+        "type": "imports",
+        "direction": "forward",
+        "weight": 0.7
+      },
+      {
+        "source": "file:tests/test_eval_benchmark.py",
+        "target": "file:src/eval_scoring.py",
+        "type": "imports",
+        "direction": "forward",
+        "weight": 0.7
+      },
+      {
+        "source": "file:tests/test_eval_dataset.py",
+        "target": "file:src/config.py",
+        "type": "imports",
+        "direction": "forward",
+        "weight": 0.7
+      },
+      {
+        "source": "file:tests/test_eval_dataset.py",
+        "target": "file:src/eval_dataset.py",
+        "type": "imports",
+        "direction": "forward",
+        "weight": 0.7
+      },
+      {
+        "source": "file:tests/test_eval_scoring.py",
+        "target": "file:src/config.py",
+        "type": "imports",
+        "direction": "forward",
+        "weight": 0.7
+      },
+      {
+        "source": "file:tests/test_eval_scoring.py",
+        "target": "file:src/eval_dataset.py",
+        "type": "imports",
+        "direction": "forward",
+        "weight": 0.7
+      },
+      {
+        "source": "file:tests/test_eval_scoring.py",
+        "target": "file:src/eval_scoring.py",
+        "type": "imports",
+        "direction": "forward",
+        "weight": 0.7
+      },
+      {
+        "source": "function:tests/check_gemini_quota.py:check_models_and_quotas",
+        "target": "function:src/config.py:is_api_key_configured",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:tests/check_gemini_quota.py:check_models_and_quotas",
+        "target": "function:src/config.py:get_active_api_key",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:app.py",
+        "target": "file:src/chain.py",
+        "type": "imports",
+        "direction": "forward",
+        "weight": 0.7
+      },
+      {
+        "source": "file:app.py",
+        "target": "file:src/config.py",
+        "type": "imports",
+        "direction": "forward",
+        "weight": 0.7
+      },
+      {
+        "source": "file:app.py",
+        "target": "file:src/ingestion.py",
+        "type": "imports",
+        "direction": "forward",
+        "weight": 0.7
+      },
+      {
+        "source": "file:app.py",
+        "target": "function:app.py:render_source_chunks",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:app.py",
+        "target": "function:app.py:render_source_chunks",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:app.py",
+        "target": "function:src/chain.py:build_rag_chain",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:app.py",
+        "target": "function:src/ingestion.py:load_pdf",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:app.py",
+        "target": "function:src/ingestion.py:chunk_documents",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:app.py",
+        "target": "function:src/ingestion.py:create_or_update_vectorstore",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:app.py",
+        "target": "function:src/ingestion.py:clear_vectorstore",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:app.py",
+        "target": "function:src/config.py:is_api_key_configured",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:app.py",
+        "target": "function:src/config.py:get_active_api_key",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/chain.py",
+        "target": "file:src/config.py",
+        "type": "imports",
+        "direction": "forward",
+        "weight": 0.7
+      },
+      {
+        "source": "file:src/chain.py",
+        "target": "file:src/ingestion.py",
+        "type": "imports",
+        "direction": "forward",
+        "weight": 0.7
+      },
+      {
+        "source": "file:src/chain.py",
+        "target": "function:src/chain.py:get_llm",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/chain.py",
+        "target": "function:src/chain.py:build_hybrid_retriever",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/chain.py",
+        "target": "function:src/chain.py:build_rag_chain",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/chain.py",
+        "target": "function:src/chain.py:get_llm",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/chain.py",
+        "target": "function:src/chain.py:build_hybrid_retriever",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/chain.py",
+        "target": "function:src/chain.py:build_rag_chain",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/chain.py:get_llm",
+        "target": "function:src/config.py:get_active_api_key",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/chain.py:build_hybrid_retriever",
+        "target": "function:src/ingestion.py:get_all_documents_from_vectorstore",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/chain.py:build_rag_chain",
+        "target": "function:src/chain.py:get_llm",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/chain.py:build_rag_chain",
+        "target": "function:src/chain.py:build_hybrid_retriever",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/ingestion.py",
+        "target": "file:src/config.py",
+        "type": "imports",
+        "direction": "forward",
+        "weight": 0.7
+      },
+      {
+        "source": "file:src/ingestion.py",
+        "target": "class:src/ingestion.py:_ResilientGoogleEmbeddings",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/ingestion.py",
+        "target": "function:src/ingestion.py:load_pdf",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/ingestion.py",
+        "target": "function:src/ingestion.py:chunk_documents",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/ingestion.py",
+        "target": "function:src/ingestion.py:get_embeddings",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/ingestion.py",
+        "target": "function:src/ingestion.py:_clear_collection_entries",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/ingestion.py",
+        "target": "function:src/ingestion.py:create_or_update_vectorstore",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/ingestion.py",
+        "target": "function:src/ingestion.py:get_vectorstore",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/ingestion.py",
+        "target": "function:src/ingestion.py:get_all_documents_from_vectorstore",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/ingestion.py",
+        "target": "function:src/ingestion.py:clear_vectorstore",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/ingestion.py",
+        "target": "class:src/ingestion.py:_ResilientGoogleEmbeddings",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/ingestion.py",
+        "target": "function:src/ingestion.py:load_pdf",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/ingestion.py",
+        "target": "function:src/ingestion.py:chunk_documents",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/ingestion.py",
+        "target": "function:src/ingestion.py:get_embeddings",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/ingestion.py",
+        "target": "function:src/ingestion.py:_clear_collection_entries",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/ingestion.py",
+        "target": "function:src/ingestion.py:create_or_update_vectorstore",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/ingestion.py",
+        "target": "function:src/ingestion.py:get_vectorstore",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/ingestion.py",
+        "target": "function:src/ingestion.py:get_all_documents_from_vectorstore",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/ingestion.py",
+        "target": "function:src/ingestion.py:clear_vectorstore",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/ingestion.py:get_embeddings",
+        "target": "function:src/config.py:get_active_api_key",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/ingestion.py:get_embeddings",
+        "target": "class:src/ingestion.py:_ResilientGoogleEmbeddings",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/ingestion.py:_clear_collection_entries",
+        "target": "function:src/ingestion.py:clear_vectorstore",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/ingestion.py:create_or_update_vectorstore",
+        "target": "function:src/ingestion.py:get_embeddings",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/ingestion.py:create_or_update_vectorstore",
+        "target": "function:src/ingestion.py:_clear_collection_entries",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/ingestion.py:get_vectorstore",
+        "target": "function:src/ingestion.py:get_embeddings",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/mcp_server.py",
+        "target": "file:src/chain.py",
+        "type": "imports",
+        "direction": "forward",
+        "weight": 0.7
+      },
+      {
+        "source": "file:src/mcp_server.py",
+        "target": "file:src/config.py",
+        "type": "imports",
+        "direction": "forward",
+        "weight": 0.7
+      },
+      {
+        "source": "file:src/mcp_server.py",
+        "target": "file:src/ingestion.py",
+        "type": "imports",
+        "direction": "forward",
+        "weight": 0.7
+      },
+      {
+        "source": "file:src/mcp_server.py",
+        "target": "function:src/mcp_server.py:_ensure_active_api_key",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/mcp_server.py",
+        "target": "function:src/mcp_server.py:search_documents",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/mcp_server.py",
+        "target": "function:src/mcp_server.py:list_indexed_documents",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:src/mcp_server.py",
+        "target": "function:src/mcp_server.py:_ensure_active_api_key",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/mcp_server.py",
+        "target": "function:src/mcp_server.py:search_documents",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/mcp_server.py",
+        "target": "function:src/mcp_server.py:list_indexed_documents",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/mcp_server.py:_ensure_active_api_key",
+        "target": "function:src/config.py:is_api_key_configured",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/mcp_server.py:search_documents",
+        "target": "function:src/mcp_server.py:_ensure_active_api_key",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/mcp_server.py:search_documents",
+        "target": "function:src/ingestion.py:get_vectorstore",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/mcp_server.py:search_documents",
+        "target": "function:src/chain.py:build_hybrid_retriever",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/mcp_server.py:list_indexed_documents",
+        "target": "function:src/mcp_server.py:_ensure_active_api_key",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:src/mcp_server.py:list_indexed_documents",
+        "target": "function:src/ingestion.py:get_vectorstore",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_sanity.py",
+        "target": "file:src/chain.py",
+        "type": "imports",
+        "direction": "forward",
+        "weight": 0.7
+      },
+      {
+        "source": "file:tests/test_sanity.py",
+        "target": "file:src/config.py",
+        "type": "imports",
+        "direction": "forward",
+        "weight": 0.7
+      },
+      {
+        "source": "file:tests/test_sanity.py",
+        "target": "file:src/ingestion.py",
+        "type": "imports",
+        "direction": "forward",
+        "weight": 0.7
+      },
+      {
+        "source": "file:tests/test_sanity.py",
+        "target": "function:tests/test_sanity.py:test_chunking_and_metadata",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_sanity.py",
+        "target": "function:tests/test_sanity.py:test_prompts",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_sanity.py",
+        "target": "function:tests/test_sanity.py:test_imports",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_sanity.py",
+        "target": "function:tests/test_sanity.py:test_mcp_server",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_sanity.py",
+        "target": "function:tests/test_sanity.py:test_hybrid_retriever_rrf",
+        "type": "contains",
+        "direction": "forward",
+        "weight": 1
+      },
+      {
+        "source": "file:tests/test_sanity.py",
+        "target": "function:tests/test_sanity.py:test_chunking_and_metadata",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_sanity.py",
+        "target": "function:tests/test_sanity.py:test_prompts",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_sanity.py",
+        "target": "function:tests/test_sanity.py:test_imports",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_sanity.py",
+        "target": "function:tests/test_sanity.py:test_mcp_server",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:tests/test_sanity.py",
+        "target": "function:tests/test_sanity.py:test_hybrid_retriever_rrf",
+        "type": "exports",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:tests/test_sanity.py:test_chunking_and_metadata",
+        "target": "function:src/ingestion.py:chunk_documents",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:tests/test_sanity.py:test_mcp_server",
+        "target": "function:src/mcp_server.py:list_indexed_documents",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "function:tests/test_sanity.py:test_hybrid_retriever_rrf",
+        "target": "function:src/chain.py:build_hybrid_retriever",
+        "type": "calls",
+        "direction": "forward",
+        "weight": 0.8
+      },
+      {
+        "source": "file:src/ingestion.py",
+        "target": "file:tests/test_sanity.py",
+        "type": "tested_by",
+        "direction": "forward",
+        "weight": 0.5
+      },
+      {
+        "source": "file:src/chain.py",
+        "target": "file:tests/test_sanity.py",
+        "type": "tested_by",
+        "direction": "forward",
+        "weight": 0.5
+      },
+      {
+        "source": "file:src/mcp_server.py",
+        "target": "file:tests/test_sanity.py",
+        "type": "tested_by",
+        "direction": "forward",
+        "weight": 0.5
+      },
+      {
+        "source": "file:src/config.py",
+        "target": "file:tests/test_sanity.py",
+        "type": "tested_by",
+        "direction": "forward",
+        "weight": 0.5
+      },
+      {
+        "source": "config:.env.example",
+        "target": "file:src/config.py",
+        "type": "configures",
+        "direction": "forward",
+        "weight": 0.6
+      },
+      {
+        "source": "document:README.md",
+        "target": "file:app.py",
+        "type": "documents",
+        "direction": "forward",
+        "weight": 0.5
+      },
+      {
+        "source": "document:README.md",
+        "target": "file:src/eval_benchmark.py",
+        "type": "documents",
+        "direction": "forward",
+        "weight": 0.5
+      },
+      {
+        "source": "document:README.md",
+        "target": "file:src/mcp_server.py",
+        "type": "documents",
+        "direction": "forward",
+        "weight": 0.5
+      },
+      {
+        "source": "document:SRS.md",
+        "target": "file:app.py",
+        "type": "documents",
+        "direction": "forward",
+        "weight": 0.5
+      },
+      {
+        "source": "document:SRS.md",
+        "target": "file:src/config.py",
+        "type": "documents",
+        "direction": "forward",
+        "weight": 0.5
+      },
+      {
+        "source": "document:SRS.md",
+        "target": "file:src/ingestion.py",
+        "type": "documents",
+        "direction": "forward",
+        "weight": 0.5
+      },
+      {
+        "source": "document:SRS.md",
+        "target": "file:src/chain.py",
+        "type": "documents",
+        "direction": "forward",
+        "weight": 0.5
+      },
+      {
+        "source": "document:SRS.md",
+        "target": "file:src/mcp_server.py",
+        "type": "documents",
+        "direction": "forward",
+        "weight": 0.5
+      },
+      {
+        "source": "document:SRS.md",
+        "target": "file:src/eval_dataset.py",
+        "type": "documents",
+        "direction": "forward",
+        "weight": 0.5
+      },
+      {
+        "source": "document:SRS.md",
+        "target": "file:src/eval_scoring.py",
+        "type": "documents",
+        "direction": "forward",
+        "weight": 0.5
+      },
+      {
+        "source": "document:SRS.md",
+        "target": "file:src/eval_benchmark.py",
+        "type": "documents",
+        "direction": "forward",
+        "weight": 0.5
+      },
+      {
+        "source": "document:SRS.md",
+        "target": "document:CHANGELOG.md",
+        "type": "related",
+        "direction": "forward",
+        "weight": 0.5
+      },
+      {
+        "source": "document:GEMINI.md",
+        "target": "document:CHANGELOG.md",
+        "type": "related",
+        "direction": "forward",
+        "weight": 0.5
+      },
+      {
+        "source": "document:GEMINI.md",
+        "target": "document:SRS.md",
+        "type": "related",
+        "direction": "forward",
+        "weight": 0.5
+      },
+      {
+        "source": "document:GEMINI.md",
+        "target": "file:app.py",
+        "type": "documents",
+        "direction": "forward",
+        "weight": 0.5
+      },
+      {
+        "source": "document:GEMINI.md",
+        "target": "file:src/config.py",
+        "type": "documents",
+        "direction": "forward",
+        "weight": 0.5
+      },
+      {
+        "source": "document:requirements.txt",
+        "target": "file:app.py",
+        "type": "related",
+        "direction": "forward",
+        "weight": 0.5
+      },
+      {
+        "source": "config:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json",
+        "target": "config:data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json",
+        "type": "depends_on",
+        "direction": "forward",
+        "weight": 0.6
+      },
+      {
+        "source": "document:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_summary.md",
+        "target": "config:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json",
+        "type": "documents",
+        "direction": "forward",
+        "weight": 0.5
+      },
+      {
+        "source": "document:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_summary.md",
+        "target": "config:data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json",
+        "type": "documents",
+        "direction": "forward",
+        "weight": 0.5
+      },
+      {
+        "source": "document:data/eval_results/Partially_Hybrid_PQC_Auth_eval_summary.md",
+        "target": "config:data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json",
+        "type": "documents",
+        "direction": "forward",
+        "weight": 0.5
+      },
+      {
+        "source": "config:data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.meta.json",
+        "target": "file:data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl",
+        "type": "related",
+        "direction": "forward",
+        "weight": 0.5
+      }
+    ],
+    "layers": [
+      {
+        "id": "layer:interface",
+        "name": "Application Interfaces",
+        "description": "Streamlit web UI and FastMCP agent server exposing Vidya's document indexing and grounded RAG capabilities to users and external AI clients.",
+        "nodeIds": [
+          "file:app.py",
+          "file:src/mcp_server.py"
+        ]
+      },
+      {
+        "id": "layer:service",
+        "name": "Core RAG & Ingestion",
+        "description": "Core PDF chunking, Gemini embedding, ChromaDB persistence, hybrid dense-plus-BM25 retrieval, FlashRank reranking, and zero-hallucination synthesis pipeline.",
+        "nodeIds": [
+          "file:src/chain.py",
+          "file:src/ingestion.py",
+          "file:src/__init__.py"
+        ]
+      },
+      {
+        "id": "layer:evaluation",
+        "name": "Evaluation & Benchmarking",
+        "description": "Automated RAGAS evaluation suite, synthetic QA dataset generator, and regression benchmark gate for validating retrieval modes.",
+        "nodeIds": [
+          "file:src/eval_dataset.py",
+          "file:src/eval_scoring.py",
+          "file:src/eval_benchmark.py"
+        ]
+      },
+      {
+        "id": "layer:test",
+        "name": "Tests & Diagnostics",
+        "description": "Offline unit and sanity test suites for RAG and evaluation modules along with Gemini API quota diagnostics.",
+        "nodeIds": [
+          "file:tests/test_sanity.py",
+          "file:tests/test_eval_dataset.py",
+          "file:tests/test_eval_scoring.py",
+          "file:tests/test_eval_benchmark.py",
+          "file:tests/check_gemini_quota.py"
+        ]
+      },
+      {
+        "id": "layer:data",
+        "name": "Evaluation Datasets & Reports",
+        "description": "Persisted synthetic QA datasets, metadata manifests, and RAGAS evaluation and regression benchmark reports.",
+        "nodeIds": [
+          "file:data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl",
+          "config:data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.meta.json",
+          "config:data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json",
+          "document:data/eval_results/Partially_Hybrid_PQC_Auth_eval_summary.md",
+          "config:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_report.json",
+          "document:data/eval_results/Partially_Hybrid_PQC_Auth_benchmark_summary.md"
+        ]
+      },
+      {
+        "id": "layer:config",
+        "name": "Configuration & CI/CD",
+        "description": "Centralized runtime settings, environment and MCP templates, pinned dependencies, GitHub Actions CI workflow, and repository tooling artifacts.",
+        "nodeIds": [
+          "file:src/config.py",
+          "config:.env.example",
+          "file:mcp_config.json.example",
+          "document:requirements.txt",
+          "pipeline:.github/workflows/eval_ci.yml",
+          "config:repomix-output.xml",
+          "config:.ua/tmp/ua-scan-files.json"
+        ]
+      },
+      {
+        "id": "layer:documentation",
+        "name": "Documentation & Governance",
+        "description": "Project documentation, software requirements specification, release changelog, AI engineering constraints, and AGPL license.",
+        "nodeIds": [
+          "document:README.md",
+          "document:SRS.md",
+          "document:CHANGELOG.md",
+          "document:GEMINI.md",
+          "document:LICENSE.md"
+        ]
+      }
+    ],
+    "tour": [
+      {
+        "order": 1,
+        "title": "Project Overview & Governance",
+        "description": "Start with README.md to understand Vidya's purpose as a grounded Hybrid RAG and Model Context Protocol (MCP) platform for transforming dense PDFs into a verifiable conversational knowledge base. SRS.md formalizes the functional requirements (FR-01 through FR-13) and module boundaries, while GEMINI.md establishes mandatory engineering constraints such as zero-hallucination temperature (0.0), secret hygiene, and atomic persistence.",
+        "nodeIds": [
+          "document:README.md",
+          "document:SRS.md",
+          "document:GEMINI.md"
+        ]
+      },
+      {
+        "order": 2,
+        "title": "Environment & Dependencies",
+        "description": "Before diving into Python code, inspect .env.example and requirements.txt to see how Vidya is configured and packaged. The environment template defines the required GEMINI_API_KEY alongside optional model and ChromaDB directory overrides, while requirements.txt pins the core stack including Streamlit, LangChain, ChromaDB, Google GenAI, FastMCP, rank_bm25, FlashRank, and RAGAS.",
+        "nodeIds": [
+          "config:.env.example",
+          "document:requirements.txt"
+        ]
+      },
+      {
+        "order": 3,
+        "title": "Centralized Runtime Configuration",
+        "description": "Building on the environment variables from Step 2, src/config.py is the most widely depended-upon module in the codebase (imported across 15 files). It centralizes supported Gemini model lists, chunking defaults (size 1000, overlap 200), zero-temperature RAG settings, evaluation thresholds, directory paths, and API key gating helpers like is_api_key_configured.",
+        "nodeIds": [
+          "file:src/config.py"
+        ]
+      },
+      {
+        "order": 4,
+        "title": "Streamlit Web Entrypoint",
+        "description": "app.py is the primary user-facing entry point, bootstrapping the Streamlit web application and connecting the UI to the configuration, ingestion, and RAG chain layers. It provides PDF upload and indexing controls, multi-turn conversational chat, and a collapsible source chunk inspector that surfaces 1-indexed page numbers and FlashRank relevance scores.",
+        "nodeIds": [
+          "file:app.py"
+        ]
+      },
+      {
+        "order": 5,
+        "title": "FastMCP Agent Server",
+        "description": "Alongside the Streamlit UI in Step 4, Vidya exposes its indexed ChromaDB knowledge base to external AI clients like Cursor and Claude Desktop via src/mcp_server.py. Using FastMCP over stdio, it provides search_documents and list_indexed_documents tools, while mcp_config.json.example shows external clients how to launch the vidya-docs server.",
+        "nodeIds": [
+          "file:src/mcp_server.py",
+          "file:mcp_config.json.example"
+        ],
+        "languageLesson": "Python decorators such as @mcp.tool() register plain functions as typed Model Context Protocol tools, automatically exposing their docstrings and parameter schemas to external agents."
+      },
+      {
+        "order": 6,
+        "title": "PDF Ingestion & Vector Store",
+        "description": "Both app.py and src/mcp_server.py rely on src/ingestion.py to turn raw PDFs into searchable vector collections. It extracts text with 1-indexed page metadata via PyPDFLoader, splits documents with RecursiveCharacterTextSplitter, generates resilient Gemini embeddings (models/gemini-embedding-001), and manages persistent ChromaDB collections.",
+        "nodeIds": [
+          "file:src/ingestion.py"
+        ]
+      },
+      {
+        "order": 7,
+        "title": "Hybrid RAG & Reranking",
+        "description": "Powered by the chunks and ChromaDB collections from Step 6, src/chain.py implements Vidya's core conversational retrieval-augmented generation pipeline. It performs history-aware query reformulation, fuses dense ChromaDB search with sparse BM25 lexical search via Reciprocal Rank Fusion, reranks candidates to Top-N=4 using FlashRank, and enforces strict [Page X] citations or an explicit insufficient-context fallback.",
+        "nodeIds": [
+          "file:src/chain.py"
+        ]
+      },
+      {
+        "order": 8,
+        "title": "Synthetic QA & RAGAS Evaluation",
+        "description": "To empirically validate the retrieval pipeline from Step 7, src/eval_dataset.py samples page-stratified PDF chunk groups and synthesizes reference QA datasets with atomic JSONL persistence (such as Partially_Hybrid_PQC_Auth_qa.jsonl). src/eval_scoring.py then builds isolated ChromaDB indexes and scores dense_only, hybrid_rrf, and hybrid_reranked modes with RAGAS, producing structured reports like Partially_Hybrid_PQC_Auth_eval_report.json.",
+        "nodeIds": [
+          "file:src/eval_dataset.py",
+          "file:src/eval_scoring.py",
+          "file:data/eval_datasets/Partially_Hybrid_PQC_Auth_qa.jsonl",
+          "config:data/eval_results/Partially_Hybrid_PQC_Auth_eval_report.json"
+        ]
+      },
+      {
+        "order": 9,
+        "title": "Regression Benchmarking & CI/CD",
+        "description": "Closing the quality loop, src/eval_benchmark.py gates candidate RAGAS evaluation reports against per-mode metric thresholds, baseline regression deltas, and valid-score ratios. The GitHub Actions workflow in .github/workflows/eval_ci.yml runs offline unit and sanity tests (including test_sanity.py and test_eval_benchmark.py) on every push or pull request, with an optional manual dispatch job for live Gemini RAGAS benchmarking.",
+        "nodeIds": [
+          "file:src/eval_benchmark.py",
+          "pipeline:.github/workflows/eval_ci.yml",
+          "file:tests/test_sanity.py",
+          "file:tests/test_eval_benchmark.py"
+        ],
+        "languageLesson": "GitHub Actions YAML workflows combine automatic 'on: [push, pull_request]' triggers for fast offline regression checks with 'workflow_dispatch' to gate expensive or API-key-dependent jobs behind manual execution."
+      }
+    ]
+  }
+}

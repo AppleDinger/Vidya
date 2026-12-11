@@ -20,16 +20,19 @@ from langchain_core.messages import AIMessage, HumanMessage
 
 from src.auth import (
     AuthError,
+    EmailNotFoundError,
     QuotaExceededError,
     authenticate_user,
+    change_user_password,
     create_access_token,
     decode_access_token,
+    delete_user_account,
     login_guest_demo,
     logout_guest_session,
     read_session_token_from_cookies,
     register_user,
 )
-from src.chain import build_rag_chain
+from src.chain import build_rag_chain, generate_chat_title
 from src.config import (
     AVAILABLE_EMBEDDING_MODELS,
     AVAILABLE_LLM_MODELS,
@@ -45,7 +48,11 @@ from src.config import (
     DEFAULT_LLM_MODEL,
     DEFAULT_RETRIEVAL_K,
     DEFAULT_TEMPERATURE,
+    GUEST_MAX_PDF_SIZE_MB,
+    GUEST_MAX_TEMP_DOCS,
     MAX_DOCS_PER_CHAT,
+    MAX_DOCS_PER_USER,
+    MAX_PDF_SIZE_MB,
     get_active_api_key,
     is_api_key_configured,
     is_jwt_configured,
@@ -71,7 +78,7 @@ st.set_page_config(
     page_title="Vidya | Document Intelligence & RAG",
     page_icon=None,
     layout="wide",
-    initial_sidebar_state="collapsed",
+    initial_sidebar_state="expanded",
 )
 
 st.markdown(
@@ -107,9 +114,27 @@ st.markdown(
         background: transparent;
     }
 
+    /* Hide Streamlit 'Press Enter to apply' hint that overlaps inputs */
+    [data-testid="InputInstructions"] {
+        display: none !important;
+    }
+
+    /* Sticky Workspace Topbar */
+    [data-testid="stVerticalBlock"]:has(> [data-testid="stMarkdownContainer"] #vidya-topbar-anchor),
+    [data-testid="stVerticalBlock"]:has(#vidya-topbar-anchor) {
+        position: sticky;
+        top: 0.4rem;
+        z-index: 40;
+        background-color: var(--bg-canvas);
+        padding-top: 4px;
+        padding-bottom: 6px;
+        padding-left: 2.1rem;
+        border-bottom: 1px solid var(--border-hairline);
+    }
+
     .main .block-container {
         max-width: 1280px;
-        padding-top: 1.5rem;
+        padding-top: 0.5rem;
         padding-bottom: 4rem;
     }
 
@@ -899,7 +924,8 @@ def render_source_chunks(retrieved_docs: list) -> None:
     """Render collapsible HTML-escaped source chunk inspector with page lineage and rerank score."""
     if not retrieved_docs:
         return
-    with st.expander("› Inspect Retrieved Context & Citations", expanded=False):
+    expand_default = bool(st.session_state.get("expand_sources_default", False))
+    with st.expander("› Inspect Retrieved Context & Citations", expanded=expand_default):
         st.caption(f"Retrieved {len(retrieved_docs)} grounded chunks:")
         for i, doc in enumerate(retrieved_docs, 1):
             if isinstance(doc, str):
@@ -938,15 +964,22 @@ def render_source_chunks(retrieved_docs: list) -> None:
 
 
 def enter_workspace(preset_id: str | None = None) -> None:
-    """Transition from the Homepage showcase to the streamlined Chat Workspace."""
-    st.session_state.active_view = "workspace"
+    """Transition from Homepage to Workspace (or Auth gate if not signed in)."""
     if preset_id is not None:
+        st.session_state.active_view = "workspace"
         apply_preset(preset_id)
-    elif st.session_state.get("rag_chain") is None:
-        st.session_state.messages = []
-        st.session_state.chat_history = []
-        st.session_state.active_preset = None
-        st.session_state.kb_cleared = False
+        return
+
+    user = st.session_state.get("current_user")
+    if not user:
+        st.session_state.active_view = "auth"
+        return
+
+    repo = _get_storage_repo()
+    existing = repo.list_user_chats(user["id"])
+    new_chat = repo.create_chat(user["id"], f"Chat {len(existing) + 1}" if existing else "New Chat")
+    _switch_active_chat(new_chat["id"])
+    st.session_state.active_view = "workspace"
 
 
 def return_home() -> None:
@@ -965,9 +998,9 @@ def render_utility_bar() -> None:
                 <span class="utility-title">Grounded Document Intelligence &amp; RAG Evaluation</span>
             </div>
             <div class="utility-bar-right">
-                <a href="https://github.com/ramhm/Vidya/blob/main/dev/SRS.md" target="_blank" rel="noopener">[Docs / SRS]</a>
-                <a href="https://github.com/ramhm/Vidya" target="_blank" rel="noopener">[GitHub]</a>
-                <a href="https://github.com/ramhm" target="_blank" rel="noopener">[Author]</a>
+                <a href="https://github.com/AppleDinger/Vidya/blob/main/dev/SRS.md" target="_blank" rel="noopener">[Docs / SRS]</a>
+                <a href="https://github.com/AppleDinger/Vidya" target="_blank" rel="noopener">[GitHub]</a>
+                <a href="https://github.com/AppleDinger" target="_blank" rel="noopener">[Author]</a>
             </div>
         </div>
         """,
@@ -1027,6 +1060,9 @@ def _switch_active_chat(chat_id: str) -> None:
     repo = _get_storage_repo()
     user_id = user["id"]
     st.session_state.active_chat_id = chat_id
+    st.session_state.ingested_upload_sig = None
+    st.session_state.rag_chain = None
+    st.session_state.vectorstore = None
     attached_docs = repo.list_chat_documents(chat_id, user_id)
     st.session_state.active_doc_ids = [d["id"] for d in attached_docs]
 
@@ -1073,7 +1109,11 @@ def _get_session_jwt_secret() -> str | None:
     return st.session_state["_ephemeral_jwt_secret"]
 
 
-def _activate_user_session(user: dict, token: str | None = None) -> None:
+def _activate_user_session(
+    user: dict,
+    token: str | None = None,
+    create_fresh_chat: bool = False,
+) -> None:
     """Hydrate session JWT, user profile, and initial chat thread."""
     st.session_state["_session_jwt"] = token or create_access_token(
         user["id"],
@@ -1087,10 +1127,12 @@ def _activate_user_session(user: dict, token: str | None = None) -> None:
 
     repo = _get_storage_repo()
     chats = repo.list_user_chats(user["id"])
-    if not chats:
-        created = repo.create_chat(user["id"], "New Chat")
-        chats = [created]
-    _switch_active_chat(chats[0]["id"])
+    if create_fresh_chat or not chats:
+        title = "New Chat" if not chats else f"Chat {len(chats) + 1}"
+        target_chat = repo.create_chat(user["id"], title)
+    else:
+        target_chat = chats[0]
+    _switch_active_chat(target_chat["id"])
 
 
 def _handle_sign_out() -> None:
@@ -1167,6 +1209,18 @@ if "_cookie_checked" not in st.session_state:
 if "is_ingesting" not in st.session_state:
     st.session_state.is_ingesting = False
 
+if "show_control_panel" not in st.session_state:
+    st.session_state.show_control_panel = False
+
+if "ingested_upload_sig" not in st.session_state:
+    st.session_state.ingested_upload_sig = None
+
+if "selected_llm_model" not in st.session_state:
+    st.session_state.selected_llm_model = DEFAULT_LLM_MODEL
+
+if "selected_embedding_model" not in st.session_state:
+    st.session_state.selected_embedding_model = DEFAULT_EMBEDDING_MODEL
+
 if "chat_history" not in st.session_state:
     st.session_state.chat_history = []
 
@@ -1234,6 +1288,27 @@ if "param_use_hybrid" not in st.session_state:
 if "param_use_reranker" not in st.session_state:
     st.session_state.param_use_reranker = True
 
+if "ui_theme" not in st.session_state:
+    st.session_state.ui_theme = "light"
+
+if "expand_sources_default" not in st.session_state:
+    st.session_state.expand_sources_default = False
+
+if "confirm_delete_account" not in st.session_state:
+    st.session_state.confirm_delete_account = False
+
+if "show_sources_panel" not in st.session_state:
+    st.session_state.show_sources_panel = True
+
+if "auth_tab_mode" not in st.session_state:
+    st.session_state.auth_tab_mode = "Sign In"
+
+if "auth_email_not_found" not in st.session_state:
+    st.session_state.auth_email_not_found = ""
+
+if "ingesting_files" not in st.session_state:
+    st.session_state.ingesting_files = []
+
 if "query_params_hydrated" not in st.session_state:
     _hydrate_params_from_query()
     st.session_state.query_params_hydrated = True
@@ -1241,278 +1316,368 @@ if "query_params_hydrated" not in st.session_state:
 if not st.session_state.baseline_hydrated and not st.session_state.messages:
     _restore_baseline_state()
 
+if st.session_state.get("ui_theme") == "dark":
+    st.markdown(
+        """
+        <style>
+        :root {
+            --bg-canvas: #0B0E14;
+            --bg-surface: #131722;
+            --bg-subtle: #1F2937;
+            --text-primary: #F3F4F6;
+            --text-secondary: #9CA3AF;
+            --border-hairline: #1F2937;
+            --accent-primary: #3B82F6;
+            --accent-secondary: #14B8A6;
+        }
+        .stApp, [data-testid="stAppViewContainer"] {
+            background-color: #0B0E14 !important;
+            color: #F3F4F6 !important;
+        }
+        [data-testid="stSidebar"] {
+            background-color: #131722 !important;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
 
 # ==============================================================================
-# Sidebar: Multi-Chat Navigation, Account & Model Controls
+# Sidebar: Multi-Chat Navigation, Account & Model Controls (Hidden on Homepage)
 # ==============================================================================
-with st.sidebar:
-    st.subheader("Chats & Session")
-    _repo = _get_storage_repo()
-    _active_user = st.session_state.get("current_user")
+user_api_key = get_active_api_key()
+selected_llm_model = st.session_state.get("selected_llm_model", DEFAULT_LLM_MODEL)
+selected_embedding_model = st.session_state.get("selected_embedding_model", DEFAULT_EMBEDDING_MODEL)
+chunk_size = int(st.session_state.param_chunk_size_slider)
+chunk_overlap = min(int(st.session_state.param_chunk_overlap_slider), max(50, chunk_size - 50))
+retrieval_k = int(st.session_state.param_retrieval_k_slider)
+use_hybrid = bool(st.session_state.param_use_hybrid)
+use_reranker = bool(st.session_state.param_use_reranker)
+dense_weight = float(st.session_state.param_dense_weight_slider)
+sparse_weight = round(1.0 - dense_weight, 2)
 
-    if not _active_user:
-        st.caption("Sign in or launch Guest Demo for multi-chat persistence.")
-        if st.button("Continue as Guest (Demo)", key="btn_sidebar_guest_demo", type="primary", use_container_width=True):
-            try:
-                guest_user = login_guest_demo(_repo)
-                _activate_user_session(guest_user)
-                st.session_state.active_view = "workspace"
-                st.rerun()
-            except Exception as exc:
-                render_actionable_error("Guest login failed", exc, key_prefix="sidebar_guest")
+if st.session_state.active_view == "home":
+    st.markdown(
+        """
+        <style>
+        [data-testid="stSidebar"],
+        [data-testid="collapsedControl"],
+        [data-testid="stSidebarCollapsedControl"] {
+            display: none !important;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+else:
+    with st.sidebar:
+        st.subheader("Chats & Session")
+        _repo = _get_storage_repo()
+        _active_user = st.session_state.get("current_user")
 
-        with st.expander("Sign In / Sign Up", expanded=False):
-            _sb_email = st.text_input("Email", key="sb_auth_email")
-            _sb_pass = st.text_input("Password", type="password", key="sb_auth_password")
-            _s_in, _s_up = st.columns(2, gap="small")
-            with _s_in:
-                if st.button("Sign In", key="btn_sb_signin", use_container_width=True):
+        if not _active_user:
+            st.caption("Sign in or launch Guest Demo for multi-chat persistence.")
+            if st.button("Continue as Guest (Demo)", key="btn_sidebar_guest_demo", type="primary", use_container_width=True):
+                try:
+                    guest_user = login_guest_demo(_repo)
+                    _activate_user_session(guest_user)
+                    st.session_state.active_view = "workspace"
+                    st.rerun()
+                except Exception as exc:
+                    render_actionable_error("Guest login failed", exc, key_prefix="sidebar_guest")
+
+            with st.expander("Sign In / Sign Up", expanded=False):
+                _sb_email = st.text_input("Email", key="sb_auth_email")
+                _sb_pass = st.text_input("Password", type="password", key="sb_auth_password")
+                _s_in, _s_up = st.columns(2, gap="small")
+                with _s_in:
+                    _sb_do_in = st.button("Sign In", key="btn_sb_signin", use_container_width=True)
+                with _s_up:
+                    _sb_do_up = st.button("Sign Up", key="btn_sb_signup", use_container_width=True)
+                if _sb_do_in:
                     try:
                         auth_user = authenticate_user(_repo, _sb_email, _sb_pass)
-                        _activate_user_session(auth_user)
+                        _activate_user_session(auth_user, create_fresh_chat=True)
                         st.session_state.active_view = "workspace"
                         st.rerun()
                     except Exception as exc:
                         render_actionable_error("Sign in failed", exc, key_prefix="sb_signin")
-            with _s_up:
-                if st.button("Sign Up", key="btn_sb_signup", use_container_width=True):
+                if _sb_do_up:
                     try:
                         reg_user = register_user(_repo, _sb_email, _sb_pass)
-                        _activate_user_session(reg_user)
+                        _activate_user_session(reg_user, create_fresh_chat=True)
                         st.session_state.active_view = "workspace"
                         st.rerun()
                     except Exception as exc:
                         render_actionable_error("Sign up failed", exc, key_prefix="sb_signup")
-    else:
-        _role_tag = "Guest Demo" if _active_user.get("role") == "guest" else "User"
-        st.caption(f"{_active_user.get('email', '')} ({_role_tag})")
-        _chat_col, _out_col = st.columns(2, gap="small")
-        with _chat_col:
-            if st.button("+ New Chat", key="btn_new_chat", type="primary", use_container_width=True):
-                _existing = _repo.list_user_chats(_active_user["id"])
-                _new_chat = _repo.create_chat(_active_user["id"], f"Chat {len(_existing) + 1}")
-                _switch_active_chat(_new_chat["id"])
-                st.session_state.active_view = "workspace"
-                st.rerun()
-        with _out_col:
-            _out_label = "End Guest" if _active_user.get("role") == "guest" else "Sign Out"
-            if st.button(_out_label, key="btn_sign_out", use_container_width=True):
-                _handle_sign_out()
-                st.rerun()
+        else:
+            _role_tag = "Guest Demo" if _active_user.get("role") == "guest" else "User"
+            st.caption(f"{_active_user.get('email', '')} ({_role_tag})")
+            _chat_col, _out_col = st.columns(2, gap="small")
+            with _chat_col:
+                if st.button("+ New Chat", key="btn_new_chat", type="primary", use_container_width=True):
+                    _existing = _repo.list_user_chats(_active_user["id"])
+                    _new_chat = _repo.create_chat(_active_user["id"], f"Chat {len(_existing) + 1}")
+                    _switch_active_chat(_new_chat["id"])
+                    st.session_state.active_view = "workspace"
+                    st.rerun()
+            with _out_col:
+                _out_label = "End Guest" if _active_user.get("role") == "guest" else "Sign Out"
+                if st.button(_out_label, key="btn_sign_out", use_container_width=True):
+                    _handle_sign_out()
+                    st.rerun()
 
-        _user_chats = _repo.list_user_chats(_active_user["id"])
-        for _chat in _user_chats:
-            _is_current = _chat["id"] == st.session_state.get("active_chat_id")
-            _btn_label = f"▸ {_chat['title']}" if _is_current else _chat["title"]
-            if st.button(
-                _btn_label,
-                key=f"btn_select_chat_{_chat['id']}",
-                use_container_width=True,
-                type="secondary" if _is_current else "tertiary",
-            ):
-                _switch_active_chat(_chat["id"])
-                st.session_state.active_view = "workspace"
-                st.rerun()
-
-        if st.session_state.get("active_chat_id"):
-            _cur_chat = next(
-                (c for c in _user_chats if c["id"] == st.session_state.active_chat_id),
-                None,
-            )
-            with st.expander("Manage Active Chat", expanded=False):
-                _rename_val = st.text_input(
-                    "Chat Title",
-                    value=_cur_chat["title"] if _cur_chat else "",
-                    key="rename_chat_title",
-                )
-                _rc1, _rc2 = st.columns(2, gap="small")
-                with _rc1:
-                    if st.button("Rename", key="btn_rename_chat", use_container_width=True):
-                        if _rename_val.strip():
-                            _repo.rename_chat(
-                                st.session_state.active_chat_id,
-                                _active_user["id"],
-                                _rename_val.strip(),
-                            )
-                            st.rerun()
-                with _rc2:
-                    if st.button("Delete Chat", key="btn_delete_chat", use_container_width=True):
-                        _repo.delete_chat(st.session_state.active_chat_id, _active_user["id"])
+            _user_chats = _repo.list_user_chats(_active_user["id"])
+            for _chat in _user_chats:
+                _is_current = _chat["id"] == st.session_state.get("active_chat_id")
+                _btn_label = f"▸ {_chat['title']}" if _is_current else _chat["title"]
+                _c_sel, _c_del = st.columns([4.2, 0.8], gap="small")
+                with _c_sel:
+                    if st.button(
+                        _btn_label,
+                        key=f"btn_select_chat_{_chat['id']}",
+                        use_container_width=True,
+                        type="secondary" if _is_current else "tertiary",
+                    ):
+                        _switch_active_chat(_chat["id"])
+                        st.session_state.active_view = "workspace"
+                        st.rerun()
+                with _c_del:
+                    if st.button("×", key=f"btn_delete_chat_{_chat['id']}", help="Delete chat"):
+                        _repo.delete_chat(_chat["id"], _active_user["id"])
                         _remaining = _repo.list_user_chats(_active_user["id"])
                         if not _remaining:
                             _fallback = _repo.create_chat(_active_user["id"], "New Chat")
                             _remaining = [_fallback]
-                        _switch_active_chat(_remaining[0]["id"])
+                        if _is_current or st.session_state.get("active_chat_id") == _chat["id"]:
+                            _switch_active_chat(_remaining[0]["id"])
                         st.rerun()
 
-    st.markdown("---")
-    st.subheader("Control Panel")
-    st.caption("Document Intelligence & Retrieval Config")
+        st.markdown("---")
+        _cp_label = "Hide Control Panel" if st.session_state.show_control_panel else "Control Panel"
+        if st.button(_cp_label, key="btn_toggle_control_panel", use_container_width=True):
+            st.session_state.show_control_panel = not st.session_state.show_control_panel
+            st.rerun()
 
-    user_api_key = get_active_api_key()
-    if not is_api_key_configured():
-        st.info("! Pre-computed baseline active. Add GEMINI_API_KEY for live PDF ingestion & Q&A.")
-        user_api_key = st.text_input(
-            "Enter Gemini API Key:",
-            type="password",
-            help="Kept in session memory only. Obtain a key at https://aistudio.google.com/.",
-        )
-    else:
-        st.success("✓ Gemini API Key Loaded from .env")
+        if st.session_state.show_control_panel:
+            st.caption("Document Intelligence & Retrieval Config")
 
-    st.markdown("---")
-    st.subheader("Model & Hyperparameters")
+            if not is_api_key_configured():
+                st.info("! Pre-computed baseline active. Add GEMINI_API_KEY for live PDF ingestion & Q&A.")
+                user_api_key = st.text_input(
+                    "Enter Gemini API Key:",
+                    type="password",
+                    help="Kept in session memory only. Obtain a key at https://aistudio.google.com/.",
+                )
+            else:
+                st.success("✓ Gemini API Key Loaded from .env")
 
-    model_options = AVAILABLE_LLM_MODELS
-    default_idx = model_options.index(DEFAULT_LLM_MODEL) if DEFAULT_LLM_MODEL in model_options else 0
-    selected_llm_model = st.selectbox(
-        "LLM Engine",
-        options=model_options,
-        index=default_idx,
-        key="selected_llm_model",
-        help="All listed models support Free Tier. Switch models if a daily quota is reached.",
-    )
-    embed_idx = (
-        AVAILABLE_EMBEDDING_MODELS.index(DEFAULT_EMBEDDING_MODEL)
-        if DEFAULT_EMBEDDING_MODEL in AVAILABLE_EMBEDDING_MODELS
-        else 0
-    )
-    selected_embedding_model = st.selectbox(
-        "Embedding Engine",
-        options=AVAILABLE_EMBEDDING_MODELS,
-        index=embed_idx,
-        help="Defaults to models/gemini-embedding-001.",
-    )
+            st.markdown("---")
+            st.subheader("Model & Hyperparameters")
 
-    with st.expander("Token & Retrieval Hyperparameters", expanded=False):
-        st.caption("Chunk Size (Chars)")
-        cs_s, cs_n = st.columns([3, 1], gap="small")
-        with cs_s:
-            st.slider(
-                "Chunk Size (Chars)",
-                min_value=400,
-                max_value=2000,
-                step=100,
-                key="param_chunk_size_slider",
-                on_change=sync_paired_param,
-                args=("param_chunk_size_slider", "param_chunk_size_num"),
-                label_visibility="collapsed",
-                help="Target character length for recursive text splits (~4 chars/token).",
+            model_options = AVAILABLE_LLM_MODELS
+            default_idx = model_options.index(DEFAULT_LLM_MODEL) if DEFAULT_LLM_MODEL in model_options else 0
+            selected_llm_model = st.selectbox(
+                "LLM Engine",
+                options=model_options,
+                index=default_idx,
+                key="selected_llm_model",
+                help="All listed models support Free Tier. Switch models if a daily quota is reached.",
             )
-        with cs_n:
-            st.number_input(
-                "Chunk Size Value",
-                min_value=400,
-                max_value=2000,
-                step=100,
-                key="param_chunk_size_num",
-                on_change=sync_paired_param,
-                args=("param_chunk_size_num", "param_chunk_size_slider"),
-                label_visibility="collapsed",
+            embed_idx = (
+                AVAILABLE_EMBEDDING_MODELS.index(DEFAULT_EMBEDDING_MODEL)
+                if DEFAULT_EMBEDDING_MODEL in AVAILABLE_EMBEDDING_MODELS
+                else 0
             )
-        chunk_size = int(st.session_state.param_chunk_size_slider)
+            selected_embedding_model = st.selectbox(
+                "Embedding Engine",
+                options=AVAILABLE_EMBEDDING_MODELS,
+                index=embed_idx,
+                key="selected_embedding_model",
+                help="Defaults to models/gemini-embedding-001.",
+            )
 
-        st.caption("Chunk Overlap (Chars)")
-        co_s, co_n = st.columns([3, 1], gap="small")
-        with co_s:
-            st.slider(
-                "Chunk Overlap (Chars)",
-                min_value=50,
-                max_value=400,
-                step=25,
-                key="param_chunk_overlap_slider",
-                on_change=sync_paired_param,
-                args=("param_chunk_overlap_slider", "param_chunk_overlap_num"),
-                label_visibility="collapsed",
-                help="Character overlap to preserve boundary context (clamped < chunk_size).",
-            )
-        with co_n:
-            st.number_input(
-                "Chunk Overlap Value",
-                min_value=50,
-                max_value=400,
-                step=25,
-                key="param_chunk_overlap_num",
-                on_change=sync_paired_param,
-                args=("param_chunk_overlap_num", "param_chunk_overlap_slider"),
-                label_visibility="collapsed",
-            )
-        chunk_overlap = min(int(st.session_state.param_chunk_overlap_slider), max(50, chunk_size - 50))
+            with st.expander("Token & Retrieval Hyperparameters", expanded=False):
+                st.caption("Chunk Size (Chars)")
+                cs_s, cs_n = st.columns([3, 1], gap="small")
+                with cs_s:
+                    st.slider(
+                        "Chunk Size (Chars)",
+                        min_value=400,
+                        max_value=2000,
+                        step=100,
+                        key="param_chunk_size_slider",
+                        on_change=sync_paired_param,
+                        args=("param_chunk_size_slider", "param_chunk_size_num"),
+                        label_visibility="collapsed",
+                        help="Target character length for recursive text splits (~4 chars/token).",
+                    )
+                with cs_n:
+                    st.number_input(
+                        "Chunk Size Value",
+                        min_value=400,
+                        max_value=2000,
+                        step=100,
+                        key="param_chunk_size_num",
+                        on_change=sync_paired_param,
+                        args=("param_chunk_size_num", "param_chunk_size_slider"),
+                        label_visibility="collapsed",
+                    )
+                chunk_size = int(st.session_state.param_chunk_size_slider)
 
-        st.caption("Top-K Retrieval (Final)")
-        rk_s, rk_n = st.columns([3, 1], gap="small")
-        with rk_s:
-            st.slider(
-                "Top-K Retrieval (Final)",
-                min_value=2,
-                max_value=8,
-                step=1,
-                key="param_retrieval_k_slider",
-                on_change=sync_paired_param,
-                args=("param_retrieval_k_slider", "param_retrieval_k_num"),
-                label_visibility="collapsed",
-                help="Number of grounded chunks passed to the LLM after fusion/reranking.",
-            )
-        with rk_n:
-            st.number_input(
-                "Top-K Value",
-                min_value=2,
-                max_value=8,
-                step=1,
-                key="param_retrieval_k_num",
-                on_change=sync_paired_param,
-                args=("param_retrieval_k_num", "param_retrieval_k_slider"),
-                label_visibility="collapsed",
-            )
-        retrieval_k = int(st.session_state.param_retrieval_k_slider)
+                st.caption("Chunk Overlap (Chars)")
+                co_s, co_n = st.columns([3, 1], gap="small")
+                with co_s:
+                    st.slider(
+                        "Chunk Overlap (Chars)",
+                        min_value=50,
+                        max_value=400,
+                        step=25,
+                        key="param_chunk_overlap_slider",
+                        on_change=sync_paired_param,
+                        args=("param_chunk_overlap_slider", "param_chunk_overlap_num"),
+                        label_visibility="collapsed",
+                        help="Character overlap to preserve boundary context (clamped < chunk_size).",
+                    )
+                with co_n:
+                    st.number_input(
+                        "Chunk Overlap Value",
+                        min_value=50,
+                        max_value=400,
+                        step=25,
+                        key="param_chunk_overlap_num",
+                        on_change=sync_paired_param,
+                        args=("param_chunk_overlap_num", "param_chunk_overlap_slider"),
+                        label_visibility="collapsed",
+                    )
+                chunk_overlap = min(int(st.session_state.param_chunk_overlap_slider), max(50, chunk_size - 50))
 
-        use_hybrid = st.toggle(
-            "Hybrid Search (BM25 + Dense RRF)",
-            key="param_use_hybrid",
-            help="Combines ChromaDB semantic vectors with sparse BM25 via RRF.",
-        )
-        use_reranker = st.toggle(
-            "FlashRank Cross-Encoder Reranker",
-            key="param_use_reranker",
-            help="Second-stage local ONNX cross-encoder reranking.",
-        )
+                st.caption("Top-K Retrieval (Final)")
+                rk_s, rk_n = st.columns([3, 1], gap="small")
+                with rk_s:
+                    st.slider(
+                        "Top-K Retrieval (Final)",
+                        min_value=2,
+                        max_value=8,
+                        step=1,
+                        key="param_retrieval_k_slider",
+                        on_change=sync_paired_param,
+                        args=("param_retrieval_k_slider", "param_retrieval_k_num"),
+                        label_visibility="collapsed",
+                        help="Number of grounded chunks passed to the LLM after fusion/reranking.",
+                    )
+                with rk_n:
+                    st.number_input(
+                        "Top-K Value",
+                        min_value=2,
+                        max_value=8,
+                        step=1,
+                        key="param_retrieval_k_num",
+                        on_change=sync_paired_param,
+                        args=("param_retrieval_k_num", "param_retrieval_k_slider"),
+                        label_visibility="collapsed",
+                    )
+                retrieval_k = int(st.session_state.param_retrieval_k_slider)
 
-        st.caption("Dense vs. Sparse Weight (RRF)")
-        dw_s, dw_n = st.columns([3, 1], gap="small")
-        with dw_s:
-            st.slider(
-                "Dense vs. Sparse Weight (RRF)",
-                min_value=0.1,
-                max_value=0.9,
-                step=0.1,
-                disabled=not use_hybrid,
-                key="param_dense_weight_slider",
-                on_change=sync_paired_param,
-                args=("param_dense_weight_slider", "param_dense_weight_num"),
-                label_visibility="collapsed",
-                help="Weight assigned to dense semantic similarity.",
-            )
-        with dw_n:
-            st.number_input(
-                "Dense Weight Value",
-                min_value=0.1,
-                max_value=0.9,
-                step=0.1,
-                disabled=not use_hybrid,
-                key="param_dense_weight_num",
-                on_change=sync_paired_param,
-                args=("param_dense_weight_num", "param_dense_weight_slider"),
-                label_visibility="collapsed",
-            )
-        dense_weight = float(st.session_state.param_dense_weight_slider)
-        sparse_weight = round(1.0 - dense_weight, 2)
+                use_hybrid = st.toggle(
+                    "Hybrid Search (BM25 + Dense RRF)",
+                    key="param_use_hybrid",
+                    help="Combines ChromaDB semantic vectors with sparse BM25 via RRF.",
+                )
+                use_reranker = st.toggle(
+                    "FlashRank Cross-Encoder Reranker",
+                    key="param_use_reranker",
+                    help="Second-stage local ONNX cross-encoder reranking.",
+                )
 
-        st.button(
-            "Reset to Default",
-            key="reset_params_default",
-            on_click=reset_parameters_to_default,
-            use_container_width=True,
-        )
+                st.caption("Dense vs. Sparse Weight (RRF)")
+                dw_s, dw_n = st.columns([3, 1], gap="small")
+                with dw_s:
+                    st.slider(
+                        "Dense vs. Sparse Weight (RRF)",
+                        min_value=0.1,
+                        max_value=0.9,
+                        step=0.1,
+                        disabled=not use_hybrid,
+                        key="param_dense_weight_slider",
+                        on_change=sync_paired_param,
+                        args=("param_dense_weight_slider", "param_dense_weight_num"),
+                        label_visibility="collapsed",
+                        help="Weight assigned to dense semantic similarity.",
+                    )
+                with dw_n:
+                    st.number_input(
+                        "Dense Weight Value",
+                        min_value=0.1,
+                        max_value=0.9,
+                        step=0.1,
+                        disabled=not use_hybrid,
+                        key="param_dense_weight_num",
+                        on_change=sync_paired_param,
+                        args=("param_dense_weight_num", "param_dense_weight_slider"),
+                        label_visibility="collapsed",
+                    )
+                dense_weight = float(st.session_state.param_dense_weight_slider)
+                sparse_weight = round(1.0 - dense_weight, 2)
+
+                st.button(
+                    "Reset to Default",
+                    key="reset_params_default",
+                    on_click=reset_parameters_to_default,
+                    use_container_width=True,
+                )
+
+            st.markdown("---")
+            st.subheader("System Specs")
+            retrieval_label = "Hybrid (BM25 + RRF)" if use_hybrid else "Dense Vector"
+            rerank_label = " + FlashRank" if use_reranker else ""
+            active_embed_display = (st.session_state.indexed_docs_info or {}).get(
+                "embedding_model", selected_embedding_model
+            )
+            st.markdown(
+                f"""
+                - **LLM Engine:** `{selected_llm_model}`
+                - **Temperature:** `{DEFAULT_TEMPERATURE:.1f}` (Deterministic)
+                - **Embedding Model:** `{active_embed_display}`
+                - **Retrieval:** `{retrieval_label}{rerank_label}`
+                - **Vector Database:** `{"Qdrant" if is_qdrant_configured() else "ChromaDB"}` (Persistent)
+                """
+            )
+
+            if st.session_state.indexed_docs_info:
+                info = st.session_state.indexed_docs_info
+                st.markdown(
+                    f"""
+                    **Active Knowledge Base:**
+                    - **Files:** {', '.join(info['files'])}
+                    - **Total Pages:** {info['pages']}
+                    - **Indexed Chunks:** {info['chunks']}
+                    """
+                )
+
+            if st.button("Reset Chat & Knowledge Base", use_container_width=True, key="btn_request_reset"):
+                st.session_state.confirm_reset = True
+                st.rerun()
+
+            if st.session_state.get("confirm_reset", False):
+                st.warning("! Confirm clearing local ChromaDB vectorstore and chat history?")
+                c_yes, c_no = st.columns(2)
+                with c_yes:
+                    if st.button("Confirm Reset", type="primary", use_container_width=True, key="btn_confirm_reset"):
+                        st.session_state.chat_history = []
+                        st.session_state.messages = []
+                        st.session_state.vectorstore = None
+                        st.session_state.rag_chain = None
+                        st.session_state.indexed_docs_info = None
+                        st.session_state.kb_cleared = True
+                        st.session_state.confirm_reset = False
+                        clear_vectorstore(CHROMA_DIR)
+                        st.rerun()
+                with c_no:
+                    if st.button("Cancel", use_container_width=True, key="btn_cancel_reset"):
+                        st.session_state.confirm_reset = False
+                        st.rerun()
 
     current_chain_config = (
         selected_llm_model,
@@ -1538,57 +1703,6 @@ with st.sidebar:
             candidate_k=DEFAULT_HYBRID_CANDIDATES_K,
         )
         st.session_state.chain_config = current_chain_config
-
-    st.markdown("---")
-    st.subheader("System Specs")
-    retrieval_label = "Hybrid (BM25 + RRF)" if use_hybrid else "Dense Vector"
-    rerank_label = " + FlashRank" if use_reranker else ""
-    active_embed_display = (st.session_state.indexed_docs_info or {}).get(
-        "embedding_model", selected_embedding_model
-    )
-    st.markdown(
-        f"""
-        - **LLM Engine:** `{selected_llm_model}`
-        - **Temperature:** `{DEFAULT_TEMPERATURE:.1f}` (Deterministic)
-        - **Embedding Model:** `{active_embed_display}`
-        - **Retrieval:** `{retrieval_label}{rerank_label}`
-        - **Vector Database:** `ChromaDB` (Persistent)
-        """
-    )
-
-    if st.session_state.indexed_docs_info:
-        info = st.session_state.indexed_docs_info
-        st.markdown(
-            f"""
-            **Active Knowledge Base:**
-            - **Files:** {', '.join(info['files'])}
-            - **Total Pages:** {info['pages']}
-            - **Indexed Chunks:** {info['chunks']}
-            """
-        )
-
-    if st.button("Reset Chat & Knowledge Base", use_container_width=True, key="btn_request_reset"):
-        st.session_state.confirm_reset = True
-        st.rerun()
-
-    if st.session_state.get("confirm_reset", False):
-        st.warning("! Confirm clearing local ChromaDB vectorstore and chat history?")
-        c_yes, c_no = st.columns(2)
-        with c_yes:
-            if st.button("Confirm Reset", type="primary", use_container_width=True, key="btn_confirm_reset"):
-                st.session_state.chat_history = []
-                st.session_state.messages = []
-                st.session_state.vectorstore = None
-                st.session_state.rag_chain = None
-                st.session_state.indexed_docs_info = None
-                st.session_state.kb_cleared = True
-                st.session_state.confirm_reset = False
-                clear_vectorstore(CHROMA_DIR)
-                st.rerun()
-        with c_no:
-            if st.button("Cancel", use_container_width=True, key="btn_cancel_reset"):
-                st.session_state.confirm_reset = False
-                st.rerun()
 
 
 # ==============================================================================
@@ -1644,7 +1758,7 @@ if st.session_state.active_view == "home":
         )
 
     st.markdown("<div style='height: 16px;'></div>", unsafe_allow_html=True)
-    cta_col, demo_col, guest_col, _ = st.columns([1.2, 1.4, 1.5, 0.9], gap="small")
+    cta_col, demo_col, _ = st.columns([1.3, 1.5, 2.2], gap="small")
     with cta_col:
         if st.button("Enter Workspace →", key="btn_enter_workspace", type="primary", use_container_width=True):
             enter_workspace()
@@ -1653,192 +1767,389 @@ if st.session_state.active_view == "home":
         if st.button("Launch PQC Baseline Demo", key="btn_launch_demo", use_container_width=True):
             enter_workspace("baseline")
             st.rerun()
-    with guest_col:
-        if st.button("Continue as Guest (Demo)", key="btn_guest_demo", use_container_width=True):
-            try:
-                guest_user = login_guest_demo(_get_storage_repo())
-                _activate_user_session(guest_user)
-                st.session_state.active_view = "workspace"
-                st.rerun()
-            except Exception as exc:
-                render_actionable_error("Guest login failed", exc, key_prefix="home_guest")
-
-    if not st.session_state.get("current_user"):
-        with st.expander("Sign In / Create Account (Multi-Chat Cloud Persistence)", expanded=False):
-            _home_email = st.text_input("Email", key="home_auth_email")
-            _home_pass = st.text_input("Password", type="password", key="home_auth_password")
-            _h_in, _h_up, _ = st.columns([1.0, 1.0, 3.0], gap="small")
-            with _h_in:
-                if st.button("Sign In", key="btn_home_signin", use_container_width=True):
-                    try:
-                        auth_user = authenticate_user(_get_storage_repo(), _home_email, _home_pass)
-                        _activate_user_session(auth_user)
-                        st.session_state.active_view = "workspace"
-                        st.rerun()
-                    except Exception as exc:
-                        render_actionable_error("Sign in failed", exc, key_prefix="home_signin")
-            with _h_up:
-                if st.button("Sign Up", key="btn_home_signup", use_container_width=True):
-                    try:
-                        reg_user = register_user(_get_storage_repo(), _home_email, _home_pass)
-                        _activate_user_session(reg_user)
-                        st.session_state.active_view = "workspace"
-                        st.rerun()
-                    except Exception as exc:
-                        render_actionable_error("Sign up failed", exc, key_prefix="home_signup")
 
     if eval_report:
         st.markdown("<div style='height: 16px;'></div>", unsafe_allow_html=True)
         render_methodology_and_table(eval_report, bench_report)
 
-else:
-    # Streamlined NotebookLM-Style Chat Workspace
-    nav_col, status_col, metrics_col = st.columns([1.0, 3.0, 1.4], gap="small")
-    with nav_col:
-        if st.button("← Home", key="btn_back_home", use_container_width=True):
+elif st.session_state.active_view == "auth":
+    render_utility_bar()
+    if st.button("← Home", key="btn_auth_back_home"):
+        return_home()
+        st.rerun()
+
+    _, auth_mid, _ = st.columns([1.0, 2.0, 1.0])
+    with auth_mid:
+        st.markdown("### Sign In to Vidya Workspace")
+        st.caption("Sign in or create an account for multi-chat persistence, or continue instantly as Guest.")
+
+        tab_mode = st.radio(
+            "Authentication Mode",
+            options=["Sign In", "Sign Up"],
+            horizontal=True,
+            key="auth_tab_mode",
+            label_visibility="collapsed",
+        )
+        if tab_mode == "Sign In":
+            _a_email = st.text_input("Email", key="auth_signin_email")
+            _a_pass = st.text_input("Password", type="password", key="auth_signin_password")
+            _do_in = st.button("Sign In", key="btn_auth_signin", type="primary", use_container_width=True)
+            if _do_in:
+                try:
+                    auth_user = authenticate_user(_get_storage_repo(), _a_email, _a_pass)
+                    st.session_state.auth_email_not_found = ""
+                    _activate_user_session(auth_user, create_fresh_chat=True)
+                    st.session_state.active_view = "workspace"
+                    st.rerun()
+                except EmailNotFoundError:
+                    st.session_state.auth_email_not_found = (_a_email or "").strip().lower()
+                except AuthError as exc:
+                    st.session_state.auth_email_not_found = ""
+                    st.error(str(exc))
+
+            if st.session_state.get("auth_email_not_found"):
+                _nf_email = st.session_state.auth_email_not_found
+                st.warning(f"Email `{_nf_email}` not found.")
+
+                def _switch_to_signup_instead(prefill_email: str) -> None:
+                    st.session_state["auth_signup_email"] = prefill_email
+                    st.session_state["auth_tab_mode"] = "Sign Up"
+                    st.session_state["auth_email_not_found"] = ""
+
+                st.button(
+                    "Sign Up Instead →",
+                    key="btn_signup_instead",
+                    on_click=_switch_to_signup_instead,
+                    args=(_nf_email,),
+                    use_container_width=True,
+                )
+        else:
+            _r_email = st.text_input("Email", key="auth_signup_email")
+            _r_pass = st.text_input("Password", type="password", key="auth_signup_password")
+            _do_up = st.button("Create Account", key="btn_auth_signup", type="primary", use_container_width=True)
+            if _do_up:
+                try:
+                    reg_user = register_user(_get_storage_repo(), _r_email, _r_pass)
+                    st.session_state.auth_email_not_found = ""
+                    _activate_user_session(reg_user, create_fresh_chat=True)
+                    st.session_state.active_view = "workspace"
+                    st.rerun()
+                except AuthError as exc:
+                    st.error(str(exc))
+
+        st.markdown("---")
+        if st.button("Continue as Guest (Demo)", key="btn_guest_demo", use_container_width=True):
+            try:
+                guest_user = login_guest_demo(_get_storage_repo())
+                _activate_user_session(guest_user, create_fresh_chat=True)
+                st.session_state.active_view = "workspace"
+                st.rerun()
+            except Exception as exc:
+                render_actionable_error("Guest login failed", exc, key_prefix="auth_guest")
+
+elif st.session_state.active_view == "account":
+    render_utility_bar()
+    ac_nav1, ac_nav2, _ = st.columns([1.2, 1.0, 2.8], gap="small")
+    with ac_nav1:
+        if st.button("← Back to Workspace", key="btn_account_back_workspace", use_container_width=True):
+            st.session_state.active_view = "workspace"
+            st.rerun()
+    with ac_nav2:
+        if st.button("← Home", key="btn_account_back_home", use_container_width=True):
             return_home()
             st.rerun()
-    with status_col:
-        if st.session_state.indexed_docs_info:
-            info = st.session_state.indexed_docs_info
-            kb_label = f"Active KB: {', '.join(info['files'])} · {info['chunks']} chunks"
-        elif st.session_state.kb_cleared:
-            kb_label = "Knowledge Base Cleared"
-        elif st.session_state.messages and st.session_state.get("active_preset"):
-            kb_label = "Baseline Demo · Partially_Hybrid_PQC_Auth.pdf (n=12)"
-        else:
-            kb_label = "Blank Workspace · No PDF Indexed"
-        st.markdown(
-            f'<div class="source-status-pill">{html.escape(kb_label)}</div>',
-            unsafe_allow_html=True,
-        )
-    with metrics_col:
-        with st.popover("Eval Metrics", use_container_width=True):
-            if eval_report:
-                render_kpi_strip(eval_report)
-                st.markdown("---")
-            st.caption("Evaluation Presets")
-            pr_a, pr_b = st.columns(2, gap="small")
-            with pr_a:
-                if st.button("Preset A: Hybrid PQC Overview", key="btn_preset_a", use_container_width=True):
-                    apply_preset("preset_a")
-                    st.rerun()
-                if st.button("Preset C: Retrieval Mode Comparison", key="btn_preset_c", use_container_width=True):
-                    apply_preset("preset_c")
-                    st.rerun()
-            with pr_b:
-                if st.button("Preset B: Out-of-Scope Guardrail", key="btn_preset_b", use_container_width=True):
-                    apply_preset("preset_b")
-                    st.rerun()
-                if st.button("Load Baseline Example", key="btn_preset_baseline", use_container_width=True):
-                    apply_preset("baseline")
-                    st.rerun()
-            if eval_report:
-                render_methodology_and_table(eval_report, bench_report)
 
-    st.markdown("<hr style='margin: 8px 0 16px 0; border-color: var(--border-hairline);'>", unsafe_allow_html=True)
+    st.markdown("### Account & App Settings")
+    _acc_user = st.session_state.get("current_user")
+    _acc_repo = _get_storage_repo()
+    if _acc_user:
+        _role_label = "Guest Demo" if _acc_user.get("role") == "guest" else "Standard User"
+        st.info(f"Signed in as **{_acc_user.get('email', '')}** (`{_role_label}`)")
+    else:
+        st.info("Not signed in. Sign in or continue as Guest from the Workspace entry.")
+
+    set_col1, set_col2 = st.columns(2, gap="large")
+    with set_col1:
+        st.subheader("Quality of Life & Appearance")
+        _dark_on = st.toggle(
+            "Dark Mode",
+            value=(st.session_state.get("ui_theme") == "dark"),
+            key="toggle_dark_mode",
+        )
+        _new_theme = "dark" if _dark_on else "light"
+        if _new_theme != st.session_state.get("ui_theme"):
+            st.session_state.ui_theme = _new_theme
+            st.rerun()
+
+        st.checkbox(
+            "Expand retrieved source chunks by default",
+            key="expand_sources_default",
+            help="Automatically expands '[Page X] Inspect Retrieved Context' on assistant answers.",
+        )
+        st.selectbox(
+            "Default LLM Engine",
+            options=AVAILABLE_LLM_MODELS,
+            key="selected_llm_model",
+        )
+        st.toggle(
+            "Hybrid Search (BM25 + Dense RRF)",
+            key="param_use_hybrid",
+        )
+        st.toggle(
+            "FlashRank Cross-Encoder Reranker",
+            key="param_use_reranker",
+        )
+
+    with set_col2:
+        st.subheader("Security & Account Actions")
+        if _acc_user and _acc_user.get("role") != "guest":
+            _cur_pw = st.text_input("Current Password", type="password", key="acc_cur_pw")
+            _new_pw = st.text_input("New Password (min 6 chars)", type="password", key="acc_new_pw")
+            _conf_pw = st.text_input("Confirm New Password", type="password", key="acc_conf_pw")
+            _do_pw = st.button("Change Password", key="btn_change_pw", use_container_width=True)
+            if _do_pw:
+                if _new_pw != _conf_pw:
+                    st.error("New password and confirmation do not match.")
+                else:
+                    try:
+                        change_user_password(_acc_repo, _acc_user["id"], _cur_pw, _new_pw)
+                        st.success("✓ Password updated successfully.")
+                    except Exception as exc:
+                        render_actionable_error("Password update failed", exc, key_prefix="acc_pw")
+        elif _acc_user:
+            st.caption("Password changes are disabled for Guest Demo accounts.")
+
+        if _acc_user:
+            _so_label = "End Guest Session" if _acc_user.get("role") == "guest" else "Sign Out"
+            if st.button(_so_label, key="btn_account_sign_out", use_container_width=True):
+                _handle_sign_out()
+                st.session_state.active_view = "home"
+                st.rerun()
+
+            if _acc_user.get("role") != "guest":
+                if st.button("Delete Account", key="btn_request_delete_account", use_container_width=True):
+                    st.session_state.confirm_delete_account = True
+                    st.rerun()
+                if st.session_state.get("confirm_delete_account"):
+                    st.warning("! Permanently delete your account, chats, and uploaded PDFs?")
+                    _da1, _da2 = st.columns(2, gap="small")
+                    with _da1:
+                        if st.button("Confirm Delete Account", type="primary", key="btn_confirm_delete_account", use_container_width=True):
+                            def _del_qdrant_user_docs(doc_ids: list[str]) -> None:
+                                if is_qdrant_configured():
+                                    q_client = get_qdrant_client()
+                                    for did in doc_ids:
+                                        delete_document_chunks_qdrant(q_client, _acc_user["id"], did)
+
+                            delete_user_account(
+                                _acc_repo,
+                                _acc_user["id"],
+                                vector_delete_fn=_del_qdrant_user_docs if is_qdrant_configured() else None,
+                            )
+                            _handle_sign_out()
+                            st.session_state.confirm_delete_account = False
+                            st.session_state.active_view = "home"
+                            st.rerun()
+                    with _da2:
+                        if st.button("Cancel", key="btn_cancel_delete_account", use_container_width=True):
+                            st.session_state.confirm_delete_account = False
+                            st.rerun()
+
+    if _acc_user:
+        st.markdown("---")
+        st.subheader("Manage Uploaded PDFs")
+        _acc_docs = _acc_repo.list_user_documents(_acc_user["id"])
+        if not _acc_docs:
+            st.caption("No uploaded PDFs in your library.")
+        else:
+            for _doc in _acc_docs:
+                _doc_id = _doc["id"]
+                _d1, _d2 = st.columns([3.8, 1.0], gap="small")
+                with _d1:
+                    _seed_tag = " (Demo Seed)" if _doc.get("is_demo_seed") else ""
+                    st.caption(
+                        f"{_doc.get('file_name', 'Document.pdf')}{_seed_tag} · "
+                        f"{_doc.get('page_count', 0)}p · {_doc.get('chunk_count', 0)} chunks"
+                    )
+                with _d2:
+                    if not _doc.get("is_demo_seed"):
+                        if st.button("Remove", key=f"btn_remove_pdf_{_doc_id}", use_container_width=True):
+                            _acc_repo.delete_user_document(_acc_user["id"], _doc_id)
+                            if is_qdrant_configured():
+                                delete_document_chunks_qdrant(get_qdrant_client(), _acc_user["id"], _doc_id)
+                            if st.session_state.get("active_chat_id"):
+                                _switch_active_chat(st.session_state["active_chat_id"])
+                            st.rerun()
+
+else:
+    # NotebookLM 3-Pane Workspace: Persistent Sticky Topbar + Center Chat + Right Sources Panel
+    _ws_user = st.session_state.get("current_user")
+    _ws_chat_id = st.session_state.get("active_chat_id")
+
+    with st.container():
+        st.markdown('<span id="vidya-topbar-anchor"></span>', unsafe_allow_html=True)
+        nav_col, status_col, metrics_col, acc_col = st.columns(
+            [0.9, 2.8, 1.15, 0.95], gap="small"
+        )
+        with nav_col:
+            if st.button("← Home", key="btn_back_home", use_container_width=True):
+                return_home()
+                st.rerun()
+        with status_col:
+            if st.session_state.indexed_docs_info:
+                info = st.session_state.indexed_docs_info
+                kb_label = f"Active KB: {', '.join(info['files'])} · {info['chunks']} chunks"
+            elif st.session_state.kb_cleared:
+                kb_label = "Knowledge Base Cleared"
+            elif st.session_state.messages and st.session_state.get("active_preset"):
+                kb_label = "Baseline Demo · Partially_Hybrid_PQC_Auth.pdf (n=12)"
+            else:
+                kb_label = "Blank Workspace · No PDFs in this chat"
+            st.markdown(
+                f'<div class="source-status-pill">{html.escape(kb_label)}</div>',
+                unsafe_allow_html=True,
+            )
+        with metrics_col:
+            with st.popover("Eval Metrics", use_container_width=True):
+                if eval_report:
+                    render_kpi_strip(eval_report)
+                    st.markdown("---")
+                st.caption("Evaluation Presets")
+                pr_a, pr_b = st.columns(2, gap="small")
+                with pr_a:
+                    if st.button("Preset A: Hybrid PQC Overview", key="btn_preset_a", use_container_width=True):
+                        apply_preset("preset_a")
+                        st.rerun()
+                    if st.button("Preset C: Retrieval Mode Comparison", key="btn_preset_c", use_container_width=True):
+                        apply_preset("preset_c")
+                        st.rerun()
+                with pr_b:
+                    if st.button("Preset B: Out-of-Scope Guardrail", key="btn_preset_b", use_container_width=True):
+                        apply_preset("preset_b")
+                        st.rerun()
+                    if st.button("Load Baseline Example", key="btn_preset_baseline", use_container_width=True):
+                        apply_preset("baseline")
+                        st.rerun()
+                if eval_report:
+                    render_methodology_and_table(eval_report, bench_report)
+        with acc_col:
+            _acc_btn_label = "Account" if not _ws_user else ("Guest" if _ws_user.get("role") == "guest" else "Account")
+            if st.button(_acc_btn_label, key="btn_account_settings", use_container_width=True):
+                st.session_state.active_view = "account"
+                st.rerun()
 
     # Empty state after explicit reset
     if st.session_state.kb_cleared and not st.session_state.rag_chain and not st.session_state.messages:
         st.markdown("### Knowledge Base Cleared — Ready for New PDF")
         st.info(
-            'Open "+ Sources" below to upload a technical PDF and click "Ingest & Index Document(s)", '
+            'Upload a technical PDF in the Sources panel on the right, '
             'or click "Load Baseline Example" to restore the pre-computed PQC benchmark.'
         )
         if st.button("Load Baseline Example", key="empty_load_baseline"):
             _restore_baseline_state()
             st.rerun()
 
-    # Render Grounded Q&A & Citation Canvas
-    for msg in st.session_state.messages:
-        with st.chat_message(msg["role"]):
-            st.markdown(msg["content"])
-            if msg["role"] == "assistant" and msg.get("context"):
-                render_source_chunks(msg["context"])
+    if st.session_state.show_sources_panel:
+        chat_col, sources_col = st.columns([3.2, 1.3], gap="medium")
+    else:
+        _, _closed_src_col = st.columns([4.1, 0.9], gap="small")
+        with _closed_src_col:
+            if st.button("Sources ▸", key="btn_toggle_sources", use_container_width=True):
+                st.session_state.show_sources_panel = True
+                st.rerun()
+        chat_col = st.container()
+        sources_col = None
 
-    # In-Chat Source Attachment Bar (NotebookLM-style)
-    src_col, hint_col = st.columns([1.2, 3.8], gap="small")
-    with src_col:
-        with st.popover("+ Sources", use_container_width=True):
-            _src_user = st.session_state.get("current_user")
-            _src_chat_id = st.session_state.get("active_chat_id")
-            if _src_user and _src_chat_id:
-                _src_repo = _get_storage_repo()
-                _attached_ids = set(st.session_state.get("active_doc_ids") or [])
-                _library_docs = _src_repo.list_user_documents(_src_user["id"])
-                if _library_docs:
-                    st.caption(
-                        f"Your PDF Library ({len(_attached_ids)}/{MAX_DOCS_PER_CHAT} attached to this chat)"
-                    )
-                    for _lib_doc in _library_docs:
-                        _doc_id = _lib_doc["id"]
-                        _is_attached = _doc_id in _attached_ids
-                        _d_col, _b_col = st.columns([3.0, 1.2], gap="small")
-                        with _d_col:
-                            st.caption(
-                                f"{'✓ ' if _is_attached else ''}{_lib_doc.get('file_name', 'Document.pdf')}"
-                            )
-                        with _b_col:
-                            if _is_attached:
-                                if st.button("Detach", key=f"btn_detach_doc_{_doc_id}", use_container_width=True):
-                                    _src_repo.detach_document_from_chat(_src_chat_id, _doc_id, _src_user["id"])
-                                    _switch_active_chat(_src_chat_id)
-                                    st.session_state.rag_chain = None
-                                    st.rerun()
-                            else:
-                                if st.button("Attach", key=f"btn_attach_doc_{_doc_id}", use_container_width=True):
-                                    try:
-                                        _src_repo.attach_document_to_chat(_src_chat_id, _doc_id, _src_user["id"])
-                                        _switch_active_chat(_src_chat_id)
-                                        st.session_state.rag_chain = None
-                                        st.rerun()
-                                    except QuotaExceededError as q_exc:
-                                        render_actionable_error("Chat source limit reached", q_exc, key_prefix=f"attach_{_doc_id}")
-                    st.markdown("---")
+    if sources_col is not None:
+        with sources_col:
+            if st.button("Sources ▾", key="btn_toggle_sources", use_container_width=True):
+                st.session_state.show_sources_panel = False
+                st.rerun()
+            _src_user = _ws_user
+            _src_chat_id = _ws_chat_id
+            _src_repo = _get_storage_repo()
+            _attached_docs = (
+                _src_repo.list_chat_documents(_src_chat_id, _src_user["id"])
+                if (_src_user and _src_chat_id)
+                else []
+            )
+            if _src_user and _src_user.get("role") == "guest":
+                _temp_used = len(st.session_state.get("guest_temp_doc_ids") or [])
+                st.caption(
+                    f"Guest Quota: {_temp_used}/{GUEST_MAX_TEMP_DOCS} temp PDF (max {GUEST_MAX_PDF_SIZE_MB} MB) · "
+                    f"Chat: {len(_attached_docs)}/{MAX_DOCS_PER_CHAT}"
+                )
+            elif _src_user:
+                _user_doc_count = len(_src_repo.list_user_documents(_src_user["id"]))
+                st.caption(
+                    f"Chat: {len(_attached_docs)}/{MAX_DOCS_PER_CHAT} · "
+                    f"Library: {_user_doc_count}/{MAX_DOCS_PER_USER} (max {MAX_PDF_SIZE_MB} MB)"
+                )
+            else:
+                st.caption(f"Local Session (max {MAX_PDF_SIZE_MB} MB per PDF)")
 
+            _ingesting_now = set(st.session_state.get("ingesting_files") or [])
+            if _attached_docs:
+                for _adoc in _attached_docs:
+                    _aname = _adoc.get("file_name", "Document.pdf")
+                    _icon = "⟳" if _aname in _ingesting_now else "✓"
+                    _sc1, _sc2 = st.columns([4.0, 0.8], gap="small")
+                    with _sc1:
+                        st.markdown(
+                            f"<div style='font-size:13px;padding:4px 0;'>{html.escape(_icon)} <strong>{html.escape(_aname)}</strong> · {_adoc.get('page_count', 0)}p</div>",
+                            unsafe_allow_html=True,
+                        )
+                    with _sc2:
+                        if st.button("×", key=f"btn_detach_source_{_adoc['id']}", help="Remove from this chat"):
+                            _src_repo.detach_document_from_chat(_src_chat_id, _adoc["id"], _src_user["id"])
+                            _switch_active_chat(_src_chat_id)
+                            st.rerun()
+
+            _uploader_key = f"inchat_pdf_uploader_{_src_chat_id or 'anon'}"
             uploaded_files = st.file_uploader(
-                "Upload Technical / Research PDF(s)",
+                f"Add PDF(s) (max {MAX_PDF_SIZE_MB} MB)",
                 type=["pdf"],
                 accept_multiple_files=True,
-                key="inchat_pdf_uploader",
-                help="Upload multi-page PDFs to add to your active chat knowledge base.",
+                key=_uploader_key,
+                help="Select PDF(s) to immediately index into this chat.",
             )
-            if uploaded_files:
-                ingest_label = (
-                    "Indexing Document(s)..."
-                    if st.session_state.is_ingesting
-                    else "Ingest & Index Document(s)"
-                )
-                if st.button(
-                    ingest_label,
-                    use_container_width=True,
-                    type="primary",
-                    key="btn_ingest_sources",
-                    disabled=st.session_state.is_ingesting,
-                ):
-                    if not user_api_key:
-                        render_actionable_error(
-                            "Document ingestion failed",
-                            ValueError("Missing GEMINI_API_KEY for embedding generation"),
-                            key_prefix="ingest_key",
-                        )
-                    else:
-                        st.session_state.is_ingesting = True
-                        skeleton_slot = st.empty()
-                        with skeleton_slot.container():
-                            render_skeleton_placeholder("qa")
-                        try:
-                            with st.spinner("Loading, chunking, and embedding PDF(s)..."):
-                                all_docs = []
-                                total_pages = 0
-                                uploaded_records = []
+            _upload_sig = (
+                (_src_chat_id, tuple((f.name, getattr(f, "size", 0)) for f in uploaded_files))
+                if uploaded_files
+                else None
+            )
+            if uploaded_files and _upload_sig != st.session_state.get("ingested_upload_sig") and not st.session_state.is_ingesting:
+                if not user_api_key:
+                    render_actionable_error(
+                        "Document ingestion failed",
+                        ValueError("Missing GEMINI_API_KEY for embedding generation"),
+                        key_prefix="ingest_key",
+                    )
+                else:
+                    st.session_state.is_ingesting = True
+                    st.session_state.ingesting_files = [f.name for f in uploaded_files]
+                    prev_vectorstore = st.session_state.vectorstore
+                    prev_info = st.session_state.indexed_docs_info
+                    created_doc_ids: list[str] = []
+                    attached_doc_ids: list[str] = []
+                    try:
+                        with st.spinner(f"Indexing {len(uploaded_files)} PDF(s)..."):
+                            all_docs = []
+                            total_pages = 0
+                            uploaded_records = []
 
-                                for uploaded_file in uploaded_files:
-                                    pdf_bytes = uploaded_file.read()
-                                    with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp_file:
-                                        tmp_file.write(pdf_bytes)
-                                        tmp_path = tmp_file.name
+                            for uploaded_file in uploaded_files:
+                                if hasattr(uploaded_file, "seek"):
+                                    uploaded_file.seek(0)
+                                pdf_bytes = uploaded_file.read()
+                                if not pdf_bytes:
+                                    raise ValueError(f"Uploaded file '{uploaded_file.name}' is empty.")
 
+                                with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp_file:
+                                    tmp_file.write(pdf_bytes)
+                                    tmp_path = tmp_file.name
+
+                                try:
                                     docs = load_pdf(tmp_path)
                                     for doc in docs:
                                         doc.metadata["source"] = uploaded_file.name
@@ -1849,6 +2160,10 @@ else:
                                         chunk_size=chunk_size,
                                         chunk_overlap=chunk_overlap,
                                     )
+                                    if not file_chunks:
+                                        raise ValueError(
+                                            f"PDF '{uploaded_file.name}' contains no extractable text."
+                                        )
                                     uploaded_records.append(
                                         {
                                             "file_name": uploaded_file.name,
@@ -1859,135 +2174,176 @@ else:
                                     )
                                     all_docs.extend(docs)
                                     total_pages += len(docs)
+                                finally:
                                     try:
                                         os.remove(tmp_path)
                                     except OSError:
                                         pass
 
-                                chunks = [c for rec in uploaded_records for c in rec["chunks"]]
+                            chunks = [c for rec in uploaded_records for c in rec["chunks"]]
 
-                                if _src_user and _src_chat_id:
-                                    _src_repo = _get_storage_repo()
-                                    for rec in uploaded_records:
-                                        doc_row = _src_repo.upload_pdf_document(
-                                            user_id=_src_user["id"],
-                                            file_name=rec["file_name"],
-                                            pdf_bytes=rec["pdf_bytes"],
-                                            role=_src_user.get("role", "user"),
-                                            page_count=rec["page_count"],
-                                            chunk_count=len(rec["chunks"]),
-                                            embedding_model=selected_embedding_model,
-                                        )
-                                        _src_repo.attach_document_to_chat(
-                                            _src_chat_id,
-                                            doc_row["id"],
-                                            _src_user["id"],
-                                        )
-                                        if _src_user.get("role") == "guest" and not doc_row.get("is_demo_seed"):
-                                            temp_list = st.session_state.setdefault("guest_temp_doc_ids", [])
-                                            if doc_row["id"] not in temp_list:
-                                                temp_list.append(doc_row["id"])
-                                        if is_qdrant_configured():
-                                            q_client = get_qdrant_client()
-                                            q_emb = get_embeddings(api_key=user_api_key, model_name=selected_embedding_model)
-                                            upsert_document_chunks_qdrant(
-                                                q_client,
-                                                rec["chunks"],
-                                                q_emb,
-                                                user_id=_src_user["id"],
-                                                document_id=doc_row["id"],
-                                                file_name=rec["file_name"],
-                                            )
-                                    _switch_active_chat(_src_chat_id)
-
-                                if _src_user and _src_chat_id and is_qdrant_configured():
-                                    q_client = get_qdrant_client()
-                                    q_emb = get_embeddings(api_key=user_api_key, model_name=selected_embedding_model)
-                                    rag_chain = build_rag_chain(
-                                        qdrant_client=q_client,
-                                        embeddings=q_emb,
+                            if _src_user and _src_chat_id:
+                                for rec in uploaded_records:
+                                    doc_row = _src_repo.upload_pdf_document(
                                         user_id=_src_user["id"],
-                                        document_ids=st.session_state.get("active_doc_ids") or [],
-                                        retrieval_k=retrieval_k,
-                                        model_name=selected_llm_model,
-                                        api_key=user_api_key,
-                                        use_hybrid=use_hybrid,
-                                        use_reranker=use_reranker,
-                                        dense_weight=dense_weight,
-                                        sparse_weight=sparse_weight,
-                                        candidate_k=DEFAULT_HYBRID_CANDIDATES_K,
-                                    )
-                                    st.session_state.rag_chain = rag_chain
-                                else:
-                                    has_existing_kb = st.session_state.vectorstore is not None
-                                    st.session_state.vectorstore = None
-                                    vectorstore = create_or_update_vectorstore(
-                                        chunks=chunks,
-                                        persist_directory=CHROMA_DIR,
-                                        api_key=user_api_key,
-                                        replace_existing=not has_existing_kb,
+                                        file_name=rec["file_name"],
+                                        pdf_bytes=rec["pdf_bytes"],
+                                        role=_src_user.get("role", "user"),
+                                        page_count=rec["page_count"],
+                                        chunk_count=len(rec["chunks"]),
                                         embedding_model=selected_embedding_model,
                                     )
-                                    actual_embed_model = getattr(
-                                        vectorstore._embedding_function, "model", selected_embedding_model
+                                    if not doc_row.get("deduplicated"):
+                                        created_doc_ids.append(doc_row["id"])
+                                    if is_qdrant_configured() and not doc_row.get("deduplicated"):
+                                        q_client = get_qdrant_client()
+                                        q_emb = get_embeddings(api_key=user_api_key, model_name=selected_embedding_model)
+                                        upsert_document_chunks_qdrant(
+                                            q_client,
+                                            rec["chunks"],
+                                            q_emb,
+                                            user_id=_src_user["id"],
+                                            document_id=doc_row["id"],
+                                            file_name=rec["file_name"],
+                                        )
+                                    _src_repo.attach_document_to_chat(
+                                        _src_chat_id,
+                                        doc_row["id"],
+                                        _src_user["id"],
                                     )
+                                    attached_doc_ids.append(doc_row["id"])
+                                    if _src_user.get("role") == "guest" and not doc_row.get("is_demo_seed"):
+                                        temp_list = st.session_state.setdefault("guest_temp_doc_ids", [])
+                                        if doc_row["id"] not in temp_list:
+                                            temp_list.append(doc_row["id"])
 
-                                    rag_chain = build_rag_chain(
-                                        vectorstore=vectorstore,
-                                        retrieval_k=retrieval_k,
-                                        model_name=selected_llm_model,
-                                        api_key=user_api_key,
-                                        use_hybrid=use_hybrid,
-                                        use_reranker=use_reranker,
-                                        dense_weight=dense_weight,
-                                        sparse_weight=sparse_weight,
-                                        candidate_k=DEFAULT_HYBRID_CANDIDATES_K,
-                                    )
-
-                                    prev_info = st.session_state.indexed_docs_info if has_existing_kb else None
-                                    new_names = [f.name for f in uploaded_files]
-                                    merged_files = (
-                                        list(dict.fromkeys((prev_info or {}).get("files", []) + new_names))
-                                        if prev_info
-                                        else new_names
-                                    )
-                                    merged_pages = ((prev_info or {}).get("pages", 0) + total_pages) if prev_info else total_pages
-                                    merged_chunks = ((prev_info or {}).get("chunks", 0) + len(chunks)) if prev_info else len(chunks)
-
-                                    st.session_state.vectorstore = vectorstore
-                                    st.session_state.rag_chain = rag_chain
-                                    st.session_state.indexed_docs_info = {
-                                        "files": merged_files,
-                                        "pages": merged_pages,
-                                        "chunks": merged_chunks,
-                                        "embedding_model": actual_embed_model,
-                                    }
-                                    if not has_existing_kb and not (_src_user and _src_chat_id):
-                                        st.session_state.chat_history = []
-                                        st.session_state.messages = []
-
-                                st.session_state.chain_config = (
-                                    selected_llm_model,
-                                    retrieval_k,
-                                    use_hybrid,
-                                    use_reranker,
-                                    dense_weight,
+                            if _src_user and _src_chat_id and is_qdrant_configured():
+                                attached_now = _src_repo.list_chat_documents(_src_chat_id, _src_user["id"])
+                                st.session_state.active_doc_ids = [d["id"] for d in attached_now]
+                                q_client = get_qdrant_client()
+                                q_emb = get_embeddings(api_key=user_api_key, model_name=selected_embedding_model)
+                                st.session_state.rag_chain = build_rag_chain(
+                                    qdrant_client=q_client,
+                                    embeddings=q_emb,
+                                    user_id=_src_user["id"],
+                                    document_ids=st.session_state.active_doc_ids,
+                                    retrieval_k=retrieval_k,
+                                    model_name=selected_llm_model,
+                                    api_key=user_api_key,
+                                    use_hybrid=use_hybrid,
+                                    use_reranker=use_reranker,
+                                    dense_weight=dense_weight,
+                                    sparse_weight=sparse_weight,
+                                    candidate_k=DEFAULT_HYBRID_CANDIDATES_K,
                                 )
-                                st.session_state.kb_cleared = False
-                            st.session_state.is_ingesting = False
-                            skeleton_slot.empty()
-                            st.success(f"✓ Indexed {len(chunks)} chunks across {total_pages} pages.")
-                            st.rerun()
+                                st.session_state.indexed_docs_info = {
+                                    "files": [d.get("file_name", "Document.pdf") for d in attached_now],
+                                    "pages": sum(int(d.get("page_count") or 0) for d in attached_now),
+                                    "chunks": sum(int(d.get("chunk_count") or 0) for d in attached_now),
+                                    "embedding_model": selected_embedding_model,
+                                }
+                            else:
+                                if _src_user and _src_chat_id:
+                                    attached_now = _src_repo.list_chat_documents(_src_chat_id, _src_user["id"])
+                                    st.session_state.active_doc_ids = [d["id"] for d in attached_now]
+                                has_existing_kb = prev_vectorstore is not None
+                                st.session_state.vectorstore = None
+                                vectorstore = create_or_update_vectorstore(
+                                    chunks=chunks,
+                                    persist_directory=CHROMA_DIR,
+                                    api_key=user_api_key,
+                                    replace_existing=not has_existing_kb,
+                                    embedding_model=selected_embedding_model,
+                                )
+                                actual_embed_model = getattr(
+                                    vectorstore._embedding_function, "model", selected_embedding_model
+                                )
+                                st.session_state.vectorstore = vectorstore
+                                st.session_state.rag_chain = build_rag_chain(
+                                    vectorstore=vectorstore,
+                                    retrieval_k=retrieval_k,
+                                    model_name=selected_llm_model,
+                                    api_key=user_api_key,
+                                    use_hybrid=use_hybrid,
+                                    use_reranker=use_reranker,
+                                    dense_weight=dense_weight,
+                                    sparse_weight=sparse_weight,
+                                    candidate_k=DEFAULT_HYBRID_CANDIDATES_K,
+                                )
+                                new_names = [f.name for f in uploaded_files]
+                                merged_files = (
+                                    list(dict.fromkeys((prev_info or {}).get("files", []) + new_names))
+                                    if has_existing_kb and prev_info
+                                    else new_names
+                                )
+                                merged_pages = ((prev_info or {}).get("pages", 0) + total_pages) if (has_existing_kb and prev_info) else total_pages
+                                merged_chunks = ((prev_info or {}).get("chunks", 0) + len(chunks)) if (has_existing_kb and prev_info) else len(chunks)
+                                st.session_state.indexed_docs_info = {
+                                    "files": merged_files,
+                                    "pages": merged_pages,
+                                    "chunks": merged_chunks,
+                                    "embedding_model": actual_embed_model,
+                                }
 
-                        except Exception as e:
-                            st.session_state.is_ingesting = False
-                            skeleton_slot.empty()
-                            render_actionable_error("Document ingestion failed", e, key_prefix="ingest")
-    with hint_col:
-        if st.session_state.indexed_docs_info:
-            st.caption("Live RAG active — ask questions below or open + Sources to add/replace PDFs.")
-        else:
-            st.caption("Open + Sources to upload PDF(s) for live Q&A, or open the sidebar for LLM/retrieval settings.")
+                            st.session_state.chain_config = (
+                                selected_llm_model,
+                                retrieval_k,
+                                use_hybrid,
+                                use_reranker,
+                                dense_weight,
+                            )
+                            st.session_state.ingested_upload_sig = _upload_sig
+                            st.session_state.kb_cleared = False
+                        st.session_state.is_ingesting = False
+                        st.session_state.ingesting_files = []
+                        st.success(f"✓ Indexed {len(chunks)} chunks across {total_pages} pages.")
+                        st.rerun()
+
+                    except Exception as e:
+                        st.session_state.is_ingesting = False
+                        st.session_state.ingesting_files = []
+                        st.session_state.ingested_upload_sig = None
+                        st.session_state.vectorstore = prev_vectorstore
+                        if _src_user and _src_chat_id:
+                            for _att_id in attached_doc_ids:
+                                try:
+                                    _src_repo.detach_document_from_chat(_src_chat_id, _att_id, _src_user["id"])
+                                except Exception:
+                                    pass
+                            for _cre_id in created_doc_ids:
+                                try:
+                                    _src_repo.delete_user_document(_src_user["id"], _cre_id)
+                                except Exception:
+                                    pass
+                                if is_qdrant_configured():
+                                    try:
+                                        delete_document_chunks_qdrant(get_qdrant_client(), _src_user["id"], _cre_id)
+                                    except Exception:
+                                        pass
+                                if _cre_id in (st.session_state.get("guest_temp_doc_ids") or []):
+                                    st.session_state["guest_temp_doc_ids"].remove(_cre_id)
+                            _actual_docs = _src_repo.list_chat_documents(_src_chat_id, _src_user["id"])
+                            st.session_state.active_doc_ids = [d["id"] for d in _actual_docs]
+                            if _actual_docs:
+                                st.session_state.indexed_docs_info = {
+                                    "files": [d.get("file_name", "Document.pdf") for d in _actual_docs],
+                                    "pages": sum(int(d.get("page_count") or 0) for d in _actual_docs),
+                                    "chunks": sum(int(d.get("chunk_count") or 0) for d in _actual_docs),
+                                    "embedding_model": _actual_docs[0].get("embedding_model") or selected_embedding_model,
+                                }
+                            else:
+                                st.session_state.indexed_docs_info = None
+                        st.error(f"Document ingestion failed: {redact_credentials(str(e))}")
+
+    with chat_col:
+        # Render Grounded Q&A & Citation Canvas inside a dedicated container above chat_input
+        chat_container = st.container()
+        with chat_container:
+            for msg in st.session_state.messages:
+                with st.chat_message(msg["role"]):
+                    st.markdown(msg["content"])
+                    if msg["role"] == "assistant" and msg.get("context"):
+                        render_source_chunks(msg["context"])
 
     # Chat Input & Live Response Generation
     user_prompt = st.chat_input("Ask a question about your uploaded document(s)...")
@@ -1997,15 +2353,28 @@ else:
         _qa_chat_id = st.session_state.get("active_chat_id")
         _qa_doc_ids = list(st.session_state.get("active_doc_ids") or [])
 
+        if _qa_user and _qa_chat_id:
+            _title_repo = _get_storage_repo()
+            _cur_chats = _title_repo.list_user_chats(_qa_user["id"])
+            _active_chat_row = next((c for c in _cur_chats if c["id"] == _qa_chat_id), None)
+            _cur_title = (_active_chat_row or {}).get("title", "")
+            if _cur_title == "New Chat" or _cur_title.startswith("Chat "):
+                _auto_title = generate_chat_title(
+                    user_prompt,
+                    model_name=selected_llm_model,
+                    api_key=user_api_key,
+                )
+                _title_repo.rename_chat(_qa_chat_id, _qa_user["id"], _auto_title)
+
         if _qa_user and _qa_chat_id and not _qa_doc_ids:
             _qa_repo = _get_storage_repo()
-            st.chat_message("user").markdown(user_prompt)
+            with chat_container:
+                st.chat_message("user").markdown(user_prompt)
+                fallback_answer = "I cannot find this information in the uploaded document(s)."
+                with st.chat_message("assistant"):
+                    st.markdown(fallback_answer)
             st.session_state.messages.append({"role": "user", "content": user_prompt})
             _qa_repo.save_message(_qa_chat_id, _qa_user["id"], "user", user_prompt)
-
-            fallback_answer = "I cannot find this information in the uploaded document(s)."
-            with st.chat_message("assistant"):
-                st.markdown(fallback_answer)
             st.session_state.messages.append(
                 {"role": "assistant", "content": fallback_answer, "context": []}
             )
@@ -2018,6 +2387,7 @@ else:
             )
             st.session_state.chat_history.append(HumanMessage(content=user_prompt))
             st.session_state.chat_history.append(AIMessage(content=fallback_answer))
+            st.rerun()
         elif (
             _qa_user
             and _qa_chat_id
@@ -2044,99 +2414,102 @@ else:
         if _qa_user and _qa_chat_id and not _qa_doc_ids:
             pass
         elif not st.session_state.rag_chain:
-            st.warning("! Open '+ Sources' above to upload and index a PDF for live queries (pre-computed PQC baseline is shown above).")
+            st.warning("! Upload and index a PDF in the Sources panel on the right for live queries.")
         else:
-            st.chat_message("user").markdown(user_prompt)
+            with chat_container:
+                st.chat_message("user").markdown(user_prompt)
             st.session_state.messages.append({"role": "user", "content": user_prompt})
             if _qa_user and _qa_chat_id:
                 _get_storage_repo().save_message(_qa_chat_id, _qa_user["id"], "user", user_prompt)
 
-            with st.chat_message("assistant"):
-                skeleton_slot = st.empty()
-                with skeleton_slot.container():
-                    render_skeleton_placeholder("qa")
-                try:
-                    payload = {
-                        "input": user_prompt,
-                        "chat_history": st.session_state.chat_history,
-                    }
+            with chat_container:
+                with st.chat_message("assistant"):
+                    skeleton_slot = st.empty()
+                    with skeleton_slot.container():
+                        render_skeleton_placeholder("qa")
                     try:
-                        response = st.session_state.rag_chain.invoke(payload)
-                    except Exception as primary_exc:
-                        err_msg = str(primary_exc)
-                        is_llm_quota = (
-                            any(tok in err_msg for tok in ("429", "RESOURCE_EXHAUSTED", "503", "UNAVAILABLE"))
-                            and "embedding" not in err_msg.lower()
-                            and st.session_state.vectorstore is not None
-                        )
-                        if not is_llm_quota:
-                            raise
-
-                        response = None
-                        last_exc = primary_exc
-                        for candidate in AVAILABLE_LLM_MODELS:
-                            if candidate == selected_llm_model:
-                                continue
-                            try:
-                                fallback_chain = build_rag_chain(
-                                    vectorstore=st.session_state.vectorstore,
-                                    retrieval_k=retrieval_k,
-                                    model_name=candidate,
-                                    api_key=user_api_key,
-                                    use_hybrid=use_hybrid,
-                                    use_reranker=use_reranker,
-                                    dense_weight=dense_weight,
-                                    sparse_weight=sparse_weight,
-                                    candidate_k=DEFAULT_HYBRID_CANDIDATES_K,
-                                )
-                                response = fallback_chain.invoke(payload)
-                                st.session_state.rag_chain = fallback_chain
-                                st.info(
-                                    f"! Auto-switched from `{selected_llm_model}` to `{candidate}` "
-                                    "due to Free Tier rate/quota limits."
-                                )
-                                break
-                            except Exception as fb_exc:
-                                last_exc = fb_exc
-
-                        if response is None:
-                            raise last_exc
-
-                    skeleton_slot.empty()
-                    answer_text = str(response.get("answer", "No response generated."))
-                    retrieved_docs = response.get("context", [])
-
-                    st.markdown(answer_text)
-                    render_source_chunks(retrieved_docs)
-
-                    st.session_state.messages.append(
-                        {
-                            "role": "assistant",
-                            "content": answer_text,
-                            "context": retrieved_docs,
+                        payload = {
+                            "input": user_prompt,
+                            "chat_history": st.session_state.chat_history,
                         }
-                    )
-                    if _qa_user and _qa_chat_id:
-                        _get_storage_repo().save_message(
-                            _qa_chat_id,
-                            _qa_user["id"],
-                            "assistant",
-                            answer_text,
-                            citations_json=_serialize_citations(retrieved_docs),
-                        )
-                    st.session_state.chat_history.append(HumanMessage(content=user_prompt))
-                    st.session_state.chat_history.append(AIMessage(content=answer_text))
+                        try:
+                            response = st.session_state.rag_chain.invoke(payload)
+                        except Exception as primary_exc:
+                            err_msg = str(primary_exc)
+                            is_llm_quota = (
+                                any(tok in err_msg for tok in ("429", "RESOURCE_EXHAUSTED", "503", "UNAVAILABLE"))
+                                and "embedding" not in err_msg.lower()
+                                and st.session_state.vectorstore is not None
+                            )
+                            if not is_llm_quota:
+                                raise
 
-                except Exception as e:
-                    skeleton_slot.empty()
-                    render_actionable_error("Answer generation failed", e, key_prefix="qa")
+                            response = None
+                            last_exc = primary_exc
+                            for candidate in AVAILABLE_LLM_MODELS:
+                                if candidate == selected_llm_model:
+                                    continue
+                                try:
+                                    fallback_chain = build_rag_chain(
+                                        vectorstore=st.session_state.vectorstore,
+                                        retrieval_k=retrieval_k,
+                                        model_name=candidate,
+                                        api_key=user_api_key,
+                                        use_hybrid=use_hybrid,
+                                        use_reranker=use_reranker,
+                                        dense_weight=dense_weight,
+                                        sparse_weight=sparse_weight,
+                                        candidate_k=DEFAULT_HYBRID_CANDIDATES_K,
+                                    )
+                                    response = fallback_chain.invoke(payload)
+                                    st.session_state.rag_chain = fallback_chain
+                                    st.info(
+                                        f"! Auto-switched from `{selected_llm_model}` to `{candidate}` "
+                                        "due to Free Tier rate/quota limits."
+                                    )
+                                    break
+                                except Exception as fb_exc:
+                                    last_exc = fb_exc
+
+                            if response is None:
+                                raise last_exc
+
+                        skeleton_slot.empty()
+                        answer_text = str(response.get("answer", "No response generated."))
+                        retrieved_docs = response.get("context", [])
+
+                        st.markdown(answer_text)
+                        render_source_chunks(retrieved_docs)
+
+                        st.session_state.messages.append(
+                            {
+                                "role": "assistant",
+                                "content": answer_text,
+                                "context": retrieved_docs,
+                            }
+                        )
+                        if _qa_user and _qa_chat_id:
+                            _get_storage_repo().save_message(
+                                _qa_chat_id,
+                                _qa_user["id"],
+                                "assistant",
+                                answer_text,
+                                citations_json=_serialize_citations(retrieved_docs),
+                            )
+                        st.session_state.chat_history.append(HumanMessage(content=user_prompt))
+                        st.session_state.chat_history.append(AIMessage(content=answer_text))
+                        st.rerun()
+
+                    except Exception as e:
+                        skeleton_slot.empty()
+                        render_actionable_error("Answer generation failed", e, key_prefix="qa")
 
 # Reproducibility Footer (11px monospace)
 git_hash = get_short_git_hash()
 st.markdown(
     f"""
     <div class="repro-footer">
-        Partially_Hybrid_PQC_Auth_qa.jsonl v{html.escape(str(DEFAULT_EVAL_SCHEMA_VERSION))} | {html.escape(str(selected_llm_model))} | temp={DEFAULT_TEMPERATURE:.1f} | build {html.escape(str(git_hash))}
+        Vidya v0.6.0 | {html.escape(str(selected_llm_model))} | temp={DEFAULT_TEMPERATURE:.1f} | build {html.escape(str(git_hash))}
     </div>
     """,
     unsafe_allow_html=True,

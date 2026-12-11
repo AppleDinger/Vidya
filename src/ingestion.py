@@ -53,11 +53,11 @@ def load_pdf(file_path: str | Path) -> List[Document]:
     raw_docs = loader.load()
 
     # Normalize metadata:
-    # 1. Provide 1-indexed page numbering for intuitive citations (PyPDF uses 0-indexed).
+    # 1. Strictly use 1-based physical page index (ignoring any logical PDF /PageLabels).
     # 2. Extract clean file basename rather than full absolute path.
-    for doc in raw_docs:
-        page_num = doc.metadata.get("page", 0)
-        doc.metadata["page"] = page_num + 1  # 1-indexed for human readability
+    for page_idx, doc in enumerate(raw_docs, start=1):
+        doc.metadata.pop("page_label", None)
+        doc.metadata["page"] = page_idx
         doc.metadata["file_name"] = path_obj.name
         doc.metadata["source"] = path_obj.name
 
@@ -109,28 +109,51 @@ def chunk_documents(
 
 
 class _ResilientGoogleEmbeddings(GoogleGenerativeAIEmbeddings):
-    """Adds transient 500/429 retry with exponential backoff around embed_query."""
+    """Adds transient 500/429/network retry with exponential backoff."""
 
-    def embed_query(self, text: str, *args, **kwargs) -> List[float]:
-        clean_text = text.strip() if isinstance(text, str) else str(text)
-        for attempt in range(3):
+    @staticmethod
+    def _is_transient_error(exc: Exception) -> bool:
+        err_msg = str(exc).lower()
+        return any(
+            token in err_msg
+            for token in (
+                "500",
+                "429",
+                "503",
+                "internal",
+                "resource_exhausted",
+                "getaddrinfo",
+                "11001",
+                "connection",
+                "timeout",
+                "temporarily unavailable",
+            )
+        )
+
+    def _run_with_retry(self, method_name: str, payload, *args, **kwargs):
+        for attempt in range(4):
             try:
                 if attempt == 0:
-                    return super().embed_query(clean_text, *args, **kwargs)
+                    target = getattr(super(), method_name)
+                    return target(payload, *args, **kwargs)
                 fresh = GoogleGenerativeAIEmbeddings(
                     model=self.model,
                     google_api_key=self.google_api_key,
                 )
-                return fresh.embed_query(clean_text, *args, **kwargs)
+                return getattr(fresh, method_name)(payload, *args, **kwargs)
             except Exception as exc:
-                err_msg = str(exc)
-                is_transient = any(
-                    token in err_msg for token in ("500", "429", "INTERNAL", "RESOURCE_EXHAUSTED")
-                )
-                if is_transient and attempt < 2:
-                    time.sleep(2 ** (attempt + 1))
+                if self._is_transient_error(exc) and attempt < 3:
+                    time.sleep(min(8, 2 ** attempt))
                 else:
                     raise
+
+    def embed_query(self, text: str, *args, **kwargs) -> List[float]:
+        clean_text = text.strip() if isinstance(text, str) else str(text)
+        return self._run_with_retry("embed_query", clean_text, *args, **kwargs)
+
+    def embed_documents(self, texts: List[str], *args, **kwargs) -> List[List[float]]:
+        clean_texts = [t.strip() if isinstance(t, str) else str(t) for t in texts]
+        return self._run_with_retry("embed_documents", clean_texts, *args, **kwargs)
 
 
 def get_embeddings(
@@ -429,7 +452,12 @@ def upsert_document_chunks_qdrant(
         collection_name=collection_name,
         embedding=embeddings,
     )
-    vectorstore.add_documents(enriched, ids=point_ids)
+    batch_size = 32
+    for start in range(0, len(enriched), batch_size):
+        vectorstore.add_documents(
+            enriched[start : start + batch_size],
+            ids=point_ids[start : start + batch_size],
+        )
     return len(enriched)
 
 

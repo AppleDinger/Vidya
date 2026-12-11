@@ -1,9 +1,9 @@
 # Software Requirements Specification (SRS) — Vidya
 
 **Project:** Vidya (विद्या) — Document Intelligence & Conversational RAG Platform  
-**Version Baseline:** `v0.6.0` (Phases 1–4 & Phase 6 Complete; Phase 5 `PAUSED / ON HOLD`)  
+**Version Baseline:** `v0.6.0` (Phases 1–4 & Phase 6 Complete; Resuming Phase 5 UI Overhaul)  
 **Target Audience:** Technical Recruiters, AI Engineering Teams, External LLM Agents (Cursor / Claude Desktop)  
-**Last Synced:** 2026-12-11 (Phase 6 `v0.6.0` Multi-Chat, Auth & Supabase/Qdrant Storage Complete)
+**Last Synced:** 2026-12-12 (Phase 6 `v0.6.0` Approved & Shipped; Resuming Phase 5 UI Verification & Polish)
 
 ---
 
@@ -26,12 +26,12 @@ Vidya enforces strict separation of concerns across its Python modules:
 
 | Module / Entry Point | Responsibility |
 |---|---|
-| `app.py` | Editorial Precision Streamlit UI (`.streamlit/config.toml` Light Mode Default), Auth/Guest Demo gate (`st.context.cookies` + `st.session_state`), sidebar multi-chat CRUD, cross-chat `+ Sources` picker (`<= 5` PDFs/chat), RAGAS KPI strip, paired parameter controls, and HTML-escaped `render_source_chunks` inspector. |
+| `app.py` | Editorial Precision NotebookLM 3-pane Streamlit UI (`.streamlit/config.toml` Light Mode Default), homepage with hidden sidebar, Auth (`EmailNotFoundError` → `"Sign Up Instead →"`) / Guest Demo gate, sticky workspace topbar, sidebar multi-chat CRUD, collapsible right interactive `Sources` panel (`<= 5` PDFs/chat, `×` detach, failed-upload rollback), `Account & Settings` (`Manage Uploaded PDFs`, password/account management), RAGAS KPI strip, paired parameter controls, and HTML-escaped `render_source_chunks` inspector. |
 | `src/config.py` | Centralized hyperparameters, directory paths (`CHROMA_DIR`, `EVAL_DATASETS_DIR`, `EVAL_RESULTS_DIR`, `EVAL_CHROMA_DIR`), model defaults/aliases, byte-exact Phase 06 quotas, and configuration gates (`is_api_key_configured`, `is_supabase_configured`, `is_qdrant_configured`, `is_jwt_configured`). |
-| `src/auth.py` | Argon2id password hashing (`argon2-cffi`), `HS256` JWT issuance/verification (`PyJWT`), `HttpOnly` cookie header builders/reader, and Guest/Demo session & temp-only logout cleanup. |
-| `src/storage.py` | `StorageRepository` (Supabase Postgres + private `vidya-pdfs` Storage) and `InMemoryStorageRepository` with SHA-256 deduplication, byte-exact quotas, and 5-table CRUD (`users`, `chats`, `documents`, `chat_documents`, `messages`). |
+| `src/auth.py` | Argon2id password hashing (`argon2-cffi`), `HS256` JWT issuance/verification (`PyJWT`), `HttpOnly` cookie header builders/reader, `EmailNotFoundError`, `change_user_password`, `delete_user_account`, and Guest/Demo session & temp-only logout cleanup. |
+| `src/storage.py` | `StorageRepository` (Supabase Postgres + private `vidya-pdfs` Storage) and `InMemoryStorageRepository` with SHA-256 deduplication, byte-exact quotas, `delete_user_document`, `update_user_password`, `delete_user`, and 5-table CRUD (`users`, `chats`, `documents`, `chat_documents`, `messages`). |
 | `supabase/schema.sql` | PostgreSQL DDL for `users`, `chats`, `documents`, `chat_documents`, and `messages` (JSONB `citations_json`, `graph_payload`) with cascade deletes and performance indexes. |
-| `src/ingestion.py` | PDF loading (`PyPDFLoader` with 1-indexed page normalization), semantic chunking (`RecursiveCharacterTextSplitter`), Qdrant collection/KEYWORD payload index management (`metadata.user_id`, `metadata.document_id`), and preserved ChromaDB helpers for `src/mcp_server.py` & `src/eval_scoring.py`. |
+| `src/ingestion.py` | PDF loading (`PyPDFLoader` with 1-indexed page normalization), semantic chunking (`RecursiveCharacterTextSplitter`), `_ResilientGoogleEmbeddings` (`embed_query` + `embed_documents` retry), Qdrant collection/KEYWORD payload index management + batched 32-chunk upserts (`metadata.user_id`, `metadata.document_id`), and preserved ChromaDB helpers for `src/mcp_server.py` & `src/eval_scoring.py`. |
 | `src/chain.py` | History-aware query reformulation, `build_scoped_qdrant_retriever` (mandatory `must`-filtered Qdrant dense + `client.scroll` BM25 + `FlashrankRerank` + deterministic `chunk_index` tie-breaking + empty-doc short-circuit), legacy ChromaDB `build_hybrid_retriever`, and deterministic `temperature=0.0` citation prompting. |
 | `src/mcp_server.py` | Stdio Model Context Protocol server (`FastMCP` / `MCPServer`) exposing `search_documents` and `list_indexed_documents`. |
 | `src/eval_dataset.py` | Deterministic, lineage-preserving synthetic QA dataset generator (`QASampleRecord`, `load_qa_dataset`, `to_ragas_records`, `_atomic_write_text`) and CLI. |
@@ -103,8 +103,8 @@ Vidya enforces strict separation of concerns across its Python modules:
 | `v0.5.0` (Phase 2) | Synthetic QA Dataset Generation (`EVAL-01`, `EVAL-02`) | Complete | 2026-12-07 |
 | `v0.5.0` (Phase 3) | Automated Scoring Suite (`EVAL-03`, `EVAL-04`) | Complete | 2026-12-07 |
 | `v0.5.0` (Phase 4) | Regression Benchmarking (`EVAL-05`, `EVAL-06`) | Complete | 2026-12-08 |
-| `v0.5.0` (Phase 5) | UI and UX Overhaul (`UI-01`–`UI-07`, NotebookLM Layout) | PAUSED / ON HOLD | 2026-12-11 (Resumes post-Phase 6) |
-| `v0.6.0` (Phase 6) | Multi-Chat, Auth & Supabase/Qdrant Storage (`AUTH-01`–`VEC-02`) | Complete | 2026-12-11 |
+| `v0.5.0` (Phase 5) | UI and UX Overhaul (`UI-01`–`UI-07`, NotebookLM Layout) | Resuming | 2026-12-12 (Verify / Validate / Secure next) |
+| `v0.6.0` (Phase 6) | Multi-Chat, Auth & Supabase/Qdrant Storage (`AUTH-01`–`VEC-02`) | Shipped / Complete | 2026-12-12 |
 | `v0.7.0` (Phase 7) | Deployment & Production Infra (`DEPLOY-01`, `DEPLOY-02`) | Planned | Future |
 | `v0.8.0` (Phase 8) | Portfolio Demonstration Asset (`PORT-01`, `PORT-02`) | Planned | Future |
 

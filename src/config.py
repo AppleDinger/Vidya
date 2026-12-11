@@ -51,8 +51,8 @@ DEMO_GUEST_EMAIL = os.getenv("DEMO_GUEST_EMAIL", "guest@vidya.demo").strip() or 
 DEMO_SEED_PDF_PATH = BASE_DIR / "assets" / "Partially_Hybrid_PQC_Auth.pdf"
 
 # Byte-exact Upload & Attachment Quotas (Phase 06)
-MAX_PDF_SIZE_MB = 25
-MAX_PDF_SIZE_BYTES = 25 * 1024 * 1024
+MAX_PDF_SIZE_MB = 20
+MAX_PDF_SIZE_BYTES = 20 * 1024 * 1024
 MAX_DOCS_PER_USER = 20
 MAX_DOCS_PER_CHAT = 5
 GUEST_MAX_PDF_SIZE_MB = 5

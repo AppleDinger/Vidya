@@ -15,9 +15,9 @@ class TestPhase06ConfigAndSchema(unittest.TestCase):
     """Wave 0 tracer: validate Phase 06 config quotas, gating helpers, and SQL DDL."""
 
     def test_exact_byte_quota_constants(self):
-        self.assertEqual(config.MAX_PDF_SIZE_MB, 25)
-        self.assertEqual(config.MAX_PDF_SIZE_BYTES, 25 * 1024 * 1024)
-        self.assertEqual(config.MAX_PDF_SIZE_BYTES, 26214400)
+        self.assertEqual(config.MAX_PDF_SIZE_MB, 20)
+        self.assertEqual(config.MAX_PDF_SIZE_BYTES, 20 * 1024 * 1024)
+        self.assertEqual(config.MAX_PDF_SIZE_BYTES, 20971520)
         self.assertEqual(config.MAX_DOCS_PER_USER, 20)
         self.assertEqual(config.MAX_DOCS_PER_CHAT, 5)
         self.assertEqual(config.GUEST_MAX_PDF_SIZE_MB, 5)
@@ -193,11 +193,31 @@ class TestPhase06Auth(unittest.TestCase):
         self.assertIsNone(read_session_token_from_cookies(None))
 
     def test_register_and_authenticate_user(self):
-        from src.auth import AuthError, authenticate_user, register_user
+        from src.auth import (
+            AuthError,
+            EmailNotFoundError,
+            authenticate_user,
+            change_user_password,
+            delete_user_account,
+            register_user,
+        )
+        from src.storage import InMemoryStorageRepository
 
         repo = _StubAuthRepo()
+        with self.assertRaises(EmailNotFoundError):
+            authenticate_user(repo, "missing@example.com", "any-pass")
         created = register_user(repo, "User@Example.com", "strong-pass")
         self.assertEqual(created["email"], "user@example.com")
+
+        mem_repo = InMemoryStorageRepository()
+        bob = register_user(mem_repo, "bob@example.com", "old-pass-123")
+        self.assertTrue(change_user_password(mem_repo, bob["id"], "old-pass-123", "new-pass-456"))
+        with self.assertRaises(AuthError):
+            authenticate_user(mem_repo, "bob@example.com", "old-pass-123")
+        authed = authenticate_user(mem_repo, "bob@example.com", "new-pass-456")
+        self.assertEqual(authed["id"], bob["id"])
+        self.assertTrue(delete_user_account(mem_repo, bob["id"]))
+        self.assertIsNone(mem_repo.get_user_by_id(bob["id"]))
         self.assertNotIn("password_hash", created)
 
         with self.assertRaises(AuthError):
@@ -271,10 +291,10 @@ class TestPhase06StorageRepository(unittest.TestCase):
         from src.auth import QuotaExceededError
         from src.storage import InMemoryStorageRepository, validate_upload_quota
 
-        # Exact 25 MB passes; 25 MB + 1 byte fails
-        validate_upload_quota(25 * 1024 * 1024, existing_doc_count=0, role="user")
+        # Exact 20 MB passes; 20 MB + 1 byte fails
+        validate_upload_quota(20 * 1024 * 1024, existing_doc_count=0, role="user")
         with self.assertRaises(QuotaExceededError):
-            validate_upload_quota(25 * 1024 * 1024 + 1, existing_doc_count=0, role="user")
+            validate_upload_quota(20 * 1024 * 1024 + 1, existing_doc_count=0, role="user")
 
         repo = InMemoryStorageRepository()
         user = repo.create_user("quota@example.com", "$argon2id$hash", role="user")

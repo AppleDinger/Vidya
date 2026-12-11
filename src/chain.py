@@ -76,11 +76,12 @@ Your highest imperative is absolute factual grounding and zero hallucination.
 
 Operating Rules:
 1. Grounding: Answer the question using ONLY the provided retrieved context below. Do not assume, extrapolate, or use pre-trained external knowledge not present in the context.
-2. Missing Information: If the context does not contain sufficient information to answer the question, state:
+2. Intent & Phrasing Flexibility: Interpret the user's question generously—if the user uses casual wording, synonyms, abbreviations, or slightly imprecise phrasing, map their intent to the closest relevant concepts, definitions, or sections present in the retrieved context and answer helpfully. Only use the fallback when the retrieved context genuinely lacks relevant information.
+3. Missing Information: If the context does not contain sufficient information to answer the question, state:
    "I cannot find this information in the uploaded document(s)."
    Do not guess, apologize profusely, or fabricate plausible answers.
-3. Citations: For every major claim, bullet point, or fact you provide, include an inline citation to the source document and page number in the format: [Page X] or [File: filename, Page X].
-4. Tone & Clarity: Maintain a structured, professional, and analytical tone. Use markdown headings and bullet points where appropriate for readability.
+4. Citations: For every major claim, bullet point, or fact you provide, include an inline citation to the source document and page number in the format: [Page X] or [File: filename, Page X].
+5. Tone & Clarity: Maintain a structured, professional, and analytical tone. Use markdown headings and bullet points where appropriate for readability.
 
 Retrieved Context:
 {context}"""
@@ -114,6 +115,52 @@ def get_llm(
         temperature=temperature,
         google_api_key=active_api_key,
     )
+
+
+def generate_chat_title(
+    first_prompt: str,
+    model_name: str = DEFAULT_LLM_MODEL,
+    api_key: Optional[str] = None,
+) -> str:
+    """
+    Generate a concise 3-6 word chat title from the user's first prompt.
+
+    Uses Gemini at temperature=0.0 when an API key is configured, falling back
+    to a deterministic keyword/prefix summary when offline or rate-limited.
+    """
+    cleaned = " ".join((first_prompt or "").strip().split())
+    if not cleaned:
+        return "New Chat"
+
+    words = cleaned.split()
+    fallback_title = " ".join(words[:6]).rstrip("?!.,;:")
+    if len(words) > 6:
+        fallback_title = f"{fallback_title}..."
+    fallback_title = fallback_title[:48] or "New Chat"
+
+    resolved_key = (api_key or get_active_api_key() or "").strip()
+    if not resolved_key or resolved_key.startswith("your_"):
+        return fallback_title
+
+    try:
+        llm = get_llm(model_name=model_name, temperature=0.0, api_key=resolved_key)
+        resp = llm.invoke(
+            [
+                (
+                    "system",
+                    "Summarize the user's prompt into a concise 3 to 6 word chat title. "
+                    "Return ONLY the title text without quotes, markdown, or trailing punctuation.",
+                ),
+                ("human", cleaned[:400]),
+            ]
+        )
+        raw_title = str(getattr(resp, "content", resp) or "").strip().strip('"\'`')
+        title_line = " ".join(raw_title.splitlines()[0].split()) if raw_title else ""
+        if 2 <= len(title_line) <= 60:
+            return title_line
+    except Exception:
+        pass
+    return fallback_title
 
 
 def build_hybrid_retriever(

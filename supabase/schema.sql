@@ -1,4 +1,4 @@
--- ==============================================================================
+/re-- ==============================================================================
 -- Vidya Phase 06: Multi-Chat, Auth & Supabase Postgres Relational Schema
 -- ==============================================================================
 -- Run in Supabase SQL Editor to provision multi-tenant tables, JSONB columns,

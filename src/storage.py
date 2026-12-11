@@ -153,6 +153,27 @@ class InMemoryStorageRepository(_BaseQuotaMixin):
         row = self._users.get(user_id)
         return deepcopy(row) if row else None
 
+    def update_user_password(self, user_id: str, new_password_hash: str) -> bool:
+        if user_id not in self._users:
+            return False
+        self._users[user_id]["password_hash"] = new_password_hash
+        return True
+
+    def delete_user(self, user_id: str) -> bool:
+        row = self._users.pop(user_id, None)
+        if not row:
+            return False
+        self._users_by_email.pop(row["email"], None)
+        chat_ids = [cid for cid, c in self._chats.items() if c["user_id"] == user_id]
+        for cid in chat_ids:
+            self.delete_chat(cid, user_id)
+        doc_ids = [did for did, d in self._documents.items() if d["user_id"] == user_id]
+        for did in doc_ids:
+            doc = self._documents.pop(did, None)
+            if doc:
+                self._storage_blobs.pop(doc["storage_path"], None)
+        return True
+
     def create_chat(self, user_id: str, title: str) -> dict[str, Any]:
         chat_id = str(uuid.uuid4())
         now = _utc_now_iso()
@@ -332,13 +353,20 @@ class InMemoryStorageRepository(_BaseQuotaMixin):
         for doc_id in list(document_ids):
             doc = self._documents.get(doc_id)
             if doc and doc["user_id"] == user_id and not doc.get("is_demo_seed", False):
-                self._blobs.pop(doc["storage_path"], None)
-                del self._documents[doc_id]
-                self._chat_documents = [
-                    link for link in self._chat_documents if link[1] != doc_id
-                ]
-                deleted.append(doc_id)
+                if self.delete_user_document(user_id, doc_id):
+                    deleted.append(doc_id)
         return deleted
+
+    def delete_user_document(self, user_id: str, document_id: str) -> bool:
+        doc = self._documents.get(document_id)
+        if not doc or doc["user_id"] != user_id:
+            return False
+        self._blobs.pop(doc["storage_path"], None)
+        del self._documents[document_id]
+        self._chat_documents = [
+            link for link in self._chat_documents if link[1] != document_id
+        ]
+        return True
 
 
 class StorageRepository(_BaseQuotaMixin):
@@ -372,6 +400,26 @@ class StorageRepository(_BaseQuotaMixin):
     def get_user_by_id(self, user_id: str) -> dict[str, Any] | None:
         resp = self.client.table("users").select("*").eq("id", user_id).limit(1).execute()
         return dict(resp.data[0]) if resp.data else None
+
+    def update_user_password(self, user_id: str, new_password_hash: str) -> bool:
+        resp = (
+            self.client.table("users")
+            .update({"password_hash": new_password_hash})
+            .eq("id", user_id)
+            .execute()
+        )
+        return bool(resp.data)
+
+    def delete_user(self, user_id: str) -> bool:
+        docs = self.list_user_documents(user_id)
+        paths = [d["storage_path"] for d in docs if d.get("storage_path")]
+        if paths:
+            try:
+                self.client.storage.from_(self.bucket).remove(paths)
+            except Exception:
+                pass
+        resp = self.client.table("users").delete().eq("id", user_id).execute()
+        return bool(resp.data)
 
     def create_chat(self, user_id: str, title: str) -> dict[str, Any]:
         resp = (
@@ -671,3 +719,23 @@ class StorageRepository(_BaseQuotaMixin):
             self.client.storage.from_(self.bucket).remove(storage_paths)
         self.client.table("documents").delete().eq("user_id", user_id).in_("id", target_ids).execute()
         return target_ids
+
+    def delete_user_document(self, user_id: str, document_id: str) -> bool:
+        resp = (
+            self.client.table("documents")
+            .select("id,storage_path")
+            .eq("id", document_id)
+            .eq("user_id", user_id)
+            .limit(1)
+            .execute()
+        )
+        if not resp.data:
+            return False
+        doc = dict(resp.data[0])
+        if doc.get("storage_path"):
+            try:
+                self.client.storage.from_(self.bucket).remove([doc["storage_path"]])
+            except Exception:
+                pass
+        self.client.table("documents").delete().eq("id", document_id).eq("user_id", user_id).execute()
+        return True

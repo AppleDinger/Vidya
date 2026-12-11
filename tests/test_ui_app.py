@@ -67,9 +67,13 @@ class TestUIApp(unittest.TestCase):
             "11px",
             "[VIDYA]",
             "temp=0.0",
-            'initial_sidebar_state="collapsed"',
-            "inchat_pdf_uploader",
+            'initial_sidebar_state="expanded"',
+            "inchat_pdf_uploader_",
             "is_ingesting",
+            "https://github.com/AppleDinger/Vidya",
+            "InputInstructions",
+            "vidya-topbar-anchor",
+            "show_sources_panel",
         ]
         for token in required_tokens:
             self.assertIn(token, app_source, f"Missing required UI token: {token}")
@@ -102,8 +106,14 @@ class TestUIApp(unittest.TestCase):
             self.assertTrue(enter_btns, "Expected Enter Workspace button on Homepage")
             enter_btns[0].click().run()
             self.assertFalse(at.exception)
+            self.assertEqual(at.session_state["active_view"], "auth")
+
+            guest_btns = [b for b in at.button if b.key == "btn_guest_demo"]
+            self.assertTrue(guest_btns, "Expected Continue as Guest (Demo) button on Auth page")
+            guest_btns[0].click().run()
+            self.assertFalse(at.exception)
             self.assertEqual(at.session_state["active_view"], "workspace")
-            self.assertEqual(len(at.chat_message), 0, "Enter Workspace should open a blank workspace")
+            self.assertEqual(len(at.chat_message), 0, "Auth -> Guest should enter a fresh blank chat")
             self.assertEqual(len(at.chat_input), 1, "Expected chat_input in Workspace view")
 
             all_metrics = "\n".join(f"{m.label}:{m.value}" for m in at.metric)
@@ -223,6 +233,17 @@ class TestUIApp(unittest.TestCase):
             at.run()
             self.assertFalse(at.exception)
 
+            # Sidebar is completely hidden on homepage (no sidebar auth or control panel)
+            self.assertEqual([b for b in at.button if b.key == "btn_toggle_control_panel"], [])
+            self.assertEqual([b for b in at.button if b.key == "btn_sb_signin"], [])
+
+            # Enter workspace via demo launch, then open Control Panel in sidebar
+            [b for b in at.button if b.key == "btn_launch_demo"][0].click().run()
+            self.assertFalse(at.exception)
+            cp_btns = [b for b in at.button if b.key == "btn_toggle_control_panel"]
+            self.assertTrue(cp_btns, "Expected Control Panel toggle button in workspace")
+            cp_btns[0].click().run()
+
             # Verify paired number_input -> slider sync & chunk_overlap clamping
             cs_num = [n for n in at.number_input if n.key == "param_chunk_size_num"]
             co_num = [n for n in at.number_input if n.key == "param_chunk_overlap_num"]
@@ -262,8 +283,12 @@ class TestUIApp(unittest.TestCase):
             at.run()
             self.assertFalse(at.exception)
 
-            enter_btns = [b for b in at.button if b.key == "btn_enter_workspace"]
-            enter_btns[0].click().run()
+            launch_btns = [b for b in at.button if b.key == "btn_launch_demo"]
+            launch_btns[0].click().run()
+
+            cp_btns = [b for b in at.button if b.key == "btn_toggle_control_panel"]
+            self.assertTrue(cp_btns, "Expected Control Panel toggle button")
+            cp_btns[0].click().run()
 
             reset_btns = [b for b in at.button if "Reset Chat & Knowledge Base" in b.label]
             self.assertTrue(reset_btns, "Expected Reset Chat & Knowledge Base button")
@@ -275,33 +300,49 @@ class TestUIApp(unittest.TestCase):
 
             all_markdown = "\n".join(m.value for m in at.markdown)
             self.assertIn("Knowledge Base Cleared", all_markdown)
+            self.assertNotIn("Partially_Hybrid_PQC_Auth_qa.jsonl", all_markdown)
+
+    def test_physical_page_index_and_auto_title_generation(self):
+        """Verify load_pdf ignores /PageLabels and generate_chat_title produces concise titles."""
+        from langchain_core.documents import Document
+        from src.chain import generate_chat_title
+        from src.ingestion import load_pdf
+
+        fake_pages = [
+            Document(page_content="Page A", metadata={"page": 240, "page_label": "241"}),
+            Document(page_content="Page B", metadata={"page": 241, "page_label": "242"}),
+        ]
+        with patch("src.ingestion.PyPDFLoader") as mock_loader_cls, patch("pathlib.Path.exists", return_value=True):
+            mock_loader_cls.return_value.load.return_value = fake_pages
+            loaded = load_pdf("dummy.pdf")
+
+        self.assertEqual([d.metadata["page"] for d in loaded], [1, 2])
+        self.assertNotIn("page_label", loaded[0].metadata)
+
+        with patch("src.chain.get_active_api_key", return_value=""):
+            title = generate_chat_title("How does ML-KEM hybrid handshake work in TLS 1.3?")
+        self.assertTrue(title.startswith("How does ML-KEM hybrid handshake"))
 
     def test_apptest_guest_demo_and_multichat_crud(self):
-        """AUTH-02 / CHAT-01: Guest Demo login, sidebar + New Chat, empty-doc short-circuit, switch & logout."""
+        """AUTH-02 / CHAT-01: Home -> Auth -> Guest Demo -> New Chat, switch, Account & Settings, logout."""
         with _offline_env_patch(), patch("src.config.GEMINI_API_KEY", ""):
             at = AppTest.from_file(str(PROJECT_ROOT / "app.py"), default_timeout=15)
             at.run()
             self.assertFalse(at.exception)
 
+            at.button(key="btn_enter_workspace").click().run()
+            self.assertEqual(at.session_state["active_view"], "auth")
+
             guest_btns = [b for b in at.button if b.key == "btn_guest_demo"]
-            self.assertTrue(guest_btns, "Expected Continue as Guest (Demo) button on Homepage")
+            self.assertTrue(guest_btns, "Expected Continue as Guest (Demo) button on Auth page")
             guest_btns[0].click().run()
             self.assertFalse(at.exception)
 
             self.assertEqual(at.session_state["active_view"], "workspace")
             self.assertEqual(at.session_state["current_user"]["role"], "guest")
-            self.assertTrue(at.session_state["active_doc_ids"], "Guest Demo should load seeded PQC document")
+            self.assertEqual(at.session_state["active_doc_ids"], [], "Fresh chat starts with blank sources")
             self.assertTrue(at.session_state["_session_jwt"])
-            seeded_chat_id = at.session_state["active_chat_id"]
-
-            # Create a second chat via sidebar + New Chat
-            new_chat_btns = [b for b in at.button if b.key == "btn_new_chat"]
-            self.assertTrue(new_chat_btns, "Expected + New Chat button in sidebar")
-            new_chat_btns[0].click().run()
-            self.assertFalse(at.exception)
-            second_chat_id = at.session_state["active_chat_id"]
-            self.assertNotEqual(second_chat_id, seeded_chat_id)
-            self.assertEqual(at.session_state["active_doc_ids"], [])
+            fresh_chat_id = at.session_state["active_chat_id"]
 
             # Empty active_doc_ids short-circuits chat_input to insufficient-context fallback
             at.chat_input[0].set_value("What is Kyber?").run()
@@ -311,67 +352,105 @@ class TestUIApp(unittest.TestCase):
                 "I cannot find this information in the uploaded document(s).",
             )
 
-            # Switch back to seeded chat
-            switch_btns = [b for b in at.button if b.key == f"btn_select_chat_{seeded_chat_id}"]
-            self.assertTrue(switch_btns)
-            switch_btns[0].click().run()
+            # Switch to pre-seeded PQC Research Demo chat
+            repo = at.session_state["_in_memory_repo"]
+            all_chats = repo.list_user_chats(at.session_state["current_user"]["id"])
+            seeded_chat = next(c for c in all_chats if c["id"] != fresh_chat_id)
+            at.button(key=f"btn_select_chat_{seeded_chat['id']}").click().run()
             self.assertFalse(at.exception)
-            self.assertEqual(at.session_state["active_chat_id"], seeded_chat_id)
+            self.assertEqual(at.session_state["active_chat_id"], seeded_chat["id"])
             self.assertTrue(at.session_state["active_doc_ids"])
 
-            # End Guest session
-            signout_btns = [b for b in at.button if b.key == "btn_sign_out"]
-            self.assertTrue(signout_btns)
-            signout_btns[0].click().run()
+            # Open Account & Settings page from Workspace topbar and toggle Dark Mode
+            at.button(key="btn_account_settings").click().run()
+            self.assertEqual(at.session_state["active_view"], "account")
+            at.toggle(key="toggle_dark_mode").set_value(True).run()
+            self.assertEqual(at.session_state["ui_theme"], "dark")
+
+            # Sign out from Account page
+            at.button(key="btn_account_sign_out").click().run()
             self.assertFalse(at.exception)
             self.assertIsNone(at.session_state["current_user"])
             self.assertIsNone(at.session_state["_session_jwt"])
+            self.assertEqual(at.session_state["active_view"], "home")
+
+    def test_apptest_email_not_found_signup_instead_and_pdf_removal(self):
+        """Auth Sign-In unknown email -> Sign Up Instead pre-fills email; Account Remove PDF works."""
+        with _offline_env_patch(), patch("src.config.GEMINI_API_KEY", ""):
+            at = AppTest.from_file(str(PROJECT_ROOT / "app.py"), default_timeout=15)
+            at.run()
+            at.button(key="btn_enter_workspace").click().run()
+            self.assertEqual(at.session_state["active_view"], "auth")
+
+            # Unknown email sign-in should offer Sign Up Instead (no Load Baseline Example / Technical Error Details)
+            at.text_input(key="auth_signin_email").set_value("newuser@example.com").run()
+            at.text_input(key="auth_signin_password").set_value("secret123").run()
+            at.button(key="btn_auth_signin").click().run()
+            self.assertFalse(at.exception)
+
+            all_markdown = "\n".join(m.value for m in at.markdown)
+            self.assertNotIn("Technical Error Details", all_markdown)
+            signup_instead = [b for b in at.button if b.key == "btn_signup_instead"]
+            self.assertTrue(signup_instead, "Expected Sign Up Instead button for unknown email")
+            signup_instead[0].click().run()
+
+            self.assertEqual(at.session_state["auth_tab_mode"], "Sign Up")
+            self.assertEqual(at.session_state["auth_signup_email"], "newuser@example.com")
+
+            # Create account and verify Sources panel is open by default
+            at.text_input(key="auth_signup_password").set_value("secret123").run()
+            at.button(key="btn_auth_signup").click().run()
+            self.assertEqual(at.session_state["active_view"], "workspace")
+            self.assertTrue(at.session_state["show_sources_panel"])
+
+            # Seed a user PDF and remove it via Account & Settings
+            repo = at.session_state["_in_memory_repo"]
+            uid = at.session_state["current_user"]["id"]
+            doc = repo.upload_pdf_document(uid, "removable.pdf", b"%PDF-1.4 test", role="user", page_count=1, chunk_count=1)
+            at.button(key="btn_account_settings").click().run()
+            remove_btns = [b for b in at.button if b.key == f"btn_remove_pdf_{doc['id']}"]
+            self.assertTrue(remove_btns, "Expected Remove PDF button in Account Settings")
+            remove_btns[0].click().run()
+            self.assertEqual(repo.list_user_documents(uid), [])
 
     def test_apptest_cross_chat_sources_attach_and_five_doc_cap(self):
-        """CHAT-02: + Sources attaches existing library PDFs across chats and enforces 5-PDF/chat cap."""
+        """CHAT-02: PDF Library UI removed; new chats start blank and SHA-256 dedup + 5-PDF cap hold."""
+        from src.auth import QuotaExceededError
+
         with _offline_env_patch(), patch("src.config.GEMINI_API_KEY", ""):
             at = AppTest.from_file(str(PROJECT_ROOT / "app.py"), default_timeout=15)
             at.run()
 
-            guest_btns = [b for b in at.button if b.key == "btn_guest_demo"]
-            guest_btns[0].click().run()
+            at.button(key="btn_enter_workspace").click().run()
+            at.button(key="btn_guest_demo").click().run()
             self.assertFalse(at.exception)
 
+            # PDF Library attach/detach buttons must not appear in UI
+            self.assertEqual([b for b in at.button if b.key and b.key.startswith("btn_attach_doc_")], [])
+
             user_id = at.session_state["current_user"]["id"]
+            chat_id = at.session_state["active_chat_id"]
             repo = at.session_state["_in_memory_repo"]
 
-            # Seed 6 distinct library documents directly in repo (simulating user's library)
-            extra_doc_ids = []
-            for idx in range(6):
+            # Identical PDF bytes deduplicate silently by SHA-256
+            doc1 = repo.upload_pdf_document(user_id=user_id, file_name="dup.pdf", pdf_bytes=b"%PDF-1.4 same", role="user")
+            doc1_dup = repo.upload_pdf_document(user_id=user_id, file_name="dup_copy.pdf", pdf_bytes=b"%PDF-1.4 same", role="user")
+            self.assertTrue(doc1_dup["deduplicated"])
+            self.assertEqual(doc1["id"], doc1_dup["id"])
+
+            # Attaching 5 docs succeeds; 6th raises QuotaExceededError
+            for idx in range(5):
                 row = repo.upload_pdf_document(
                     user_id=user_id,
                     file_name=f"paper_{idx}.pdf",
                     pdf_bytes=f"%PDF-1.4 sample-{idx}".encode("utf-8"),
                     role="user",
-                    page_count=2,
-                    chunk_count=3,
                 )
-                extra_doc_ids.append(row["id"])
+                repo.attach_document_to_chat(chat_id, row["id"], user_id)
 
-            # Create a fresh chat and attach 5 documents via + Sources Attach buttons
-            new_chat_btns = [b for b in at.button if b.key == "btn_new_chat"]
-            new_chat_btns[0].click().run()
-            self.assertFalse(at.exception)
-
-            for doc_id in extra_doc_ids[:5]:
-                attach_btns = [b for b in at.button if b.key == f"btn_attach_doc_{doc_id}"]
-                self.assertTrue(attach_btns, f"Expected Attach button for {doc_id}")
-                attach_btns[0].click().run()
-                self.assertFalse(at.exception)
-
-            self.assertEqual(len(at.session_state["active_doc_ids"]), 5)
-
-            # Attempting to attach a 6th PDF should be rejected and keep count at 5
-            sixth_btns = [b for b in at.button if b.key == f"btn_attach_doc_{extra_doc_ids[5]}"]
-            self.assertTrue(sixth_btns)
-            sixth_btns[0].click().run()
-            self.assertFalse(at.exception)
-            self.assertEqual(len(at.session_state["active_doc_ids"]), 5)
+            sixth = repo.upload_pdf_document(user_id=user_id, file_name="paper_6.pdf", pdf_bytes=b"%PDF-1.4 sample-6", role="user")
+            with self.assertRaises(QuotaExceededError):
+                repo.attach_document_to_chat(chat_id, sixth["id"], user_id)
 
 
 if __name__ == "__main__":

@@ -36,6 +36,10 @@ class AuthError(ValueError):
     """Raised when authentication, registration, or token validation fails."""
 
 
+class EmailNotFoundError(AuthError):
+    """Raised when sign-in is attempted for an unregistered email address."""
+
+
 class QuotaExceededError(ValueError):
     """Raised when an upload or attachment exceeds user, guest, or chat quotas."""
 
@@ -184,10 +188,12 @@ def authenticate_user(repo: Any, email: str, password: str) -> dict[str, Any]:
     """Authenticate an existing user by email and Argon2id password verification."""
     normalized_email = (email or "").strip().lower()
     if not normalized_email or not password:
-        raise AuthError("Invalid email or password.")
+        raise AuthError("Please enter both email and password.")
     user = repo.get_user_by_email(normalized_email)
-    if not user or not verify_password(user.get("password_hash", ""), password):
-        raise AuthError("Invalid email or password.")
+    if not user:
+        raise EmailNotFoundError("Email not found.")
+    if not verify_password(user.get("password_hash", ""), password):
+        raise AuthError("Incorrect password.")
     return _sanitize_user(user)
 
 
@@ -242,3 +248,36 @@ def logout_guest_session(
     if deleted_ids and vector_delete_fn is not None:
         vector_delete_fn(deleted_ids)
     return len(deleted_ids)
+
+
+def change_user_password(
+    repo: Any,
+    user_id: str,
+    current_password: str,
+    new_password: str,
+) -> bool:
+    """Verify current Argon2id password and update to new Argon2id hash."""
+    user = repo.get_user_by_id(user_id)
+    if not user:
+        raise AuthError("User account not found.")
+    if user.get("role") == "guest":
+        raise AuthError("Guest Demo accounts cannot change passwords.")
+    if not verify_password(user.get("password_hash", ""), current_password):
+        raise AuthError("Current password is incorrect.")
+    if not new_password or len(new_password) < 6:
+        raise AuthError("New password must be at least 6 characters.")
+    new_hash = hash_password(new_password)
+    return bool(repo.update_user_password(user_id, new_hash))
+
+
+def delete_user_account(
+    repo: Any,
+    user_id: str,
+    vector_delete_fn: Callable[[list[str]], Any] | None = None,
+) -> bool:
+    """Delete user account, owned documents/chats, and associated vector chunks."""
+    docs = repo.list_user_documents(user_id) if hasattr(repo, "list_user_documents") else []
+    doc_ids = [d["id"] for d in docs if d.get("id")]
+    if doc_ids and vector_delete_fn is not None:
+        vector_delete_fn(doc_ids)
+    return bool(repo.delete_user(user_id))

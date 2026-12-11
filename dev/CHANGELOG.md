@@ -8,22 +8,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
-## [0.6.0] — 2026-12-11 (Phase 6: Multi-Chat, Auth & Supabase/Qdrant Storage)
+## [0.6.0] — 2026-12-12 (Phase 6: Multi-Chat, Auth & Supabase/Qdrant Storage)
 *(Requirements `AUTH-01`, `AUTH-02`, `STOR-01`, `STOR-02`, `CHAT-01`, `CHAT-02`, `VEC-01`, `VEC-02`)*
 
 ### Added
-- **Custom Auth & Guest/Demo Workflow (`src/auth.py`)**: Implemented Argon2id password hashing (`argon2-cffi`), `HS256` JWT signing/verification (`PyJWT`), `HttpOnly; SameSite=Lax` cookie header builders and `st.context.cookies` reader (`read_session_token_from_cookies`), and one-click Guest/Demo login (`login_guest_demo`) with exact-byte `5 MB / 1 temp PDF` quota enforcement and temp-only logout cleanup (`logout_guest_session`) preserving `is_demo_seed=True` documents.
-- **Supabase Postgres & Private Storage Repository (`supabase/schema.sql`, `src/storage.py`)**: Created 5-table DDL (`users`, `chats`, `documents`, `chat_documents`, `messages` with `UNIQUE(user_id, file_hash)`, `PRIMARY KEY(chat_id, document_id)`, and JSONB `citations_json`/`graph_payload` columns) and `StorageRepository` + `InMemoryStorageRepository` with SHA-256 deduplication, `{user_id}/{file_hash}.pdf` private bucket storage, and exact-byte `25 MB / 20 PDFs per user / 5 PDFs per chat` quotas.
-- **Scoped Qdrant Ingestion & Hybrid Retrieval (`src/ingestion.py`, `src/chain.py`)**: Added `get_qdrant_client`, `ensure_qdrant_payload_indexes` (`KEYWORD` indexes on `metadata.user_id` and `metadata.document_id`), `ensure_qdrant_collection`, `upsert_document_chunks_qdrant`, `delete_document_chunks_qdrant`, `build_qdrant_scope_filter`, `scroll_scoped_qdrant_documents`, `build_scoped_qdrant_retriever`, and `retrieve_scoped_qdrant_chunks` enforcing mandatory `must` filters on both dense (`QdrantVectorStore`) and sparse (`BM25Retriever` via `client.scroll`) paths, empty `document_ids` (`[]`) short-circuiting, and deterministic `chunk_index` tie-breaking while preserving ChromaDB exports for `src/mcp_server.py` and `src/eval_scoring.py`.
-- **Multi-Chat UI & Cross-Chat `+ Sources` (`app.py`)**: Wired Guest Demo & Sign-In/Sign-Up entry, sidebar multi-chat CRUD (`+ New Chat`, switcher, rename, delete), `+ Sources` PDF library attachment/reuse (`<= 5` PDFs/chat) + quota-validated upload, and `save_message` persistence with `citations_json`.
-- **Offline Verification & CI (`tests/test_auth_storage.py`, `tests/test_qdrant_multichat.py`, `tests/test_ui_app.py`, `.github/workflows/eval_ci.yml`)**: Added 13 auth/storage tests, 6 in-memory Qdrant multi-chat isolation tests, and 2 new `AppTest` UI tests (10 total in `test_ui_app.py`), wired into `offline-validation` CI.
+- **Custom Auth & Guest/Demo Workflow (`src/auth.py`)**: Implemented Argon2id password hashing (`argon2-cffi`), `HS256` JWT signing/verification (`PyJWT`), `HttpOnly; SameSite=Lax` cookie header builders and `st.context.cookies` reader (`read_session_token_from_cookies`), `EmailNotFoundError` distinction for Sign-In → `"Sign Up Instead →"` email pre-fill, `change_user_password` / `delete_user_account`, and one-click Guest/Demo login (`login_guest_demo`) with exact-byte `5 MB / 1 temp PDF` quota enforcement and temp-only logout cleanup (`logout_guest_session`) preserving `is_demo_seed=True` documents.
+- **Supabase Postgres & Private Storage Repository (`supabase/schema.sql`, `src/storage.py`)**: Created 5-table DDL (`users`, `chats`, `documents`, `chat_documents`, `messages` with `UNIQUE(user_id, file_hash)`, `PRIMARY KEY(chat_id, document_id)`, and JSONB `citations_json`/`graph_payload` columns) and `StorageRepository` + `InMemoryStorageRepository` with SHA-256 deduplication, `{user_id}/{file_hash}.pdf` private bucket storage, `delete_user_document`, `update_user_password`, `delete_user`, and exact-byte `25 MB / 20 PDFs per user / 5 PDFs per chat` quotas.
+- **Scoped Qdrant Ingestion & Hybrid Retrieval (`src/ingestion.py`, `src/chain.py`)**: Added `get_qdrant_client`, `ensure_qdrant_payload_indexes` (`KEYWORD` indexes on `metadata.user_id` and `metadata.document_id`), `ensure_qdrant_collection`, `upsert_document_chunks_qdrant` (batched 32-chunk upserts), `delete_document_chunks_qdrant`, `build_qdrant_scope_filter`, `scroll_scoped_qdrant_documents`, `build_scoped_qdrant_retriever`, and `retrieve_scoped_qdrant_chunks` enforcing mandatory `must` filters on both dense (`QdrantVectorStore`) and sparse (`BM25Retriever` via `client.scroll`) paths, empty `document_ids` (`[]`) short-circuiting, and deterministic `chunk_index` tie-breaking while preserving ChromaDB exports for `src/mcp_server.py` and `src/eval_scoring.py`. Extended `_ResilientGoogleEmbeddings` to retry both `embed_query` and `embed_documents` on transient `429`/`500`/`503`/network errors.
+- **NotebookLM 3-Pane Multi-Chat UI (`app.py`)**: Wired Guest Demo & Sign-In/Sign-Up entry, sidebar multi-chat CRUD (`+ New Chat`, switcher, rename, delete) hidden cleanly on the homepage (`active_view == "home"`), sticky workspace topbar (`← Home`, `Active KB`, `Eval Metrics`, `Account`), right collapsible interactive `Sources` panel (`Sources ▾`/`▸` toggle, per-source `×` detach button, quota display, multi-PDF upload with full failed-ingestion rollback across Qdrant/ChromaDB), `Account & Settings` (`Manage Uploaded PDFs`, password change, account deletion), and `save_message` persistence with `citations_json`.
+- **Offline Verification & CI (`tests/test_auth_storage.py`, `tests/test_qdrant_multichat.py`, `tests/test_ui_app.py`, `.github/workflows/eval_ci.yml`)**: Added 13 auth/storage tests, 6 in-memory Qdrant multi-chat isolation tests, and 12 `AppTest`/unit UI tests (31/31 `unittest` tests + `test_sanity.py`, `test_eval_dataset.py`, `test_eval_scoring.py`, `test_eval_benchmark.py` passing), wired into `offline-validation` CI.
 
 ---
 
 ## [Unreleased] — v0.5.0 (Phases 2–5: RAGAS Automated Evaluation Pipeline & Editorial UI)
 
-### Phase 5: UI and UX Overhaul (`PAUSED / ON HOLD`) — 2026-12-11
-*(Requirements `UI-01`–`UI-07`; paused at `.planning/phases/05-ui-and-ux-overhaul/HANDOFF.md` to prioritize Phase 6 `v0.6.0`)*
+### Phase 5: UI and UX Overhaul (`RESUMING`) — 2026-12-11
+*(Requirements `UI-01`–`UI-07`; resuming after Phase 6 `v0.6.0` approval for final verification, validation & security)*
 
 #### Added
 - **Light Mode Default Theme (`.streamlit/config.toml`)**: Configured Archival Slate & Cobalt Light Mode defaults (`base="light"`, `primaryColor="#1D4ED8"`, `backgroundColor="#F9FAFB"`, `secondaryBackgroundColor="#F3F4F6"`, `textColor="#111827"`).
@@ -73,8 +73,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Baseline PQC Evaluation Dataset (`data/eval_datasets/`)**: Generated and committed `Partially_Hybrid_PQC_Auth_qa.jsonl` and `.meta.json` (12 validated samples with 1-indexed page/chunk lineage).
 - **Phase 2 Governance & Verification (`.planning/phases/02-synthetic-qa-dataset-generation/`)**: Completed verification (`02-VERIFICATION.md`), UAT (`02-UAT.md`), security audit (`02-SECURITY.md`), and Nyquist validation (`02-VALIDATION.md`).
 
-### Planned (Upcoming in `v0.6.0`+)
-- **`v0.6.0` (Phase 6) — Multi-Chat, Auth & Supabase/Qdrant Storage (`AUTH-01`–`VEC-02`)**: Custom Argon2id + `HttpOnly` JWT auth & Guest/Demo access, private Supabase Storage PDF bucket with SHA-256 deduplication, Supabase Postgres multi-chat schema (`users`, `chats`, `documents`, `messages`, `chat_documents`), sidebar multi-chat CRUD, and mandatory `user_id` + `document_id`-scoped Qdrant retrieval.
+### Planned (Upcoming in `v0.7.0`+)
 - **`v0.7.0` (Phase 7) — Deployment & Production Infra (`DEPLOY-01`, `DEPLOY-02`)**: Streamlit Community Cloud deployment with encrypted secrets, `Dockerfile`, and `docker-compose.yml` (shifted from `v0.6.0`).
 - **`v0.8.0` (Phase 8) — Portfolio Demonstration Asset (`PORT-01`, `PORT-02`)**: Recorded interactive walkthrough and recruiter showcase (shifted from `v0.7.0`).
 

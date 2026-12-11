@@ -32,3 +32,6 @@ Thumbs.db
 
 .agents/
 .planning/
+
+# temporary development files
+temp

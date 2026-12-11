@@ -1,0 +1,244 @@
+"""
+Authentication & Session Management Module for Vidya (Phase 06).
+
+Implements Argon2id password hashing, HS256 JWT issuance/verification,
+HttpOnly cookie header formatting/reading, and Guest/Demo account workflows.
+Never logs raw passwords or JWT tokens and never reads/writes st.query_params.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping
+from datetime import datetime, timedelta, timezone
+from http.cookies import SimpleCookie
+import os
+from typing import Any
+
+from argon2 import PasswordHasher
+from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatchError
+import jwt
+
+from src.config import (
+    AUTH_COOKIE_NAME,
+    AUTH_COOKIE_SECURE,
+    DEMO_GUEST_EMAIL,
+    DEMO_SEED_PDF_PATH,
+    GUEST_MAX_PDF_SIZE_BYTES,
+    GUEST_MAX_PDF_SIZE_MB,
+    GUEST_MAX_TEMP_DOCS,
+    JWT_ALGORITHM,
+    JWT_SECRET_KEY,
+    JWT_TTL_HOURS,
+)
+
+
+class AuthError(ValueError):
+    """Raised when authentication, registration, or token validation fails."""
+
+
+class QuotaExceededError(ValueError):
+    """Raised when an upload or attachment exceeds user, guest, or chat quotas."""
+
+
+_PASSWORD_HASHER = PasswordHasher()
+
+
+def _sanitize_user(user: dict[str, Any]) -> dict[str, Any]:
+    """Strip sensitive credential hashes before returning user records to callers."""
+    return {k: v for k, v in user.items() if k != "password_hash"}
+
+
+def hash_password(password: str) -> str:
+    """Hash a plaintext password using Argon2id."""
+    if not isinstance(password, str) or not password:
+        raise AuthError("Password must not be empty.")
+    return _PASSWORD_HASHER.hash(password)
+
+
+def verify_password(password_hash: str, password: str) -> bool:
+    """Verify a plaintext password against an Argon2id PHC hash string."""
+    if not password_hash or not password:
+        return False
+    try:
+        return bool(_PASSWORD_HASHER.verify(password_hash, password))
+    except (VerifyMismatchError, InvalidHashError, VerificationError):
+        return False
+
+
+def _resolve_jwt_secret(secret: str | None = None) -> str:
+    candidate = (secret if secret is not None else (os.getenv("JWT_SECRET_KEY") or JWT_SECRET_KEY)).strip()
+    if not candidate or candidate.startswith("your_"):
+        raise AuthError("JWT_SECRET_KEY is not configured.")
+    return candidate
+
+
+def create_access_token(
+    user_id: str,
+    email: str,
+    role: str = "user",
+    secret: str | None = None,
+    ttl_hours: int | None = None,
+) -> str:
+    """Create a signed HS256 JWT containing user_id, email, and role."""
+    signing_secret = _resolve_jwt_secret(secret)
+    effective_ttl = ttl_hours if ttl_hours is not None else JWT_TTL_HOURS
+    now = datetime.now(timezone.utc)
+    payload = {
+        "sub": str(user_id),
+        "user_id": str(user_id),
+        "email": email,
+        "role": role,
+        "iat": now,
+        "exp": now + timedelta(hours=effective_ttl),
+    }
+    token = jwt.encode(payload, signing_secret, algorithm=JWT_ALGORITHM)
+    return token if isinstance(token, str) else token.decode("utf-8")
+
+
+def decode_access_token(token: str, secret: str | None = None) -> dict[str, Any] | None:
+    """Verify and decode an HS256 JWT. Returns None if expired, tampered, or invalid."""
+    if not token or not isinstance(token, str):
+        return None
+    try:
+        signing_secret = _resolve_jwt_secret(secret)
+        payload = jwt.decode(token, signing_secret, algorithms=[JWT_ALGORITHM])
+        return dict(payload)
+    except (AuthError, jwt.ExpiredSignatureError, jwt.InvalidTokenError):
+        return None
+
+
+def build_session_cookie_header(
+    token: str,
+    max_age_seconds: int | None = None,
+    secure: bool | None = None,
+) -> str:
+    """Format an HttpOnly, SameSite=Lax Set-Cookie value for vidya_session."""
+    cookie = SimpleCookie()
+    cookie[AUTH_COOKIE_NAME] = token
+    morsel = cookie[AUTH_COOKIE_NAME]
+    morsel["httponly"] = True
+    morsel["path"] = "/"
+    morsel["samesite"] = "Lax"
+    morsel["max-age"] = max_age_seconds if max_age_seconds is not None else JWT_TTL_HOURS * 3600
+    use_secure = AUTH_COOKIE_SECURE if secure is None else secure
+    if use_secure:
+        morsel["secure"] = True
+    return morsel.OutputString()
+
+
+def build_logout_cookie_header(secure: bool | None = None) -> str:
+    """Format an expired HttpOnly Set-Cookie value to clear vidya_session."""
+    cookie = SimpleCookie()
+    cookie[AUTH_COOKIE_NAME] = ""
+    morsel = cookie[AUTH_COOKIE_NAME]
+    morsel["httponly"] = True
+    morsel["path"] = "/"
+    morsel["samesite"] = "Lax"
+    morsel["max-age"] = 0
+    morsel["expires"] = "Thu, 01 Jan 1970 00:00:00 GMT"
+    use_secure = AUTH_COOKIE_SECURE if secure is None else secure
+    if use_secure:
+        morsel["secure"] = True
+    return morsel.OutputString()
+
+
+def read_session_token_from_cookies(cookies: Mapping[str, str] | None) -> str | None:
+    """Read the session JWT from an incoming cookie mapping (e.g. st.context.cookies)."""
+    if not cookies:
+        return None
+    raw = cookies.get(AUTH_COOKIE_NAME)
+    if not isinstance(raw, str):
+        return None
+    cleaned = raw.strip()
+    return cleaned or None
+
+
+def validate_guest_upload_quota(size_bytes: int, current_temp_count: int) -> None:
+    """Enforce exact-byte 5 MB and 1 temporary PDF limits for Guest/Demo sessions."""
+    if size_bytes <= 0:
+        raise QuotaExceededError("Uploaded PDF must not be empty.")
+    if size_bytes > GUEST_MAX_PDF_SIZE_BYTES:
+        raise QuotaExceededError(
+            f"Guest uploads are limited to {GUEST_MAX_PDF_SIZE_MB} MB "
+            f"({GUEST_MAX_PDF_SIZE_BYTES} bytes) per PDF."
+        )
+    if current_temp_count >= GUEST_MAX_TEMP_DOCS:
+        raise QuotaExceededError(
+            f"Guest accounts are limited to {GUEST_MAX_TEMP_DOCS} temporary PDF per session."
+        )
+
+
+def register_user(repo: Any, email: str, password: str) -> dict[str, Any]:
+    """Register a new user with an Argon2id password hash."""
+    normalized_email = (email or "").strip().lower()
+    if not normalized_email or "@" not in normalized_email:
+        raise AuthError("Please provide a valid email address.")
+    if repo.get_user_by_email(normalized_email):
+        raise AuthError("An account with this email already exists.")
+    pw_hash = hash_password(password)
+    created = repo.create_user(email=normalized_email, password_hash=pw_hash, role="user")
+    return _sanitize_user(created)
+
+
+def authenticate_user(repo: Any, email: str, password: str) -> dict[str, Any]:
+    """Authenticate an existing user by email and Argon2id password verification."""
+    normalized_email = (email or "").strip().lower()
+    if not normalized_email or not password:
+        raise AuthError("Invalid email or password.")
+    user = repo.get_user_by_email(normalized_email)
+    if not user or not verify_password(user.get("password_hash", ""), password):
+        raise AuthError("Invalid email or password.")
+    return _sanitize_user(user)
+
+
+def login_guest_demo(repo: Any) -> dict[str, Any]:
+    """Sign into the pre-seeded Guest/Demo account (role='guest')."""
+    guest_email = DEMO_GUEST_EMAIL.strip().lower()
+    user = repo.get_user_by_email(guest_email)
+    if not user:
+        pw_hash = hash_password("guest-demo-session-only")
+        user = repo.create_user(email=guest_email, password_hash=pw_hash, role="guest")
+
+    user_id = user["id"]
+    existing_docs = repo.list_user_documents(user_id)
+    seed_doc = next((d for d in existing_docs if d.get("is_demo_seed")), None)
+    if seed_doc is None and hasattr(repo, "upload_pdf_document"):
+        seed_bytes = (
+            DEMO_SEED_PDF_PATH.read_bytes()
+            if DEMO_SEED_PDF_PATH.exists()
+            else b"%PDF-1.4\n% Partially Hybrid PQC Auth Demo Seed\n"
+        )
+        seed_doc = repo.upload_pdf_document(
+            user_id=user_id,
+            file_name="Partially_Hybrid_PQC_Auth.pdf",
+            pdf_bytes=seed_bytes,
+            role="guest",
+            is_demo_seed=True,
+        )
+
+    existing_chats = repo.list_user_chats(user_id)
+    if not existing_chats:
+        starter_chat = repo.create_chat(user_id=user_id, title="PQC Research Demo")
+        if seed_doc is not None:
+            repo.attach_document_to_chat(
+                chat_id=starter_chat["id"],
+                document_id=seed_doc["id"],
+                user_id=user_id,
+            )
+
+    return _sanitize_user(user)
+
+
+def logout_guest_session(
+    repo: Any,
+    user_id: str,
+    temp_doc_ids: list[str],
+    vector_delete_fn: Callable[[list[str]], Any] | None = None,
+) -> int:
+    """Purge only session-scoped temporary Guest uploads, preserving seeded demo PDFs."""
+    if not temp_doc_ids:
+        return 0
+    deleted_ids = repo.delete_temporary_documents(user_id=user_id, document_ids=temp_doc_ids)
+    if deleted_ids and vector_delete_fn is not None:
+        vector_delete_fn(deleted_ids)
+    return len(deleted_ids)

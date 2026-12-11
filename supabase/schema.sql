@@ -1,0 +1,70 @@
+-- ==============================================================================
+-- Vidya Phase 06: Multi-Chat, Auth & Supabase Postgres Relational Schema
+-- ==============================================================================
+-- Run in Supabase SQL Editor to provision multi-tenant tables, JSONB columns,
+-- unique constraints, and cascade deletes.
+
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+-- 1. Users (Custom Argon2id + HttpOnly JWT Auth & Guest/Demo Role)
+CREATE TABLE IF NOT EXISTS users (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    email text UNIQUE NOT NULL,
+    password_hash text NOT NULL,
+    role text NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'guest')),
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+
+-- 2. Chats (Per-user conversation threads)
+CREATE TABLE IF NOT EXISTS chats (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    title text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+-- 3. Documents (Private Supabase Storage metadata + SHA-256 deduplication)
+CREATE TABLE IF NOT EXISTS documents (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    file_name text NOT NULL,
+    file_hash text NOT NULL,
+    storage_path text NOT NULL,
+    size_bytes bigint NOT NULL,
+    page_count integer NOT NULL DEFAULT 0,
+    chunk_count integer NOT NULL DEFAULT 0,
+    embedding_model text NOT NULL,
+    is_demo_seed boolean NOT NULL DEFAULT false,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (user_id, file_hash)
+);
+
+-- 4. Chat Documents (Many-to-many join between chats and documents)
+CREATE TABLE IF NOT EXISTS chat_documents (
+    chat_id uuid NOT NULL REFERENCES chats(id) ON DELETE CASCADE,
+    document_id uuid NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+    attached_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (chat_id, document_id)
+);
+
+-- 5. Messages (Chat turns with structured citations and graph payloads)
+CREATE TABLE IF NOT EXISTS messages (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    chat_id uuid NOT NULL REFERENCES chats(id) ON DELETE CASCADE,
+    role text NOT NULL CHECK (role IN ('user', 'assistant')),
+    content text NOT NULL,
+    citations_json jsonb NOT NULL DEFAULT '[]'::jsonb,
+    graph_payload jsonb NOT NULL DEFAULT '{}'::jsonb,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+
+-- Performance Indexes
+CREATE INDEX IF NOT EXISTS idx_chats_user_updated
+    ON chats (user_id, updated_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_documents_user
+    ON documents (user_id);
+
+CREATE INDEX IF NOT EXISTS idx_messages_chat_created
+    ON messages (chat_id, created_at ASC);

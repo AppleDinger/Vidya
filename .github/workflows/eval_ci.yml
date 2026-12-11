@@ -47,6 +47,9 @@ jobs:
           python tests/test_eval_dataset.py
           python tests/test_eval_scoring.py
           python tests/test_eval_benchmark.py
+          python tests/test_auth_storage.py
+          python tests/test_qdrant_multichat.py
+          python tests/test_ui_app.py
 
       - name: Run baseline threshold benchmark
         run: |

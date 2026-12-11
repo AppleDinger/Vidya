@@ -8,6 +8,7 @@ embedding generation with Google Gemini text-embedding-004, and persistent Chrom
 import os
 import shutil
 import time
+import uuid
 from pathlib import Path
 from typing import List, Optional
 
@@ -16,6 +17,8 @@ from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
 from langchain_chroma import Chroma
+from qdrant_client import QdrantClient, models
+from langchain_qdrant import QdrantVectorStore
 
 from src.config import (
     AVAILABLE_EMBEDDING_MODELS,
@@ -23,7 +26,11 @@ from src.config import (
     DEFAULT_CHUNK_OVERLAP,
     DEFAULT_EMBEDDING_MODEL,
     CHROMA_DIR,
+    QDRANT_API_KEY,
+    QDRANT_COLLECTION_NAME,
+    QDRANT_URL,
     get_active_api_key,
+    is_qdrant_configured,
 )
 
 
@@ -322,3 +329,138 @@ def clear_vectorstore(persist_directory: str | Path = CHROMA_DIR) -> None:
             for col in client.list_collections():
                 client.delete_collection(col.name)
     dir_path.mkdir(parents=True, exist_ok=True)
+
+
+# ==============================================================================
+# Phase 06: Scoped Qdrant Ingestion & Payload Indexing (VEC-01)
+# ==============================================================================
+
+
+def get_qdrant_client(
+    url: Optional[str] = None,
+    api_key: Optional[str] = None,
+) -> QdrantClient:
+    """Initialize a QdrantClient gated by is_qdrant_configured()."""
+    if not url and not api_key and not is_qdrant_configured():
+        raise ValueError("QDRANT_URL and QDRANT_API_KEY must be configured in .env")
+    resolved_url = (url or os.getenv("QDRANT_URL") or QDRANT_URL).strip()
+    resolved_key = (api_key or os.getenv("QDRANT_API_KEY") or QDRANT_API_KEY).strip()
+    if not resolved_url or not resolved_key:
+        raise ValueError("QDRANT_URL and QDRANT_API_KEY must be non-empty.")
+    return QdrantClient(url=resolved_url, api_key=resolved_key)
+
+
+def ensure_qdrant_payload_indexes(
+    client: QdrantClient,
+    collection_name: str = QDRANT_COLLECTION_NAME,
+) -> None:
+    """Create KEYWORD payload indexes on metadata.user_id and metadata.document_id."""
+    for field_name in ("metadata.user_id", "metadata.document_id"):
+        client.create_payload_index(
+            collection_name=collection_name,
+            field_name=field_name,
+            field_schema=models.PayloadSchemaType.KEYWORD,
+        )
+
+
+def ensure_qdrant_collection(
+    client: QdrantClient,
+    collection_name: str = QDRANT_COLLECTION_NAME,
+    vector_size: int = 3072,
+) -> None:
+    """Create the Qdrant collection if absent and ensure KEYWORD payload indexes."""
+    if not client.collection_exists(collection_name):
+        client.create_collection(
+            collection_name=collection_name,
+            vectors_config=models.VectorParams(
+                size=vector_size,
+                distance=models.Distance.COSINE,
+            ),
+        )
+    ensure_qdrant_payload_indexes(client, collection_name=collection_name)
+
+
+def upsert_document_chunks_qdrant(
+    client: QdrantClient,
+    chunks: List[Document],
+    embeddings,
+    user_id: str,
+    document_id: str,
+    collection_name: str = QDRANT_COLLECTION_NAME,
+    vector_size: Optional[int] = None,
+    file_name: Optional[str] = None,
+) -> int:
+    """Stamp tenant/document metadata on chunks and upsert into Qdrant."""
+    clean_user = (user_id or "").strip()
+    clean_doc = (document_id or "").strip()
+    if not clean_user or not clean_doc:
+        raise ValueError("Both user_id and document_id are required for Qdrant upsert.")
+    if not chunks:
+        return 0
+
+    resolved_size = vector_size
+    if resolved_size is None:
+        probe_vec = embeddings.embed_query("dimension probe")
+        resolved_size = len(probe_vec)
+
+    ensure_qdrant_collection(
+        client,
+        collection_name=collection_name,
+        vector_size=resolved_size,
+    )
+
+    enriched: List[Document] = []
+    point_ids: List[str] = []
+    for idx, chunk in enumerate(chunks):
+        meta = dict(chunk.metadata or {})
+        chunk_index = int(meta.get("chunk_index", idx + 1) or (idx + 1))
+        meta["user_id"] = clean_user
+        meta["document_id"] = clean_doc
+        meta["chunk_index"] = chunk_index
+        if file_name and not meta.get("file_name"):
+            meta["file_name"] = file_name
+        enriched.append(Document(page_content=chunk.page_content, metadata=meta))
+        point_ids.append(
+            str(uuid.uuid5(uuid.NAMESPACE_DNS, f"{clean_user}:{clean_doc}:{chunk_index}:{idx}"))
+        )
+
+    vectorstore = QdrantVectorStore(
+        client=client,
+        collection_name=collection_name,
+        embedding=embeddings,
+    )
+    vectorstore.add_documents(enriched, ids=point_ids)
+    return len(enriched)
+
+
+def delete_document_chunks_qdrant(
+    client: QdrantClient,
+    user_id: str,
+    document_id: str,
+    collection_name: str = QDRANT_COLLECTION_NAME,
+) -> None:
+    """Delete Qdrant points matching both metadata.user_id and metadata.document_id."""
+    clean_user = (user_id or "").strip()
+    clean_doc = (document_id or "").strip()
+    if not clean_user or not clean_doc:
+        raise ValueError("Both user_id and document_id are required for Qdrant delete.")
+    if not client.collection_exists(collection_name):
+        return
+
+    client.delete(
+        collection_name=collection_name,
+        points_selector=models.FilterSelector(
+            filter=models.Filter(
+                must=[
+                    models.FieldCondition(
+                        key="metadata.user_id",
+                        match=models.MatchValue(value=clean_user),
+                    ),
+                    models.FieldCondition(
+                        key="metadata.document_id",
+                        match=models.MatchValue(value=clean_doc),
+                    ),
+                ]
+            )
+        ),
+    )

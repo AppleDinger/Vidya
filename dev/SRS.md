@@ -1,9 +1,9 @@
 # Software Requirements Specification (SRS) — Vidya
 
 **Project:** Vidya (विद्या) — Document Intelligence & Conversational RAG Platform  
-**Version Baseline:** `v0.5.0` (Phases 1–4 Complete)  
+**Version Baseline:** `v0.6.0` (Phases 1–4 & Phase 6 Complete; Phase 5 `PAUSED / ON HOLD`)  
 **Target Audience:** Technical Recruiters, AI Engineering Teams, External LLM Agents (Cursor / Claude Desktop)  
-**Last Synced:** 2026-12-08 (Post-Phase 4: Regression Benchmarking)
+**Last Synced:** 2026-12-11 (Phase 6 `v0.6.0` Multi-Chat, Auth & Supabase/Qdrant Storage Complete)
 
 ---
 
@@ -26,10 +26,13 @@ Vidya enforces strict separation of concerns across its Python modules:
 
 | Module / Entry Point | Responsibility |
 |---|---|
-| `app.py` | Streamlit conversational UI, sidebar model/retrieval controls, and collapsible source/score inspector (`render_source_chunks`). |
-| `src/config.py` | Centralized hyperparameters, directory paths (`CHROMA_DIR`, `EVAL_DATASETS_DIR`, `EVAL_RESULTS_DIR`, `EVAL_CHROMA_DIR`), model defaults/aliases, and API key validation (`is_api_key_configured`, `get_active_api_key`). |
-| `src/ingestion.py` | PDF loading (`PyPDFLoader` with 1-indexed page normalization), semantic chunking (`RecursiveCharacterTextSplitter`), ChromaDB persistence, batched ingestion (`batch_size=80`), `_ResilientGoogleEmbeddings`, and `get_all_documents_from_vectorstore`. |
-| `src/chain.py` | History-aware query reformulation, `build_hybrid_retriever` (ChromaDB + `BM25Retriever` RRF + `FlashrankRerank`), `build_rag_chain`, and deterministic `temperature=0.0` citation prompting. |
+| `app.py` | Editorial Precision Streamlit UI (`.streamlit/config.toml` Light Mode Default), Auth/Guest Demo gate (`st.context.cookies` + `st.session_state`), sidebar multi-chat CRUD, cross-chat `+ Sources` picker (`<= 5` PDFs/chat), RAGAS KPI strip, paired parameter controls, and HTML-escaped `render_source_chunks` inspector. |
+| `src/config.py` | Centralized hyperparameters, directory paths (`CHROMA_DIR`, `EVAL_DATASETS_DIR`, `EVAL_RESULTS_DIR`, `EVAL_CHROMA_DIR`), model defaults/aliases, byte-exact Phase 06 quotas, and configuration gates (`is_api_key_configured`, `is_supabase_configured`, `is_qdrant_configured`, `is_jwt_configured`). |
+| `src/auth.py` | Argon2id password hashing (`argon2-cffi`), `HS256` JWT issuance/verification (`PyJWT`), `HttpOnly` cookie header builders/reader, and Guest/Demo session & temp-only logout cleanup. |
+| `src/storage.py` | `StorageRepository` (Supabase Postgres + private `vidya-pdfs` Storage) and `InMemoryStorageRepository` with SHA-256 deduplication, byte-exact quotas, and 5-table CRUD (`users`, `chats`, `documents`, `chat_documents`, `messages`). |
+| `supabase/schema.sql` | PostgreSQL DDL for `users`, `chats`, `documents`, `chat_documents`, and `messages` (JSONB `citations_json`, `graph_payload`) with cascade deletes and performance indexes. |
+| `src/ingestion.py` | PDF loading (`PyPDFLoader` with 1-indexed page normalization), semantic chunking (`RecursiveCharacterTextSplitter`), Qdrant collection/KEYWORD payload index management (`metadata.user_id`, `metadata.document_id`), and preserved ChromaDB helpers for `src/mcp_server.py` & `src/eval_scoring.py`. |
+| `src/chain.py` | History-aware query reformulation, `build_scoped_qdrant_retriever` (mandatory `must`-filtered Qdrant dense + `client.scroll` BM25 + `FlashrankRerank` + deterministic `chunk_index` tie-breaking + empty-doc short-circuit), legacy ChromaDB `build_hybrid_retriever`, and deterministic `temperature=0.0` citation prompting. |
 | `src/mcp_server.py` | Stdio Model Context Protocol server (`FastMCP` / `MCPServer`) exposing `search_documents` and `list_indexed_documents`. |
 | `src/eval_dataset.py` | Deterministic, lineage-preserving synthetic QA dataset generator (`QASampleRecord`, `load_qa_dataset`, `to_ragas_records`, `_atomic_write_text`) and CLI. |
 | `src/eval_scoring.py` | Automated 3-mode RAGAS evaluation suite (`ragas.evaluate()`), isolated eval ChromaDB manager (`ensure_eval_vectorstore`), multi-level aggregations, Free Tier resilience, and atomic JSON/Markdown reporting. |
@@ -58,7 +61,7 @@ Vidya enforces strict separation of concerns across its Python modules:
 - **FR-06 (Conversational Grounding & Anti-Hallucination):** System reformulates multi-turn queries (`create_history_aware_retriever`), enforces `temperature=0.0`, requires inline `[Page X]` citations, and emits an explicit insufficient-context fallback when evidence is absent.
 
 ### 3.3 User & Agent Interfaces (`v0.1.0`–`v0.4.0` — Implemented)
-- **FR-07 (Streamlit Chat & Source Inspector):** `app.py` provides conversational chat, model switching, hybrid/reranker toggles, RRF weight slider, and collapsible expanders showing raw chunks, page numbers, and `Rerank Score` badges.
+- **FR-07 (Editorial Precision Streamlit Workbench & Source Inspector):** `app.py` (with `.streamlit/config.toml`) provides the Editorial Precision UI (`48px` utility bar, `11px` reproducibility footer, Vernier scrollbar), instant pre-computed PQC baseline hydration with 1-click presets, RAGAS KPI strip with `[?]` popovers and JSON/CSV/URL export, paired `slider` + monospace `number_input` parameter controls with `[Reset to Default]`, two-step destructive reset with Empty State recovery, skeleton loaders, credential-redacted actionable errors, keyboard shortcuts, and HTML-escaped collapsible `[Page X]` + `Rerank Score` source chunk cards.
 - **FR-08 (Model Context Protocol Server):** `src/mcp_server.py` exposes `search_documents(query, k=4, use_hybrid=True, use_reranker=True)` and `list_indexed_documents` over stdio, compatible with Cursor and Claude Desktop (`mcp_config.json.example`).
 
 ### 3.4 Automated RAGAS Evaluation Pipeline (`v0.5.0` — Implemented)
@@ -66,11 +69,16 @@ Vidya enforces strict separation of concerns across its Python modules:
 - **FR-10 (`EVAL-03`, `EVAL-04` — Automated Scoring Suite, Implemented):** `src/eval_scoring.py` evaluates single-turn RAG responses across `dense_only`, `hybrid_rrf`, and `hybrid_reranked` modes using an isolated `data/eval_chroma_db/` index (`.eval_index_meta.json` reuse guard) and RAGAS 0.4.4 (`Faithfulness`, `AnswerRelevancy(strictness=1)`, `ContextRecall`, `ContextPrecision`), computing per-mode stats, deltas vs. `dense_only`, per-`question_type` breakdowns, and lowest-scoring diagnostics persisted atomically as secret-free JSON (`allow_nan=False`) and Markdown.
 - **FR-11 (`EVAL-05`, `EVAL-06` — CI Regression Benchmarking, Implemented):** `src/eval_benchmark.py` enforces calibrated per-mode `DEFAULT_EVAL_THRESHOLDS`, relative-drop regression delta (`DEFAULT_EVAL_MAX_REGRESSION_DELTA = 0.05`), and metric validity ratio (`DEFAULT_EVAL_MIN_VALID_RATIO = 0.75`) against Phase 3 baseline reports (or `--live` `run_evaluation()` runs), persisting atomic JSON/Markdown benchmark reports and integrating with `.github/workflows/eval_ci.yml` for deterministic `push`/`pull_request` offline CI and secret-guarded `workflow_dispatch` live runs.
 
-### 3.5 Cloud Deployment & Portfolio Assets (`v0.6.0`–`v0.7.0` — Planned)
-- **FR-12 (`DEPLOY-01`, `DEPLOY-02` — Cloud Deployment & Containerization, `v0.6.0`):**
-  - Live Streamlit Community Cloud deployment with encrypted secret management for `GEMINI_API_KEY`.
+### 3.5 Multi-Chat, Auth & Cloud Storage (`v0.6.0` — Implemented, Phase 6)
+- **FR-12 (`AUTH-01`, `AUTH-02` — Custom Auth & Guest Demo Access, Implemented):** `src/auth.py` implements Argon2id password hashing + `HS256` JWTs + `HttpOnly` cookie session handling backed by Supabase Postgres, plus a one-click pre-seeded Guest/Demo account (`5 MB / 1 temp PDF` quota purged on logout) for instant portfolio visitor evaluation.
+- **FR-13 (`STOR-01`, `STOR-02` — Supabase Storage & Postgres Persistence, Implemented):** `supabase/schema.sql` and `src/storage.py` manage private Supabase Storage PDFs (`{user_id}/{file_hash}.pdf`) with SHA-256 deduplication and byte-exact `25 MB / 20 PDFs` limits, plus relational Postgres CRUD for `users`, `chats`, `documents`, `messages` (`citations_json`, `graph_payload`), and `chat_documents`.
+- **FR-14 (`CHAT-01`, `CHAT-02`, `VEC-01`, `VEC-02` — Multi-Chat & Scoped Qdrant Retrieval, Implemented):** `app.py` provides sidebar multi-chat CRUD (`create`, `switch`, `rename`, `delete`) and cross-chat `+ Sources` attachment (`<= 5` PDFs/chat); `src/ingestion.py` and `src/chain.py` index `metadata.user_id`/`metadata.document_id` as `KEYWORD` fields and enforce mandatory Qdrant `must` filters on both dense and BM25 paths with empty-doc short-circuiting and deterministic `chunk_index` tie-breaking.
+
+### 3.6 Deployment & Portfolio Assets (`v0.7.0`–`v0.8.0` — Planned)
+- **FR-15 (`DEPLOY-01`, `DEPLOY-02` — Deployment & Production Infra, `v0.7.0`, Phase 7):**
+  - Live Streamlit Community Cloud deployment with encrypted secret management (`GEMINI_API_KEY`, Supabase, Qdrant, JWT).
   - Production-ready `Dockerfile` and `docker-compose.yml` for isolated containerized deployment.
-- **FR-13 (`PORT-01`, `PORT-02` — Portfolio Demonstration Asset, `v0.7.0`):**
+- **FR-16 (`PORT-01`, `PORT-02` — Portfolio Demonstration Asset, `v0.8.0`, Phase 8):**
   - High-resolution interactive video walkthrough demonstrating zero-hallucination `[Page X]` citations and collapsible chunk/score auditing.
   - Recruiter showcase featuring architecture diagrams, RAGAS performance benchmarks, and portfolio highlights.
 
@@ -82,7 +90,7 @@ Vidya enforces strict separation of concerns across its Python modules:
 - **NFR-02 (Secrets & Data Hygiene):** `.env`, API keys (`AIza...`, `GEMINI_API_KEY`, `GOOGLE_API_KEY`), `data/chroma_db/`, and `data/eval_chroma_db/` must never be committed to git. All GenAI/RAGAS entry points must gate on `is_api_key_configured()` before external calls, and persisted diagnostic errors must redact credential patterns.
 - **NFR-03 (Free Tier Resilience):** Ingestion and evaluation pipelines must pace requests, apply bounded exponential backoff on transient `429`/`500`/`503`/`RESOURCE_EXHAUSTED` errors, and rotate across `AVAILABLE_LLM_MODELS` on `PerDay`/`RequestsPerDay` quota exhaustion.
 - **NFR-04 (Atomic & Strict Persistence):** Evaluation datasets and reports must be written atomically (`NamedTemporaryFile` + `os.fsync` + `os.replace`) with UTF-8 encoding and `allow_nan=False`.
-- **NFR-05 (Offline Testability):** Core modules must be verifiable via fast offline test suites (`tests/test_sanity.py`, `tests/test_eval_dataset.py`, `tests/test_eval_scoring.py`, `tests/test_eval_benchmark.py`) using deterministic mocks without network or API key dependencies.
+- **NFR-05 (Offline Testability):** Core modules and UI must be verifiable via fast offline test suites (`tests/test_sanity.py`, `tests/test_eval_dataset.py`, `tests/test_eval_scoring.py`, `tests/test_eval_benchmark.py`, `tests/test_ui_app.py`) using deterministic mocks and `AppTest` without network or API key dependencies.
 
 ---
 
@@ -95,7 +103,9 @@ Vidya enforces strict separation of concerns across its Python modules:
 | `v0.5.0` (Phase 2) | Synthetic QA Dataset Generation (`EVAL-01`, `EVAL-02`) | Complete | 2026-12-07 |
 | `v0.5.0` (Phase 3) | Automated Scoring Suite (`EVAL-03`, `EVAL-04`) | Complete | 2026-12-07 |
 | `v0.5.0` (Phase 4) | Regression Benchmarking (`EVAL-05`, `EVAL-06`) | Complete | 2026-12-08 |
-| `v0.6.0` | Cloud Deployment & Containerization (`DEPLOY-01`, `DEPLOY-02`) | Planned | Future |
-| `v0.7.0` | Portfolio Demonstration Asset (`PORT-01`, `PORT-02`) | Planned | Future |
+| `v0.5.0` (Phase 5) | UI and UX Overhaul (`UI-01`–`UI-07`, NotebookLM Layout) | PAUSED / ON HOLD | 2026-12-11 (Resumes post-Phase 6) |
+| `v0.6.0` (Phase 6) | Multi-Chat, Auth & Supabase/Qdrant Storage (`AUTH-01`–`VEC-02`) | Complete | 2026-12-11 |
+| `v0.7.0` (Phase 7) | Deployment & Production Infra (`DEPLOY-01`, `DEPLOY-02`) | Planned | Future |
+| `v0.8.0` (Phase 8) | Portfolio Demonstration Asset (`PORT-01`, `PORT-02`) | Planned | Future |
 
 For detailed per-version and per-phase change records, see [CHANGELOG.md](CHANGELOG.md).

@@ -32,6 +32,33 @@ load_dotenv(dotenv_path=BASE_DIR / ".env")
 # Prioritize GEMINI_API_KEY, with fallback to GOOGLE_API_KEY
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY", "")
 
+# Phase 06: Supabase, Qdrant, JWT & Guest/Demo Settings
+SUPABASE_URL = os.getenv("SUPABASE_URL", "").strip()
+SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+SUPABASE_STORAGE_BUCKET = os.getenv("SUPABASE_STORAGE_BUCKET", "vidya-pdfs").strip() or "vidya-pdfs"
+
+QDRANT_URL = os.getenv("QDRANT_URL", "").strip()
+QDRANT_API_KEY = os.getenv("QDRANT_API_KEY", "").strip()
+QDRANT_COLLECTION_NAME = os.getenv("QDRANT_COLLECTION_NAME", "vidya_chunks").strip() or "vidya_chunks"
+
+JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "").strip()
+JWT_ALGORITHM = "HS256"
+JWT_TTL_HOURS = int(os.getenv("JWT_TTL_HOURS", "24"))
+AUTH_COOKIE_NAME = "vidya_session"
+AUTH_COOKIE_SECURE = os.getenv("AUTH_COOKIE_SECURE", "false").strip().lower() in {"1", "true", "yes"}
+
+DEMO_GUEST_EMAIL = os.getenv("DEMO_GUEST_EMAIL", "guest@vidya.demo").strip() or "guest@vidya.demo"
+DEMO_SEED_PDF_PATH = BASE_DIR / "assets" / "Partially_Hybrid_PQC_Auth.pdf"
+
+# Byte-exact Upload & Attachment Quotas (Phase 06)
+MAX_PDF_SIZE_MB = 25
+MAX_PDF_SIZE_BYTES = 25 * 1024 * 1024
+MAX_DOCS_PER_USER = 20
+MAX_DOCS_PER_CHAT = 5
+GUEST_MAX_PDF_SIZE_MB = 5
+GUEST_MAX_PDF_SIZE_BYTES = 5 * 1024 * 1024
+GUEST_MAX_TEMP_DOCS = 1
+
 
 # LLM & Embedding Settings
 # gemini-2.5-flash offers low-latency reasoning; gemini-2.5-pro offers deep multi-page synthesis
@@ -141,4 +168,29 @@ def is_api_key_configured() -> bool:
     """Check if a valid Gemini/Google API key is present in environment or config."""
     key = get_active_api_key()
     return bool(key and not key.startswith("your_"))
+
+
+def _is_configured_value(value: str) -> bool:
+    cleaned = (value or "").strip()
+    return bool(cleaned and not cleaned.startswith("your_"))
+
+
+def is_supabase_configured() -> bool:
+    """Check if Supabase URL and service role key are configured."""
+    url = (os.getenv("SUPABASE_URL") or SUPABASE_URL).strip()
+    key = (os.getenv("SUPABASE_SERVICE_ROLE_KEY") or SUPABASE_SERVICE_ROLE_KEY).strip()
+    return _is_configured_value(url) and _is_configured_value(key)
+
+
+def is_qdrant_configured() -> bool:
+    """Check if Qdrant URL and API key are configured."""
+    url = (os.getenv("QDRANT_URL") or QDRANT_URL).strip()
+    key = (os.getenv("QDRANT_API_KEY") or QDRANT_API_KEY).strip()
+    return _is_configured_value(url) and _is_configured_value(key)
+
+
+def is_jwt_configured() -> bool:
+    """Check if a valid JWT signing secret is configured."""
+    secret = (os.getenv("JWT_SECRET_KEY") or JWT_SECRET_KEY).strip()
+    return _is_configured_value(secret)
 

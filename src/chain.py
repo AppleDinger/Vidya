@@ -9,6 +9,7 @@ Implements:
 """
 
 from typing import List, Optional
+from langchain_core.callbacks import CallbackManagerForRetrieverRun
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.documents import Document
 from langchain_core.retrievers import BaseRetriever
@@ -32,6 +33,9 @@ except (ImportError, ModuleNotFoundError):
         ContextualCompressionRetriever,
     )
 from langchain_chroma import Chroma
+from langchain_qdrant import QdrantVectorStore
+from pydantic import Field
+from qdrant_client import QdrantClient, models
 
 from src.config import (
     DEFAULT_LLM_MODEL,
@@ -41,6 +45,7 @@ from src.config import (
     DEFAULT_DENSE_WEIGHT,
     DEFAULT_SPARSE_WEIGHT,
     DEFAULT_RERANKER_MODEL,
+    QDRANT_COLLECTION_NAME,
     get_active_api_key,
 )
 from src.ingestion import get_all_documents_from_vectorstore
@@ -166,8 +171,236 @@ def build_hybrid_retriever(
     return base_retriever
 
 
+def build_qdrant_scope_filter(user_id: str, document_ids: List[str]) -> models.Filter:
+    """Build mandatory Qdrant must-filter scoping both metadata.user_id and metadata.document_id."""
+    clean_user = (user_id or "").strip()
+    if not clean_user:
+        raise ValueError("user_id is required for Qdrant scope filtering.")
+
+    clean_docs = [str(doc_id).strip() for doc_id in (document_ids or []) if str(doc_id).strip()]
+    if not clean_docs:
+        raise ValueError("document_ids must be non-empty for Qdrant scope filtering.")
+
+    return models.Filter(
+        must=[
+            models.FieldCondition(
+                key="metadata.user_id",
+                match=models.MatchValue(value=clean_user),
+            ),
+            models.FieldCondition(
+                key="metadata.document_id",
+                match=models.MatchAny(any=clean_docs),
+            ),
+        ]
+    )
+
+
+def scroll_scoped_qdrant_documents(
+    client: QdrantClient,
+    user_id: str,
+    document_ids: List[str],
+    collection_name: str = QDRANT_COLLECTION_NAME,
+    batch_size: int = 256,
+) -> List[Document]:
+    """Fetch only chunks matching (user_id, document_ids) via client.scroll for BM25."""
+    clean_docs = [str(doc_id).strip() for doc_id in (document_ids or []) if str(doc_id).strip()]
+    if not clean_docs:
+        return []
+
+    scope_filter = build_qdrant_scope_filter(user_id, clean_docs)
+    if not client.collection_exists(collection_name):
+        return []
+
+    docs: List[Document] = []
+    offset = None
+    while True:
+        points, next_offset = client.scroll(
+            collection_name=collection_name,
+            scroll_filter=scope_filter,
+            with_payload=True,
+            with_vectors=False,
+            limit=batch_size,
+            offset=offset,
+        )
+        for point in points:
+            payload = point.payload or {}
+            text = payload.get("page_content")
+            if text is None:
+                continue
+            meta = dict(payload.get("metadata") or {})
+            docs.append(Document(page_content=text, metadata=meta))
+        if next_offset is None:
+            break
+        offset = next_offset
+
+    docs.sort(
+        key=lambda d: (
+            str(d.metadata.get("document_id", "")),
+            int(d.metadata.get("chunk_index", 0) or 0),
+        )
+    )
+    return docs
+
+
+class _EmptyScopeRetriever(BaseRetriever):
+    """Short-circuit retriever returning [] when active_doc_ids is empty."""
+
+    def _get_relevant_documents(
+        self,
+        query: str,
+        *,
+        run_manager: Optional[CallbackManagerForRetrieverRun] = None,
+    ) -> List[Document]:
+        return []
+
+
+class _DeterministicTieBreakRetriever(BaseRetriever):
+    """Wraps a retriever and breaks score ties deterministically by chunk_index."""
+
+    inner_retriever: BaseRetriever
+    top_k: Optional[int] = Field(default=None)
+
+    def _get_relevant_documents(
+        self,
+        query: str,
+        *,
+        run_manager: Optional[CallbackManagerForRetrieverRun] = None,
+    ) -> List[Document]:
+        docs = self.inner_retriever.invoke(query)
+        if not docs:
+            return []
+
+        has_scores = any("relevance_score" in (doc.metadata or {}) for doc in docs)
+        if has_scores:
+            docs = sorted(
+                docs,
+                key=lambda d: (
+                    -round(float((d.metadata or {}).get("relevance_score", 0.0)), 9),
+                    int((d.metadata or {}).get("chunk_index", 0) or 0),
+                    str((d.metadata or {}).get("document_id", "")),
+                ),
+            )
+        else:
+            seen: set[tuple[str, int, str]] = set()
+            deduped: List[Document] = []
+            for doc in docs:
+                meta = doc.metadata or {}
+                key = (
+                    str(meta.get("document_id", "")),
+                    int(meta.get("chunk_index", 0) or 0),
+                    doc.page_content,
+                )
+                if key not in seen:
+                    seen.add(key)
+                    deduped.append(doc)
+            docs = deduped
+
+        if self.top_k is not None and self.top_k > 0:
+            return docs[: self.top_k]
+        return docs
+
+
+def build_scoped_qdrant_retriever(
+    client: QdrantClient,
+    embeddings,
+    user_id: str,
+    document_ids: List[str],
+    collection_name: str = QDRANT_COLLECTION_NAME,
+    retrieval_k: int = DEFAULT_RETRIEVAL_K,
+    use_hybrid: bool = True,
+    use_reranker: bool = True,
+    dense_weight: float = DEFAULT_DENSE_WEIGHT,
+    sparse_weight: float = DEFAULT_SPARSE_WEIGHT,
+    candidate_k: int = DEFAULT_HYBRID_CANDIDATES_K,
+    reranker_model: str = DEFAULT_RERANKER_MODEL,
+) -> BaseRetriever:
+    """Construct a mandatory user_id + document_id scoped Qdrant hybrid retriever."""
+    clean_user = (user_id or "").strip()
+    if not clean_user:
+        raise ValueError("user_id is required for Qdrant retrieval.")
+
+    clean_docs = [str(doc_id).strip() for doc_id in (document_ids or []) if str(doc_id).strip()]
+    if not clean_docs:
+        return _EmptyScopeRetriever()
+
+    scope_filter = build_qdrant_scope_filter(clean_user, clean_docs)
+    fetch_k = max(candidate_k, retrieval_k) if use_reranker else retrieval_k
+
+    qdrant_store = QdrantVectorStore(
+        client=client,
+        collection_name=collection_name,
+        embedding=embeddings,
+    )
+    dense_retriever = qdrant_store.as_retriever(
+        search_type="similarity",
+        search_kwargs={"k": fetch_k, "filter": scope_filter},
+    )
+
+    base_retriever: BaseRetriever = dense_retriever
+    if use_hybrid:
+        corpus_docs = scroll_scoped_qdrant_documents(
+            client=client,
+            user_id=clean_user,
+            document_ids=clean_docs,
+            collection_name=collection_name,
+        )
+        if not corpus_docs:
+            return _EmptyScopeRetriever()
+        bm25_retriever = BM25Retriever.from_documents(corpus_docs, k=fetch_k)
+        base_retriever = EnsembleRetriever(
+            retrievers=[dense_retriever, bm25_retriever],
+            weights=[dense_weight, sparse_weight],
+        )
+
+    if use_reranker:
+        compressor = FlashrankRerank(model=reranker_model, top_n=retrieval_k)
+        compressed = ContextualCompressionRetriever(
+            base_compressor=compressor,
+            base_retriever=base_retriever,
+        )
+        return _DeterministicTieBreakRetriever(inner_retriever=compressed, top_k=retrieval_k)
+
+    return _DeterministicTieBreakRetriever(inner_retriever=base_retriever, top_k=retrieval_k)
+
+
+def retrieve_scoped_qdrant_chunks(
+    client: QdrantClient,
+    embeddings,
+    user_id: str,
+    document_ids: List[str],
+    query: str,
+    collection_name: str = QDRANT_COLLECTION_NAME,
+    retrieval_k: int = DEFAULT_RETRIEVAL_K,
+    use_hybrid: bool = True,
+    use_reranker: bool = True,
+    dense_weight: float = DEFAULT_DENSE_WEIGHT,
+    sparse_weight: float = DEFAULT_SPARSE_WEIGHT,
+    candidate_k: int = DEFAULT_HYBRID_CANDIDATES_K,
+    reranker_model: str = DEFAULT_RERANKER_MODEL,
+) -> List[Document]:
+    """Execute scoped Qdrant retrieval, short-circuiting immediately when document_ids is empty."""
+    clean_docs = [str(doc_id).strip() for doc_id in (document_ids or []) if str(doc_id).strip()]
+    if not clean_docs:
+        return []
+    retriever = build_scoped_qdrant_retriever(
+        client=client,
+        embeddings=embeddings,
+        user_id=user_id,
+        document_ids=clean_docs,
+        collection_name=collection_name,
+        retrieval_k=retrieval_k,
+        use_hybrid=use_hybrid,
+        use_reranker=use_reranker,
+        dense_weight=dense_weight,
+        sparse_weight=sparse_weight,
+        candidate_k=candidate_k,
+        reranker_model=reranker_model,
+    )
+    return retriever.invoke(query)
+
+
 def build_rag_chain(
-    vectorstore: Chroma,
+    vectorstore: Optional[Chroma] = None,
     retrieval_k: int = DEFAULT_RETRIEVAL_K,
     model_name: str = DEFAULT_LLM_MODEL,
     api_key: Optional[str] = None,
@@ -176,16 +409,17 @@ def build_rag_chain(
     dense_weight: float = DEFAULT_DENSE_WEIGHT,
     sparse_weight: float = DEFAULT_SPARSE_WEIGHT,
     candidate_k: int = DEFAULT_HYBRID_CANDIDATES_K,
+    qdrant_client: Optional[QdrantClient] = None,
+    embeddings=None,
+    user_id: Optional[str] = None,
+    document_ids: Optional[List[str]] = None,
+    collection_name: str = QDRANT_COLLECTION_NAME,
 ):
     """
     Constructs a production-grade conversational retrieval chain.
 
-    Pipeline Flow:
-    User Input + Chat History
-      -> [History-Aware Retriever] -> Standalone Query
-      -> [Hybrid Dense + BM25 RRF + FlashRank Reranker] -> Top-K Document Chunks
-      -> [Stuff Documents QA Chain with Strict Guardrails]
-      -> Grounded Answer with Citations + Inspectable Source Chunks
+    Supports both legacy ChromaDB (for MCP server & RAGAS eval) and
+    user_id + document_id-scoped Qdrant retrieval (Phase 06 multi-chat).
 
     Returns:
         A LangChain Runnable returning a dict with keys:
@@ -194,15 +428,32 @@ def build_rag_chain(
     """
     llm = get_llm(model_name=model_name, api_key=api_key)
 
-    retriever = build_hybrid_retriever(
-        vectorstore=vectorstore,
-        retrieval_k=retrieval_k,
-        use_hybrid=use_hybrid,
-        use_reranker=use_reranker,
-        dense_weight=dense_weight,
-        sparse_weight=sparse_weight,
-        candidate_k=candidate_k,
-    )
+    if qdrant_client is not None and user_id is not None:
+        retriever = build_scoped_qdrant_retriever(
+            client=qdrant_client,
+            embeddings=embeddings,
+            user_id=user_id,
+            document_ids=document_ids or [],
+            collection_name=collection_name,
+            retrieval_k=retrieval_k,
+            use_hybrid=use_hybrid,
+            use_reranker=use_reranker,
+            dense_weight=dense_weight,
+            sparse_weight=sparse_weight,
+            candidate_k=candidate_k,
+        )
+    else:
+        if vectorstore is None:
+            raise ValueError("Either vectorstore (Chroma) or (qdrant_client, user_id) must be provided.")
+        retriever = build_hybrid_retriever(
+            vectorstore=vectorstore,
+            retrieval_k=retrieval_k,
+            use_hybrid=use_hybrid,
+            use_reranker=use_reranker,
+            dense_weight=dense_weight,
+            sparse_weight=sparse_weight,
+            candidate_k=candidate_k,
+        )
 
     # 1. Create history-aware retriever
     history_aware_retriever = create_history_aware_retriever(

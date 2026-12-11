@@ -20,3 +20,8 @@ In this repository, **Phases** are work units inside a **Release Milestone (`v0.
    - Update the Version Baseline / Last Synced header, Requirement statuses (`Implemented` vs. `Planned`), System Architecture module table (if new modules were added), and Section 5 Milestone & Phase Summary table.
    - Keep `dev/SRS.md` checklist-free; track release history in `dev/CHANGELOG.md` and task checklists in `.planning/`.
 3. **Commit Together:** Include `dev/CHANGELOG.md` and `dev/SRS.md` in the phase/milestone completion commit (or a dedicated `docs(phase-XX): sync SRS and CHANGELOG` commit).
+
+## 3. Git Commit & Windows Sandbox Protocol
+
+- On Windows, the default terminal sandbox grants read-only/traverse access to `.git/` (`Permission denied` on `.git/index.lock`).
+- Because sandboxed subagents cannot write `.git/index.lock`, the coordinator agent MUST run `git add` and `git commit` with `BypassSandbox: true` after each completed plan, wave, and phase/milestone close-out (including `dev/CHANGELOG.md` and `dev/SRS.md` syncs) so commits remain granular and automatic across sessions.

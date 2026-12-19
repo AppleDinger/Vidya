@@ -80,8 +80,8 @@ cd vidya
 python -m venv venv
 
 # Activate virtual environment
-# Windows (PowerShell):
-.\venv\Scripts\Activate.ps1
+# Windows (cmd):
+.\venv\Scripts\Activate
 # macOS/Linux:
 source venv/bin/activate
 ```

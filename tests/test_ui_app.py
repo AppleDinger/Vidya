@@ -374,6 +374,28 @@ class TestUIApp(unittest.TestCase):
             self.assertIsNone(at.session_state["_session_jwt"])
             self.assertEqual(at.session_state["active_view"], "home")
 
+    def test_apptest_sidebar_sign_out_lands_home_and_ui_fixes(self):
+        """Verify sidebar sign-out returns to home, summary moved to methodology, and dropdown-only selects."""
+        app_source = (PROJECT_ROOT / "app.py").read_text(encoding="utf-8")
+        self.assertIn("position: fixed;", app_source)
+        self.assertIn("bottom: 26px !important;", app_source)
+        self.assertIn("filter_mode=None", app_source)
+        self.assertIn("vidya-home-cta-anchor", app_source)
+        self.assertIn("font-size: 22px;", app_source)
+
+        with _offline_env_patch(), patch("src.config.GEMINI_API_KEY", ""):
+            at = AppTest.from_file(str(PROJECT_ROOT / "app.py"), default_timeout=15)
+            at.run()
+            at.button(key="btn_enter_workspace").click().run()
+            at.button(key="btn_guest_demo").click().run()
+            self.assertEqual(at.session_state["active_view"], "workspace")
+
+            # Sidebar sign-out must land on Homepage, not PQC baseline workspace
+            at.button(key="btn_sign_out").click().run()
+            self.assertFalse(at.exception)
+            self.assertIsNone(at.session_state["current_user"])
+            self.assertEqual(at.session_state["active_view"], "home")
+
     def test_apptest_email_not_found_signup_instead_and_pdf_removal(self):
         """Auth Sign-In unknown email -> Sign Up Instead pre-fills email; Account Remove PDF works."""
         with _offline_env_patch(), patch("src.config.GEMINI_API_KEY", ""):

@@ -135,7 +135,33 @@ st.markdown(
     .main .block-container {
         max-width: 1280px;
         padding-top: 0.5rem;
-        padding-bottom: 4rem;
+        padding-bottom: 2.5rem;
+    }
+
+    /* Hide default Streamlit footer & lift chat input cleanly above fixed repro footer */
+    footer {
+        display: none !important;
+    }
+
+    [data-testid="stBottom"] {
+        bottom: 26px !important;
+        background-color: var(--bg-canvas);
+    }
+
+    [data-testid="stBottom"] [data-testid="stBottomBlockContainer"] {
+        padding-top: 0.5rem !important;
+        padding-bottom: 0.5rem !important;
+    }
+
+    [data-testid="stElementContainer"]:has(iframe[height="0"]),
+    .element-container:has(iframe[height="0"]) {
+        position: fixed !important;
+        width: 0 !important;
+        height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        border: none !important;
     }
 
     /* Fixed 2px Cobalt Top Progress Hairline */
@@ -171,10 +197,20 @@ st.markdown(
 
     .utility-acronym {
         font-family: 'JetBrains Mono', monospace;
-        font-weight: 600;
-        font-size: 14px;
+        font-weight: 700;
+        font-size: 22px;
         color: var(--text-primary);
         letter-spacing: -0.02em;
+        line-height: 1;
+    }
+
+    /* Larger Centered Homepage Primary CTA */
+    [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] #vidya-home-cta-anchor) .stButton > button,
+    [data-testid="stVerticalBlock"]:has(#vidya-home-cta-anchor) .stButton > button {
+        min-height: 54px !important;
+        font-size: 16px !important;
+        font-weight: 600 !important;
+        padding: 12px 32px !important;
     }
 
     .rect-badge {
@@ -340,17 +376,28 @@ st.markdown(
         50% { opacity: 0.5; }
     }
 
-    /* Reproducibility Footer (11px Monospace) */
+    /* Fixed App-Level Reproducibility Footer (11px Monospace, flush at bottom) */
     .repro-footer {
-        margin-top: 32px;
-        padding-top: 12px;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        height: 26px;
+        margin: 0;
+        padding: 0 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: var(--bg-canvas);
         border-top: 1px solid var(--border-hairline);
         font-family: 'JetBrains Mono', monospace;
         font-size: 11px;
         font-weight: 400;
-        line-height: 1.2;
+        line-height: 1;
         color: var(--text-secondary);
         font-variant-numeric: tabular-nums;
+        z-index: 999;
     }
 
     /* Signature Minimalist Vernier Scrollbar */
@@ -817,6 +864,14 @@ def render_methodology_and_table(eval_report: dict | None, bench_report: dict | 
     expanded = bool(st.session_state.get("methodology_expanded", False))
     with st.expander("Methodology, Hyperparameters & Raw Benchmark Comparison", expanded=expanded):
         st.markdown(
+            """
+            <div class="summary-strip" style="margin-bottom: 16px;">
+                <strong>Deterministic Citation-Grounded RAG:</strong> Vidya retrieves technical document chunks via Hybrid BM25 + ChromaDB RRF and FlashRank cross-encoder reranking, synthesizing <code>[Page X]</code>-cited answers at <code>temp=0.0</code> (<code>temperature=0.0</code>) with automated RAGAS verification.
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        st.markdown(
             "Vidya splits PDFs with `RecursiveCharacterTextSplitter`, indexes embeddings in ChromaDB, "
             "fuses dense vector search with sparse BM25 via Reciprocal Rank Fusion (`EnsembleRetriever`), "
             "reranks candidates locally with `FlashRank` (`ms-marco-MiniLM-L-12-v2`), and synthesizes "
@@ -1161,6 +1216,7 @@ def _handle_sign_out() -> None:
     st.session_state["active_doc_ids"] = []
     st.session_state["guest_temp_doc_ids"] = []
     _restore_baseline_state()
+    st.session_state.active_view = "home"
 
 
 # ==============================================================================
@@ -1363,8 +1419,13 @@ if st.session_state.active_view == "home":
         <style>
         [data-testid="stSidebar"],
         [data-testid="collapsedControl"],
-        [data-testid="stSidebarCollapsedControl"] {
+        [data-testid="stSidebarCollapsedControl"],
+        header[data-testid="stHeader"] {
             display: none !important;
+        }
+        .main .block-container {
+            padding-top: 10px !important;
+            padding-bottom: 42px !important;
         }
         </style>
         """,
@@ -1483,6 +1544,8 @@ else:
                 options=model_options,
                 index=default_idx,
                 key="selected_llm_model",
+                accept_new_options=False,
+                filter_mode=None,
                 help="All listed models support Free Tier. Switch models if a daily quota is reached.",
             )
             embed_idx = (
@@ -1495,6 +1558,8 @@ else:
                 options=AVAILABLE_EMBEDDING_MODELS,
                 index=embed_idx,
                 key="selected_embedding_model",
+                accept_new_options=False,
+                filter_mode=None,
                 help="Defaults to models/gemini-embedding-001.",
             )
 
@@ -1713,14 +1778,6 @@ bench_report = st.session_state.active_benchmark_report
 
 if st.session_state.active_view == "home":
     render_utility_bar()
-    st.markdown(
-        """
-        <div class="summary-strip">
-            <strong>Deterministic Citation-Grounded RAG:</strong> Vidya retrieves technical document chunks via Hybrid BM25 + ChromaDB RRF and FlashRank cross-encoder reranking, synthesizing <code>[Page X]</code>-cited answers at <code>temp=0.0</code> (<code>temperature=0.0</code>) with automated RAGAS verification.
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
 
     h1, h2, h3 = st.columns(3, gap="medium")
     with h1:
@@ -1757,20 +1814,27 @@ if st.session_state.active_view == "home":
             unsafe_allow_html=True,
         )
 
-    st.markdown("<div style='height: 16px;'></div>", unsafe_allow_html=True)
-    cta_col, demo_col, _ = st.columns([1.3, 1.5, 2.2], gap="small")
-    with cta_col:
+    st.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
+    _, cta_center, _ = st.columns([1.2, 1.6, 1.2], gap="small")
+    with cta_center:
+        st.markdown('<span id="vidya-home-cta-anchor"></span>', unsafe_allow_html=True)
         if st.button("Enter Workspace →", key="btn_enter_workspace", type="primary", use_container_width=True):
             enter_workspace()
             st.rerun()
-    with demo_col:
-        if st.button("Launch PQC Baseline Demo", key="btn_launch_demo", use_container_width=True):
+
+    st.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
+    if eval_report:
+        demo_left, meth_right = st.columns([1.15, 2.85], gap="medium")
+        with demo_left:
+            if st.button("Launch PQC Baseline Demo", key="btn_launch_demo", use_container_width=True):
+                enter_workspace("baseline")
+                st.rerun()
+        with meth_right:
+            render_methodology_and_table(eval_report, bench_report)
+    else:
+        if st.button("Launch PQC Baseline Demo", key="btn_launch_demo"):
             enter_workspace("baseline")
             st.rerun()
-
-    if eval_report:
-        st.markdown("<div style='height: 16px;'></div>", unsafe_allow_html=True)
-        render_methodology_and_table(eval_report, bench_report)
 
 elif st.session_state.active_view == "auth":
     render_utility_bar()
@@ -1890,6 +1954,8 @@ elif st.session_state.active_view == "account":
             "Default LLM Engine",
             options=AVAILABLE_LLM_MODELS,
             key="selected_llm_model",
+            accept_new_options=False,
+            filter_mode=None,
         )
         st.toggle(
             "Hybrid Search (BM25 + Dense RRF)",

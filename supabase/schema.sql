@@ -1,4 +1,4 @@
-/re-- ==============================================================================
+-- ==============================================================================
 -- Vidya Phase 06: Multi-Chat, Auth & Supabase Postgres Relational Schema
 -- ==============================================================================
 -- Run in Supabase SQL Editor to provision multi-tenant tables, JSONB columns,
@@ -68,3 +68,10 @@ CREATE INDEX IF NOT EXISTS idx_documents_user
 
 CREATE INDEX IF NOT EXISTS idx_messages_chat_created
     ON messages (chat_id, created_at ASC);
+
+-- Row Level Security (Lock down anon/public access; backend uses service_role key)
+ALTER TABLE users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE chats ENABLE ROW LEVEL SECURITY;
+ALTER TABLE documents ENABLE ROW LEVEL SECURITY;
+ALTER TABLE chat_documents ENABLE ROW LEVEL SECURITY;
+ALTER TABLE messages ENABLE ROW LEVEL SECURITY;

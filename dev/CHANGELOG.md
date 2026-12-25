@@ -8,6 +8,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [0.7.0] — 2026-12-25 (Phase 7: Deployment & Production Infra)
+*(Requirements `DEPLOY-01`, `DEPLOY-02`; offline packaging & CI verified, live `share.streamlit.io` deployment checkpointed)*
+
+### Added
+- **Hardened Container Packaging (`Dockerfile`, `.dockerignore`, `docker-compose.yml`)**: Created `python:3.13-slim` `Dockerfile` installing `build-essential`, `curl`, `ca-certificates`, and `libgomp1`, running as non-root `vidya` user (`COPY --chown=vidya:vidya`), pre-caching FlashRank `ms-marco-MiniLM-L-12-v2` weights in `/tmp`, exposing port `8501`, and probing `/_stcore/health`; added `.dockerignore` excluding `.env`, `.git/`, `venv/`, `data/chroma_db/`, `data/eval_chroma_db/`, `data/uploads/`, `data/summaries/`, `.streamlit/secrets.toml`, `tests/`, and `*.pdf` while preserving `assets/` and `data/eval_*`; added `docker-compose.yml` defining `vidya` (`.env` cloud mode) plus optional `qdrant/qdrant:v1.15.1` service under `profiles: ["local-qdrant"]` with `/dev/tcp` `/readyz` healthcheck.
+- **Streamlit Community Cloud Packaging (`packages.txt`, `.streamlit/secrets.toml.example`)**: Added `packages.txt` (`libgomp1` for `onnxruntime`) and placeholder-only `.streamlit/secrets.toml.example` (`AUTH_COOKIE_SECURE = "true"` for HTTPS cookies).
+- **Offline Deployment Infra Suite (`tests/test_deploy_infra.py`)**: Added 15 offline `unittest` checks covering CLI/MCP Streamlit-import isolation, `os.getenv` -> `st.secrets` precedence, missing `secrets.toml` resilience, backend secret propagation (`auth`, `storage`, `ingestion`), `Dockerfile` hardening, `.dockerignore` exclusions/preserved assets, `docker-compose.yml` `--profile local-qdrant` topology, `packages.txt`, `.streamlit/config.toml`, and zero-secret hygiene.
+
+### Changed
+- **Guarded `st.secrets` Configuration Bridge (`src/config.py`, `src/auth.py`, `src/storage.py`, `src/ingestion.py`)**: Added `_get_streamlit_secret()` and `get_config_value()` in `src/config.py` (`os.getenv` first, `st.secrets` only when `streamlit` is loaded and `st.runtime.exists()` is `True`), updated `get_active_api_key`, `is_supabase_configured`, `is_qdrant_configured`, and `is_jwt_configured`, and routed backend credential/cookie/TTL lookups in `src/auth.py`, `src/storage.py`, and `src/ingestion.py` through `get_config_value`.
+- **Streamlit Server Hardening (`.streamlit/config.toml`)**: Added `headless = true` and `enableXsrfProtection = true` alongside `maxUploadSize = 20` under `[server]`, preserving `[theme]` Light Mode Default.
+- **CI & Deployment Runbook (`.github/workflows/eval_ci.yml`, `README.md`, `dev/SRS.md`)**: Wired `python tests/test_deploy_infra.py` into `offline-validation` CI, replaced the legacy cloud snippet in `README.md` with Streamlit Community Cloud (including Guest Demo pre-seed guidance) and Docker Compose (`--profile local-qdrant`) runbooks, and synced `dev/SRS.md` to `v0.7.0`.
+
+### Verified
+- Offline test suite (`50/50` `unittest` cases across `test_auth_storage.py`, `test_deploy_infra.py`, `test_qdrant_multichat.py`, and `test_ui_app.py`, plus `test_sanity.py` [5/5], `test_eval_dataset.py` [9/9], `test_eval_scoring.py` [9/9], `test_eval_benchmark.py` [10/10], and `src/eval_benchmark.py` offline baseline check `12/12` PASS).
+
+---
+
 ## [0.6.0] — 2026-12-12 (Phase 6: Multi-Chat, Auth & Supabase/Qdrant Storage)
 *(Requirements `AUTH-01`, `AUTH-02`, `STOR-01`, `STOR-02`, `CHAT-01`, `CHAT-02`, `VEC-01`, `VEC-02`)*
 

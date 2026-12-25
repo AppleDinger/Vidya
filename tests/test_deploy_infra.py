@@ -19,6 +19,8 @@ try:
 except ImportError:  # pragma: no cover
     import tomli as tomllib  # type: ignore
 
+import yaml
+
 # Ensure root directory is on PYTHONPATH
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
@@ -349,6 +351,108 @@ class TestStreamlitCloudPackagingAndHygiene(unittest.TestCase):
         }
         self.assertIn(".env", gitignore_lines)
         self.assertIn(".streamlit/secrets.toml", gitignore_lines)
+
+
+class TestContainerAndComposeInfra(unittest.TestCase):
+    """DEPLOY-02: verify hardened Dockerfile, .dockerignore, and docker-compose.yml."""
+
+    def test_dockerfile_hardening_and_healthcheck(self):
+        dockerfile_path = PROJECT_ROOT / "Dockerfile"
+        self.assertTrue(dockerfile_path.exists(), "Dockerfile must exist at repo root")
+        content = dockerfile_path.read_text(encoding="utf-8")
+
+        self.assertIn("FROM python:3.13-slim", content)
+        for pkg in ("build-essential", "curl", "ca-certificates", "libgomp1"):
+            self.assertIn(pkg, content)
+        self.assertIn("COPY --chown=vidya:vidya . .", content)
+        self.assertIn("USER vidya", content)
+        self.assertIn("ms-marco-MiniLM-L-12-v2", content)
+        self.assertIn("EXPOSE 8501", content)
+        self.assertIn("HEALTHCHECK", content)
+        self.assertIn("/_stcore/health", content)
+        self.assertIn("ENTRYPOINT", content)
+        self.assertRegex(content, r"streamlit.*run.*app\.py")
+
+        # USER vidya must precede FlashRank pre-cache so /tmp cache is owned by vidya
+        user_idx = content.index("USER vidya")
+        cache_idx = content.index("ms-marco-MiniLM-L-12-v2")
+        self.assertLess(user_idx, cache_idx, "USER vidya must precede FlashRank pre-cache")
+
+        # Zero secrets or secret ENV/ARG declarations in Dockerfile
+        for forbidden in (
+            "GEMINI_API_KEY",
+            "GOOGLE_API_KEY",
+            "SUPABASE_SERVICE_ROLE_KEY",
+            "QDRANT_API_KEY",
+            "JWT_SECRET_KEY",
+            "AIza",
+            "sb_secret_",
+        ):
+            self.assertNotIn(forbidden, content)
+
+    def test_dockerignore_exclusions_and_preserved_assets(self):
+        dockerignore_path = PROJECT_ROOT / ".dockerignore"
+        self.assertTrue(dockerignore_path.exists(), ".dockerignore must exist at repo root")
+        entries = {
+            line.strip()
+            for line in dockerignore_path.read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.strip().startswith("#")
+        }
+
+        required_exclusions = {
+            ".env",
+            ".env.*",
+            ".git/",
+            "venv/",
+            ".venv/",
+            "__pycache__/",
+            "data/chroma_db/",
+            "data/eval_chroma_db/",
+            "data/uploads/",
+            "data/summaries/",
+            ".streamlit/secrets.toml",
+            ".planning/",
+            ".agents/",
+            "tests/",
+            "*.pdf",
+        }
+        missing = required_exclusions - entries
+        self.assertEqual(missing, set(), f"Missing .dockerignore rules: {missing}")
+
+        for must_keep in ("assets", "assets/", "data", "data/", "data/eval_results", "data/eval_results/", "data/eval_datasets", "data/eval_datasets/"):
+            self.assertNotIn(must_keep, entries, f".dockerignore must not exclude {must_keep}")
+
+    def test_docker_compose_topology_and_local_qdrant_profile(self):
+        compose_path = PROJECT_ROOT / "docker-compose.yml"
+        self.assertTrue(compose_path.exists(), "docker-compose.yml must exist at repo root")
+        data = yaml.safe_load(compose_path.read_text(encoding="utf-8"))
+        self.assertIsInstance(data, dict)
+        self.assertNotIn("version", data, "Deprecated top-level version key should be omitted")
+
+        services = data.get("services", {})
+        self.assertIn("vidya", services)
+        self.assertIn("qdrant", services)
+
+        vidya_svc = services["vidya"]
+        self.assertEqual(vidya_svc.get("build", {}).get("dockerfile"), "Dockerfile")
+        self.assertIn("8501:8501", vidya_svc.get("ports", []))
+        self.assertIn(".env", vidya_svc.get("env_file", []))
+        self.assertNotIn("depends_on", vidya_svc)
+        vidya_hc = " ".join(str(x) for x in vidya_svc.get("healthcheck", {}).get("test", []))
+        self.assertIn("/_stcore/health", vidya_hc)
+
+        qdrant_svc = services["qdrant"]
+        self.assertEqual(qdrant_svc.get("image"), "qdrant/qdrant:v1.15.1")
+        self.assertEqual(qdrant_svc.get("profiles"), ["local-qdrant"])
+        self.assertIn("6333:6333", qdrant_svc.get("ports", []))
+        self.assertIn("6334:6334", qdrant_svc.get("ports", []))
+        self.assertIn("qdrant_storage:/qdrant/storage", qdrant_svc.get("volumes", []))
+        self.assertIn("QDRANT__SERVICE__API_KEY", qdrant_svc.get("environment", {}))
+        qdrant_hc = " ".join(str(x) for x in qdrant_svc.get("healthcheck", {}).get("test", []))
+        self.assertIn("/dev/tcp/127.0.0.1/6333", qdrant_hc)
+        self.assertIn("/readyz", qdrant_hc)
+
+        self.assertIn("qdrant_storage", data.get("volumes", {}))
 
 
 if __name__ == "__main__":

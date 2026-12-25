@@ -1,0 +1,36 @@
+# Secrets & environment files
+.env
+.env.*
+.streamlit/secrets.toml
+.streamlit/cache/
+
+# Version control & CI
+.git/
+.github/
+
+# Python virtual environments & caches
+venv/
+.venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+
+# Local vector stores, uploads, summaries, and PDF binaries
+data/chroma_db/
+data/eval_chroma_db/
+data/uploads/
+data/summaries/
+*.pdf
+
+# GSD planning, tests, and local scratch files
+.planning/
+.agents/
+tests/
+.DS_Store
+Thumbs.db
+temp
+todo_vidya.txt

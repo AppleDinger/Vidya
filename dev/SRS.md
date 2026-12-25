@@ -1,9 +1,9 @@
 # Software Requirements Specification (SRS) — Vidya
 
 **Project:** Vidya (विद्या) — Document Intelligence & Conversational RAG Platform  
-**Version Baseline:** `v0.6.0` (Phases 1–6 Complete)  
+**Version Baseline:** `v0.7.0` (Phases 1–6 Complete; Phase 7 Packaging & Offline CI Complete, Live PaaS Checkpointed)  
 **Target Audience:** Technical Recruiters, AI Engineering Teams, External LLM Agents (Cursor / Claude Desktop)  
-**Last Synced:** 2026-12-25 (Phase 5 UI Overhaul & Landing Page Complete; Advancing to Phase 7 Deployment)
+**Last Synced:** 2026-12-25 (Phase 7 Deployment & Production Infra — Offline Packaging & CI Verified)
 
 ---
 
@@ -27,7 +27,8 @@ Vidya enforces strict separation of concerns across its Python modules:
 | Module / Entry Point | Responsibility |
 |---|---|
 | `app.py` | Editorial Precision NotebookLM 3-pane Streamlit UI (`.streamlit/config.toml` Light Mode Default), homepage with hidden sidebar, Auth (`EmailNotFoundError` → `"Sign Up Instead →"`) / Guest Demo gate, sticky workspace topbar, sidebar multi-chat CRUD, collapsible right interactive `Sources` panel (`<= 5` PDFs/chat, `×` detach, failed-upload rollback), `Account & Settings` (`Manage Uploaded PDFs`, password/account management), RAGAS KPI strip, paired parameter controls, and HTML-escaped `render_source_chunks` inspector. |
-| `src/config.py` | Centralized hyperparameters, directory paths (`CHROMA_DIR`, `EVAL_DATASETS_DIR`, `EVAL_RESULTS_DIR`, `EVAL_CHROMA_DIR`), model defaults/aliases, byte-exact Phase 06 quotas, and configuration gates (`is_api_key_configured`, `is_supabase_configured`, `is_qdrant_configured`, `is_jwt_configured`). |
+| `src/config.py` | Centralized hyperparameters, directory paths (`CHROMA_DIR`, `EVAL_DATASETS_DIR`, `EVAL_RESULTS_DIR`, `EVAL_CHROMA_DIR`), model defaults/aliases, byte-exact Phase 06 quotas, guarded `os.getenv` -> `st.secrets` configuration bridge (`_get_streamlit_secret`, `get_config_value`), and configuration gates (`is_api_key_configured`, `is_supabase_configured`, `is_qdrant_configured`, `is_jwt_configured`). |
+| `Dockerfile`, `.dockerignore`, `docker-compose.yml`, `packages.txt`, `.streamlit/config.toml`, `.streamlit/secrets.toml.example` | Production container packaging (`python:3.13-slim`, non-root `vidya` user, pre-cached FlashRank weights, `/_stcore/health`, optional `--profile local-qdrant` service) and Streamlit Community Cloud build/server/secrets configuration (`libgomp1`, `headless`, `enableXsrfProtection`, `maxUploadSize=20`). |
 | `src/auth.py` | Argon2id password hashing (`argon2-cffi`), `HS256` JWT issuance/verification (`PyJWT`), `HttpOnly` cookie header builders/reader, `EmailNotFoundError`, `change_user_password`, `delete_user_account`, and Guest/Demo session & temp-only logout cleanup. |
 | `src/storage.py` | `StorageRepository` (Supabase Postgres + private `vidya-pdfs` Storage) and `InMemoryStorageRepository` with SHA-256 deduplication, byte-exact quotas, `delete_user_document`, `update_user_password`, `delete_user`, and 5-table CRUD (`users`, `chats`, `documents`, `chat_documents`, `messages`). |
 | `supabase/schema.sql` | PostgreSQL DDL for `users`, `chats`, `documents`, `chat_documents`, and `messages` (JSONB `citations_json`, `graph_payload`) with cascade deletes and performance indexes. |
@@ -74,11 +75,11 @@ Vidya enforces strict separation of concerns across its Python modules:
 - **FR-13 (`STOR-01`, `STOR-02` — Supabase Storage & Postgres Persistence, Implemented):** `supabase/schema.sql` and `src/storage.py` manage private Supabase Storage PDFs (`{user_id}/{file_hash}.pdf`) with SHA-256 deduplication and byte-exact `25 MB / 20 PDFs` limits, plus relational Postgres CRUD for `users`, `chats`, `documents`, `messages` (`citations_json`, `graph_payload`), and `chat_documents`.
 - **FR-14 (`CHAT-01`, `CHAT-02`, `VEC-01`, `VEC-02` — Multi-Chat & Scoped Qdrant Retrieval, Implemented):** `app.py` provides sidebar multi-chat CRUD (`create`, `switch`, `rename`, `delete`) and cross-chat `+ Sources` attachment (`<= 5` PDFs/chat); `src/ingestion.py` and `src/chain.py` index `metadata.user_id`/`metadata.document_id` as `KEYWORD` fields and enforce mandatory Qdrant `must` filters on both dense and BM25 paths with empty-doc short-circuiting and deterministic `chunk_index` tie-breaking.
 
-### 3.6 Deployment & Portfolio Assets (`v0.7.0`–`v0.8.0` — Planned)
-- **FR-15 (`DEPLOY-01`, `DEPLOY-02` — Deployment & Production Infra, `v0.7.0`, Phase 7):**
-  - Live Streamlit Community Cloud deployment with encrypted secret management (`GEMINI_API_KEY`, Supabase, Qdrant, JWT).
-  - Production-ready `Dockerfile` and `docker-compose.yml` for isolated containerized deployment.
-- **FR-16 (`PORT-01`, `PORT-02` — Portfolio Demonstration Asset, `v0.8.0`, Phase 8):**
+### 3.6 Deployment & Portfolio Assets (`v0.7.0`–`v0.8.0`)
+- **FR-15 (`DEPLOY-01`, `DEPLOY-02` — Deployment & Production Infra, `v0.7.0`, Phase 7 — Implemented [Packaging & Offline CI Verified; Live PaaS Checkpointed]):**
+  - Streamlit Community Cloud packaging (`packages.txt`, `.streamlit/config.toml` `[server]`, `.streamlit/secrets.toml.example`), guarded `os.getenv` -> `st.secrets` bridge (`src/config.py`, `src/auth.py`, `src/storage.py`, `src/ingestion.py`), and live `share.streamlit.io` HTTPS verification checkpoint.
+  - Production-ready hardened `Dockerfile` (`python:3.13-slim`, non-root `vidya` user, pre-cached FlashRank `ms-marco-MiniLM-L-12-v2`, `:8501`, `/_stcore/health`), `.dockerignore`, and `docker-compose.yml` (`vidya` + optional `--profile local-qdrant` `qdrant/qdrant:v1.15.1` service).
+- **FR-16 (`PORT-01`, `PORT-02` — Portfolio Demonstration Asset, `v0.8.0`, Phase 8 — Planned):**
   - High-resolution interactive video walkthrough demonstrating zero-hallucination `[Page X]` citations and collapsible chunk/score auditing.
   - Recruiter showcase featuring architecture diagrams, RAGAS performance benchmarks, and portfolio highlights.
 
@@ -90,7 +91,7 @@ Vidya enforces strict separation of concerns across its Python modules:
 - **NFR-02 (Secrets & Data Hygiene):** `.env`, API keys (`AIza...`, `GEMINI_API_KEY`, `GOOGLE_API_KEY`), `data/chroma_db/`, and `data/eval_chroma_db/` must never be committed to git. All GenAI/RAGAS entry points must gate on `is_api_key_configured()` before external calls, and persisted diagnostic errors must redact credential patterns.
 - **NFR-03 (Free Tier Resilience):** Ingestion and evaluation pipelines must pace requests, apply bounded exponential backoff on transient `429`/`500`/`503`/`RESOURCE_EXHAUSTED` errors, and rotate across `AVAILABLE_LLM_MODELS` on `PerDay`/`RequestsPerDay` quota exhaustion.
 - **NFR-04 (Atomic & Strict Persistence):** Evaluation datasets and reports must be written atomically (`NamedTemporaryFile` + `os.fsync` + `os.replace`) with UTF-8 encoding and `allow_nan=False`.
-- **NFR-05 (Offline Testability):** Core modules and UI must be verifiable via fast offline test suites (`tests/test_sanity.py`, `tests/test_eval_dataset.py`, `tests/test_eval_scoring.py`, `tests/test_eval_benchmark.py`, `tests/test_ui_app.py`) using deterministic mocks and `AppTest` without network or API key dependencies.
+- **NFR-05 (Offline Testability):** Core modules, auth/storage isolation, deployment packaging, and UI must be verifiable via fast offline test suites (`tests/test_sanity.py`, `tests/test_eval_dataset.py`, `tests/test_eval_scoring.py`, `tests/test_eval_benchmark.py`, `tests/test_auth_storage.py`, `tests/test_qdrant_multichat.py`, `tests/test_ui_app.py`, `tests/test_deploy_infra.py`) using deterministic mocks and `AppTest` without network or API key dependencies.
 
 ---
 
@@ -105,7 +106,7 @@ Vidya enforces strict separation of concerns across its Python modules:
 | `v0.5.0` (Phase 4) | Regression Benchmarking (`EVAL-05`, `EVAL-06`) | Complete | 2026-12-08 |
 | `v0.5.0` (Phase 5) | UI and UX Overhaul (`UI-01`–`UI-07`, Editorial Precision & Landing Page) | Complete | 2026-12-25 |
 | `v0.6.0` (Phase 6) | Multi-Chat, Auth & Supabase/Qdrant Storage (`AUTH-01`–`VEC-02`) | Shipped / Complete | 2026-12-12 |
-| `v0.7.0` (Phase 7) | Deployment & Production Infra (`DEPLOY-01`, `DEPLOY-02`) | Planned | Future |
+| `v0.7.0` (Phase 7) | Deployment & Production Infra (`DEPLOY-01`, `DEPLOY-02`) | Packaging & Offline CI Complete (Live PaaS Checkpointed) | 2026-12-25 |
 | `v0.8.0` (Phase 8) | Portfolio Demonstration Asset (`PORT-01`, `PORT-02`) | Planned | Future |
 
 For detailed per-version and per-phase change records, see [CHANGELOG.md](CHANGELOG.md).

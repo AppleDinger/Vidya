@@ -50,6 +50,7 @@ jobs:
           python tests/test_auth_storage.py
           python tests/test_qdrant_multichat.py
           python tests/test_ui_app.py
+          python tests/test_deploy_infra.py
 
       - name: Run baseline threshold benchmark
         run: |

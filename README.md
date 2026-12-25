@@ -151,42 +151,57 @@ Use [`mcp_config.json.example`](file:///c:/Users/ramhm/Desktop/Ram_imp/Vidya/mcp
 
 ```text
 Vidya/
-├── .env.example              # Environment variables template
-├── .gitignore                # Security filters (blocks .env, venv, and vector stores)
+├── .env.example                    # Environment variables template
+├── .gitignore                      # Security filters (blocks .env, .streamlit/secrets.toml, venv, *.pdf)
+├── .dockerignore                   # Build-context exclusions preserving assets/ & data/eval_results/
+├── Dockerfile                      # Hardened python:3.13-slim image (non-root vidya, :8501, FlashRank pre-cache)
+├── docker-compose.yml              # vidya service (.env) + optional --profile local-qdrant service
+├── packages.txt                    # Debian apt dependency (libgomp1) for Streamlit Community Cloud
+├── .streamlit/
+│   ├── config.toml                 # Light Mode Default [theme] & hardened [server] settings
+│   └── secrets.toml.example        # Placeholder-only Streamlit Cloud secrets schema
 ├── .github/
 │   └── workflows/
-│       └── eval_ci.yml       # Offline CI (push/PR) + manual live workflow_dispatch
-├── AGENTS.md                 # Agentic operating guidelines & architectural boundaries
+│       └── eval_ci.yml             # Offline CI (push/PR) + manual live workflow_dispatch
+├── supabase/
+│   └── schema.sql                  # PostgreSQL DDL for users, chats, documents, chat_documents, messages
+├── AGENTS.md                       # Agentic operating guidelines & architectural boundaries
 ├── dev/
-│   ├── CHANGELOG.md          # Keep a Changelog per-phase & milestone history
-│   ├── SRS.md                # Software Requirements Specification & milestone roadmap
-│   ├── UI_RULES.md           # UI/UX design system & styling guidelines
-│   └── repomix-output.xml    # Packed repository context snapshot
-├── README.md                 # System documentation & architectural spec
-├── app.py                    # Streamlit frontend with hybrid controls & chunk inspector
-├── mcp_config.json.example   # Example MCP client configuration for Cursor / Claude Desktop
-├── requirements.txt          # Pinned production dependencies
-├── assets/                   # Sample PDFs for empirical verification
+│   ├── CHANGELOG.md                # Keep a Changelog per-phase & milestone history
+│   ├── SRS.md                      # Software Requirements Specification & milestone roadmap
+│   ├── UI_RULES.md                 # UI/UX design system & styling guidelines
+│   └── repomix-output.xml          # Packed repository context snapshot
+├── README.md                       # System documentation & architectural spec
+├── app.py                          # NotebookLM 3-pane Streamlit UI with hybrid controls & chunk inspector
+├── mcp_config.json.example         # Example MCP client configuration for Cursor / Claude Desktop
+├── requirements.txt                # Pinned production dependencies
+├── assets/                         # Logo SVG & sample PDFs for empirical verification
 ├── src/
 │   ├── __init__.py
-│   ├── config.py             # Centralized settings, Gemini defaults, hybrid & eval thresholds
-│   ├── ingestion.py          # PDF extraction, chunking, and ChromaDB persistence
-│   ├── chain.py              # Hybrid retriever (BM25 + RRF + FlashRank) & grounded QA chain
-│   ├── mcp_server.py         # FastMCP server exposing document tools to external agents
-│   ├── eval_dataset.py       # Synthetic QA dataset generator & lineage-preserving CLI
-│   ├── eval_scoring.py       # 3-mode RAGAS scoring suite & atomic report generator
-│   └── eval_benchmark.py     # Regression benchmark harness & CI threshold gate CLI
+│   ├── config.py                   # Centralized settings, guarded os.getenv -> st.secrets bridge, gates & thresholds
+│   ├── auth.py                     # Argon2id + HS256 JWT auth, HttpOnly cookies, and Guest Demo workflow
+│   ├── storage.py                  # Supabase Postgres & private Storage repository + in-memory test backend
+│   ├── ingestion.py                # PDF extraction, chunking, Qdrant scoped upserts & ChromaDB persistence
+│   ├── chain.py                    # Scoped Qdrant/ChromaDB hybrid retriever (BM25 + RRF + FlashRank) & QA chain
+│   ├── mcp_server.py               # FastMCP server exposing document tools to external agents
+│   ├── eval_dataset.py             # Synthetic QA dataset generator & lineage-preserving CLI
+│   ├── eval_scoring.py             # 3-mode RAGAS scoring suite & atomic report generator
+│   └── eval_benchmark.py           # Regression benchmark harness & CI threshold gate CLI
 ├── tests/
-│   ├── test_sanity.py        # Offline sanity & hybrid retrieval unit tests
-│   ├── test_eval_dataset.py  # Offline synthetic QA dataset generator tests
-│   ├── test_eval_scoring.py  # Offline RAGAS scoring suite tests
-│   └── test_eval_benchmark.py# Offline regression benchmark & CI workflow YAML tests
+│   ├── test_sanity.py              # Offline sanity & hybrid retrieval unit tests
+│   ├── test_eval_dataset.py        # Offline synthetic QA dataset generator tests
+│   ├── test_eval_scoring.py        # Offline RAGAS scoring suite tests
+│   ├── test_eval_benchmark.py      # Offline regression benchmark & CI workflow YAML tests
+│   ├── test_auth_storage.py        # Offline auth, JWT cookie, and storage quota tests
+│   ├── test_qdrant_multichat.py     # Offline Qdrant scoping & multi-chat isolation tests
+│   ├── test_ui_app.py              # Offline AppTest UI & config theme verification tests
+│   └── test_deploy_infra.py        # Offline Dockerfile, Compose, st.secrets & hygiene tests
 └── data/
-    ├── chroma_db/            # Persistent vector database storage (git-ignored)
-    ├── eval_chroma_db/       # Isolated evaluation vector store (git-ignored)
-    ├── eval_datasets/        # Tracked synthetic QA datasets (JSONL + .meta.json)
-    ├── eval_results/         # Tracked RAGAS eval & benchmark baseline reports
-    └── uploads/              # Local scratch space for uploaded files
+    ├── chroma_db/                  # Persistent local vector database storage (git-ignored)
+    ├── eval_chroma_db/             # Isolated evaluation vector store (git-ignored)
+    ├── eval_datasets/              # Tracked synthetic QA datasets (JSONL + .meta.json)
+    ├── eval_results/               # Tracked RAGAS eval & benchmark baseline reports
+    └── uploads/                    # Local scratch space for uploaded files
 ```
 
 ---
@@ -230,27 +245,47 @@ python src/eval_benchmark.py --live --max-samples 12 --output data/eval_results/
 
 ---
 
-## ☁️ Deployment Guide (Streamlit Community Cloud)
+## ☁️ Deployment Guide (`v0.7.0`)
 
-Vidya is structured for one-click deployment to **Streamlit Community Cloud**:
+Vidya supports two production-ready deployment targets using a centralized `os.getenv` -> `st.secrets` configuration bridge (`src/config.py`) while keeping CLI and MCP workflows completely isolated from Streamlit.
 
-1. **Push to GitHub**:
-   Ensure `.env` and local database directories are **not** committed (`.gitignore` handles this automatically).
+### Option A: Streamlit Community Cloud (`share.streamlit.io`)
+
+1. **Push `main` to GitHub:**
+   Ensure `.env`, `.streamlit/secrets.toml`, `*.pdf`, and local vector directories remain excluded by `.gitignore`.
+2. **Create App on Streamlit Community Cloud:**
+   - Open [share.streamlit.io](https://share.streamlit.io/) -> **New app**, select your repository and `main` branch, and set **Main file path** to `app.py`.
+   - Open **Advanced settings** and set **Python version** to **`3.13`**.
+   - Streamlit Cloud automatically installs `packages.txt` (`libgomp1` for `onnxruntime`) and `requirements.txt`, and applies `.streamlit/config.toml` (`headless = true`, `enableXsrfProtection = true`, `maxUploadSize = 20`).
+3. **Configure Encrypted Secrets:**
+   - Open **App Settings -> Secrets** and paste the schema from [`.streamlit/secrets.toml.example`](file:///c:/Users/ramhm/Desktop/Ram_imp/Vidya/.streamlit/secrets.toml.example), replacing all `your_*` placeholders with live values:
+     - `GEMINI_API_KEY` (and optional `GEMINI_MODEL_NAME`, `GEMINI_EMBEDDING_MODEL`)
+     - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET = "vidya-pdfs"`
+     - `QDRANT_URL`, `QDRANT_API_KEY`, `QDRANT_COLLECTION_NAME = "vidya_chunks"`
+     - `JWT_SECRET_KEY`, `JWT_TTL_HOURS = 24`, `AUTH_COOKIE_SECURE = "true"` (required for HTTPS `HttpOnly; Secure` cookies), `DEMO_GUEST_EMAIL = "guest@vidya.demo"`
+4. **Pre-seed Guest Demo Document (Recommended):**
+   - Because `*.pdf` is gitignored, `assets/Partially_Hybrid_PQC_Auth.pdf` is absent from the cloned PaaS repo. Run `streamlit run app.py` once locally against `.env` pointing to your live Supabase + Qdrant backends and click **Guest Demo** so `guest@vidya.demo` and the PQC seed PDF chunks are pre-seeded before public visitors arrive.
+
+### Option B: Docker & Docker Compose
+
+1. **Prepare `.env`:**
    ```bash
-   git add .
-   git commit -m "feat: Vidya hybrid RAG + MCP platform"
-   git push origin main
+   cp .env.example .env     # Linux/macOS
+   copy .env.example .env   # Windows
    ```
-2. **Deploy on Streamlit Cloud**:
-   - Go to [share.streamlit.io](https://share.streamlit.io/).
-   - Select your repository and point the main file path to `app.py`.
-3. **Configure Secrets**:
-   - In the Streamlit Cloud dashboard, click **Advanced Settings** -> **Secrets**.
-   - Add your Gemini API key:
-     ```toml
-     GEMINI_API_KEY = "your_gemini_api_key_here"
-     ```
-   - Click **Deploy**. Your app is live!
+   Populate `GEMINI_API_KEY`, `SUPABASE_*`, `QDRANT_*`, and `JWT_SECRET_KEY` (keep `AUTH_COOKIE_SECURE=false` for local `http://localhost:8501`).
+2. **Cloud Backend Mode (Supabase + Qdrant Cloud):**
+   ```bash
+   docker compose up --build -d
+   curl --fail http://localhost:8501/_stcore/health
+   ```
+   Runs the hardened non-root `vidya` container (`python:3.13-slim`, pre-cached FlashRank `ms-marco-MiniLM-L-12-v2`, exposed on port `8501`).
+3. **Isolated Local Qdrant Mode (`--profile local-qdrant`):**
+   ```bash
+   QDRANT_URL=http://qdrant:6333 QDRANT_API_KEY=local-dev-qdrant-key \
+     docker compose --profile local-qdrant up --build -d
+   ```
+   Starts `qdrant/qdrant:v1.15.1` (`6333`/`6334`, named volume `qdrant_storage`, `/readyz` healthcheck) alongside `vidya` for isolated local testing.
 
 ---
 

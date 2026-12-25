@@ -22,8 +22,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased] — v0.5.0 (Phases 2–5: RAGAS Automated Evaluation Pipeline & Editorial UI)
 
-### Phase 5: UI and UX Overhaul (`RESUMING`) — 2026-12-11
-*(Requirements `UI-01`–`UI-07`; resuming after Phase 6 `v0.6.0` approval for final verification, validation & security)*
+### Phase 5: UI and UX Overhaul (`COMPLETE`) — 2026-12-25
+*(Requirements `UI-01`–`UI-07`; completed browser UAT & Editorial Precision landing page polish after Phase 6 `v0.6.0`)*
+
+#### Changed / Added (2026-12-25 Close-Out)
+- **Editorial Precision Landing Page Redesign (`app.py`, `assets/Vidya_logo.svg`)**: Integrated `assets/Vidya_logo.svg` in the top utility bar alongside `[VIDYA]`, `v0.6.0` badge, and `[GitHub]`/`[Author]` links; built the two-column hero with `Plus Jakarta Sans` headline, primary `#1D4ED8` **Enter Workspace →** + outlined **Launch PQC Baseline Demo** CTAs, and clickable **Sample Grounded Query** / **Source Chunks** live demo card launching directly into the FlashRank `[Page 4]` baseline; styled the three tertiary (`#6366F1`) feature highlight cards (`tabular-nums`), moved the summary strip into the bottom **Methodology** accordion, and pinned the `12px` monospace reproducibility footer flush to the viewport bottom.
+- **Auth, Upload & Contextual Prompt Polish (`src/auth.py`, `src/ingestion.py`, `src/chain.py`, `app.py`)**: Added offline RFC-style + typo-suggesting `validate_email_syntax()`, `st.form` Enter-key submission for Sign In/Sign Up, dropdown-only engine selectors (`filter_mode=None`), `EMBEDDING_DIMENSIONS` probe-skipping + 80-chunk Qdrant batching + `@st.cache_resource` client caching, `generate_broad_summary_file()` (`data/summaries/`), and `_SummaryAwareRetriever` for broad overview/summary queries (`35/35` `unittest` + `test_sanity.py` passing).
 
 #### Added
 - **Light Mode Default Theme (`.streamlit/config.toml`)**: Configured Archival Slate & Cobalt Light Mode defaults (`base="light"`, `primaryColor="#1D4ED8"`, `backgroundColor="#F9FAFB"`, `secondaryBackgroundColor="#F3F4F6"`, `textColor="#111827"`).

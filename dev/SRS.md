@@ -1,9 +1,9 @@
 # Software Requirements Specification (SRS) — Vidya
 
 **Project:** Vidya (विद्या) — Document Intelligence & Conversational RAG Platform  
-**Version Baseline:** `v0.6.0` (Phases 1–4 & Phase 6 Complete; Resuming Phase 5 UI Overhaul)  
+**Version Baseline:** `v0.6.0` (Phases 1–6 Complete)  
 **Target Audience:** Technical Recruiters, AI Engineering Teams, External LLM Agents (Cursor / Claude Desktop)  
-**Last Synced:** 2026-12-12 (Phase 6 `v0.6.0` Approved & Shipped; Resuming Phase 5 UI Verification & Polish)
+**Last Synced:** 2026-12-25 (Phase 5 UI Overhaul & Landing Page Complete; Advancing to Phase 7 Deployment)
 
 ---
 
@@ -103,7 +103,7 @@ Vidya enforces strict separation of concerns across its Python modules:
 | `v0.5.0` (Phase 2) | Synthetic QA Dataset Generation (`EVAL-01`, `EVAL-02`) | Complete | 2026-12-07 |
 | `v0.5.0` (Phase 3) | Automated Scoring Suite (`EVAL-03`, `EVAL-04`) | Complete | 2026-12-07 |
 | `v0.5.0` (Phase 4) | Regression Benchmarking (`EVAL-05`, `EVAL-06`) | Complete | 2026-12-08 |
-| `v0.5.0` (Phase 5) | UI and UX Overhaul (`UI-01`–`UI-07`, NotebookLM Layout) | Resuming | 2026-12-12 (Verify / Validate / Secure next) |
+| `v0.5.0` (Phase 5) | UI and UX Overhaul (`UI-01`–`UI-07`, Editorial Precision & Landing Page) | Complete | 2026-12-25 |
 | `v0.6.0` (Phase 6) | Multi-Chat, Auth & Supabase/Qdrant Storage (`AUTH-01`–`VEC-02`) | Shipped / Complete | 2026-12-12 |
 | `v0.7.0` (Phase 7) | Deployment & Production Infra (`DEPLOY-01`, `DEPLOY-02`) | Planned | Future |
 | `v0.8.0` (Phase 8) | Portfolio Demonstration Asset (`PORT-01`, `PORT-02`) | Planned | Future |

@@ -12,7 +12,6 @@ from __future__ import annotations
 from copy import deepcopy
 from datetime import datetime, timezone
 import hashlib
-import os
 from typing import Any
 import uuid
 
@@ -29,6 +28,7 @@ from src.config import (
     SUPABASE_SERVICE_ROLE_KEY,
     SUPABASE_STORAGE_BUCKET,
     SUPABASE_URL,
+    get_config_value,
     is_supabase_configured,
 )
 
@@ -74,8 +74,8 @@ def get_supabase_client() -> Any | None:
         return None
     from supabase import create_client
 
-    url = (os.getenv("SUPABASE_URL") or SUPABASE_URL).strip()
-    key = (os.getenv("SUPABASE_SERVICE_ROLE_KEY") or SUPABASE_SERVICE_ROLE_KEY).strip()
+    url = get_config_value("SUPABASE_URL", SUPABASE_URL)
+    key = get_config_value("SUPABASE_SERVICE_ROLE_KEY", SUPABASE_SERVICE_ROLE_KEY)
     return create_client(url, key)
 
 
@@ -377,7 +377,11 @@ class StorageRepository(_BaseQuotaMixin):
         if resolved_client is None:
             raise RuntimeError("Supabase is not configured.")
         self.client = resolved_client
-        self.bucket = bucket or SUPABASE_STORAGE_BUCKET
+        self.bucket = (
+            bucket
+            or get_config_value("SUPABASE_STORAGE_BUCKET", SUPABASE_STORAGE_BUCKET)
+            or SUPABASE_STORAGE_BUCKET
+        )
 
     def create_user(self, email: str, password_hash: str, role: str = "user") -> dict[str, Any]:
         resp = (

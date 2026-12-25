@@ -35,6 +35,7 @@ from src.config import (
     QDRANT_URL,
     SUMMARIES_DIR,
     get_active_api_key,
+    get_config_value,
     is_qdrant_configured,
 )
 
@@ -371,8 +372,8 @@ def get_qdrant_client(
     """Initialize a QdrantClient gated by is_qdrant_configured()."""
     if not url and not api_key and not is_qdrant_configured():
         raise ValueError("QDRANT_URL and QDRANT_API_KEY must be configured in .env")
-    resolved_url = (url or os.getenv("QDRANT_URL") or QDRANT_URL).strip()
-    resolved_key = (api_key or os.getenv("QDRANT_API_KEY") or QDRANT_API_KEY).strip()
+    resolved_url = (url or get_config_value("QDRANT_URL", QDRANT_URL)).strip()
+    resolved_key = (api_key or get_config_value("QDRANT_API_KEY", QDRANT_API_KEY)).strip()
     if not resolved_url or not resolved_key:
         raise ValueError("QDRANT_URL and QDRANT_API_KEY must be non-empty.")
     return QdrantClient(url=resolved_url, api_key=resolved_key)

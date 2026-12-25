@@ -6,6 +6,7 @@ and directory paths for reproducible and maintainable execution.
 """
 
 import os
+import sys
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -30,26 +31,57 @@ SUMMARIES_DIR.mkdir(exist_ok=True)
 # Load environment variables from .env file
 load_dotenv(dotenv_path=BASE_DIR / ".env")
 
+
+def _get_streamlit_secret(key: str) -> str:
+    """Read a secret from st.secrets only when Streamlit runtime is active."""
+    st_mod = sys.modules.get("streamlit")
+    if st_mod is None:
+        return ""
+    runtime = getattr(st_mod, "runtime", None)
+    exists_fn = getattr(runtime, "exists", None)
+    if not callable(exists_fn) or not exists_fn():
+        return ""
+    try:
+        secrets_obj = getattr(st_mod, "secrets", None)
+        if secrets_obj is None:
+            return ""
+        val = secrets_obj[key]
+        return "" if val is None else str(val).strip()
+    except Exception:
+        return ""
+
+
+def get_config_value(key: str, default: str = "") -> str:
+    """Return os.getenv(key) first, falling back to st.secrets only inside Streamlit."""
+    env_val = (os.getenv(key) or "").strip()
+    if env_val:
+        return env_val
+    secret_val = _get_streamlit_secret(key)
+    if secret_val:
+        return secret_val
+    return (default or "").strip()
+
+
 # API Keys & Secrets
 # Prioritize GEMINI_API_KEY, with fallback to GOOGLE_API_KEY
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY", "")
+GEMINI_API_KEY = get_config_value("GEMINI_API_KEY") or get_config_value("GOOGLE_API_KEY", "")
 
 # Phase 06: Supabase, Qdrant, JWT & Guest/Demo Settings
-SUPABASE_URL = os.getenv("SUPABASE_URL", "").strip()
-SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip()
-SUPABASE_STORAGE_BUCKET = os.getenv("SUPABASE_STORAGE_BUCKET", "vidya-pdfs").strip() or "vidya-pdfs"
+SUPABASE_URL = get_config_value("SUPABASE_URL", "")
+SUPABASE_SERVICE_ROLE_KEY = get_config_value("SUPABASE_SERVICE_ROLE_KEY", "")
+SUPABASE_STORAGE_BUCKET = get_config_value("SUPABASE_STORAGE_BUCKET", "vidya-pdfs") or "vidya-pdfs"
 
-QDRANT_URL = os.getenv("QDRANT_URL", "").strip()
-QDRANT_API_KEY = os.getenv("QDRANT_API_KEY", "").strip()
-QDRANT_COLLECTION_NAME = os.getenv("QDRANT_COLLECTION_NAME", "vidya_chunks").strip() or "vidya_chunks"
+QDRANT_URL = get_config_value("QDRANT_URL", "")
+QDRANT_API_KEY = get_config_value("QDRANT_API_KEY", "")
+QDRANT_COLLECTION_NAME = get_config_value("QDRANT_COLLECTION_NAME", "vidya_chunks") or "vidya_chunks"
 
-JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "").strip()
+JWT_SECRET_KEY = get_config_value("JWT_SECRET_KEY", "")
 JWT_ALGORITHM = "HS256"
-JWT_TTL_HOURS = int(os.getenv("JWT_TTL_HOURS", "24"))
+JWT_TTL_HOURS = int(get_config_value("JWT_TTL_HOURS", "24") or "24")
 AUTH_COOKIE_NAME = "vidya_session"
-AUTH_COOKIE_SECURE = os.getenv("AUTH_COOKIE_SECURE", "false").strip().lower() in {"1", "true", "yes"}
+AUTH_COOKIE_SECURE = get_config_value("AUTH_COOKIE_SECURE", "false").lower() in {"1", "true", "yes"}
 
-DEMO_GUEST_EMAIL = os.getenv("DEMO_GUEST_EMAIL", "guest@vidya.demo").strip() or "guest@vidya.demo"
+DEMO_GUEST_EMAIL = get_config_value("DEMO_GUEST_EMAIL", "guest@vidya.demo") or "guest@vidya.demo"
 DEMO_SEED_PDF_PATH = BASE_DIR / "assets" / "Partially_Hybrid_PQC_Auth.pdf"
 
 # Byte-exact Upload & Attachment Quotas (Phase 06)
@@ -76,7 +108,7 @@ _LEGACY_EMBEDDING_ALIASES = {
     "text-embedding-004": "models/gemini-embedding-001",
 }
 
-_raw_llm = os.getenv("GEMINI_MODEL_NAME", "gemini-2.5-flash").strip()
+_raw_llm = get_config_value("GEMINI_MODEL_NAME", "gemini-2.5-flash") or "gemini-2.5-flash"
 DEFAULT_LLM_MODEL = _LEGACY_LLM_ALIASES.get(_raw_llm, _raw_llm)
 AVAILABLE_LLM_MODELS = [
     "gemini-2.5-flash",
@@ -84,7 +116,7 @@ AVAILABLE_LLM_MODELS = [
     "gemini-flash-latest",
 ]
 # models/gemini-embedding-001 delivers state-of-the-art retrieval performance
-_raw_embed = os.getenv("GEMINI_EMBEDDING_MODEL", "models/gemini-embedding-001").strip()
+_raw_embed = get_config_value("GEMINI_EMBEDDING_MODEL", "models/gemini-embedding-001") or "models/gemini-embedding-001"
 DEFAULT_EMBEDDING_MODEL = _LEGACY_EMBEDDING_ALIASES.get(_raw_embed, _raw_embed)
 AVAILABLE_EMBEDDING_MODELS = [
     "models/gemini-embedding-001",
@@ -167,8 +199,12 @@ DEFAULT_EVAL_THRESHOLDS = {
 
 
 def get_active_api_key() -> str:
-    """Returns the active Gemini or Google API key from environment."""
-    return (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY", "") or GEMINI_API_KEY).strip()
+    """Returns the active Gemini or Google API key from env, st.secrets, or config."""
+    return (
+        get_config_value("GEMINI_API_KEY")
+        or get_config_value("GOOGLE_API_KEY")
+        or (GEMINI_API_KEY or "").strip()
+    )
 
 
 def is_api_key_configured() -> bool:
@@ -184,20 +220,20 @@ def _is_configured_value(value: str) -> bool:
 
 def is_supabase_configured() -> bool:
     """Check if Supabase URL and service role key are configured."""
-    url = (os.getenv("SUPABASE_URL") or SUPABASE_URL).strip()
-    key = (os.getenv("SUPABASE_SERVICE_ROLE_KEY") or SUPABASE_SERVICE_ROLE_KEY).strip()
+    url = get_config_value("SUPABASE_URL", SUPABASE_URL)
+    key = get_config_value("SUPABASE_SERVICE_ROLE_KEY", SUPABASE_SERVICE_ROLE_KEY)
     return _is_configured_value(url) and _is_configured_value(key)
 
 
 def is_qdrant_configured() -> bool:
     """Check if Qdrant URL and API key are configured."""
-    url = (os.getenv("QDRANT_URL") or QDRANT_URL).strip()
-    key = (os.getenv("QDRANT_API_KEY") or QDRANT_API_KEY).strip()
+    url = get_config_value("QDRANT_URL", QDRANT_URL)
+    key = get_config_value("QDRANT_API_KEY", QDRANT_API_KEY)
     return _is_configured_value(url) and _is_configured_value(key)
 
 
 def is_jwt_configured() -> bool:
     """Check if a valid JWT signing secret is configured."""
-    secret = (os.getenv("JWT_SECRET_KEY") or JWT_SECRET_KEY).strip()
+    secret = get_config_value("JWT_SECRET_KEY", JWT_SECRET_KEY)
     return _is_configured_value(secret)
 

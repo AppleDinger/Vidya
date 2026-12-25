@@ -11,7 +11,6 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from datetime import datetime, timedelta, timezone
 from http.cookies import SimpleCookie
-import os
 import re
 from typing import Any
 
@@ -30,6 +29,7 @@ from src.config import (
     JWT_ALGORITHM,
     JWT_SECRET_KEY,
     JWT_TTL_HOURS,
+    get_config_value,
 )
 
 
@@ -136,10 +136,31 @@ def verify_password(password_hash: str, password: str) -> bool:
 
 
 def _resolve_jwt_secret(secret: str | None = None) -> str:
-    candidate = (secret if secret is not None else (os.getenv("JWT_SECRET_KEY") or JWT_SECRET_KEY)).strip()
+    candidate = (
+        secret if secret is not None else get_config_value("JWT_SECRET_KEY", JWT_SECRET_KEY)
+    ).strip()
     if not candidate or candidate.startswith("your_"):
         raise AuthError("JWT_SECRET_KEY is not configured.")
     return candidate
+
+
+def _resolve_jwt_ttl_hours(ttl_hours: int | None = None) -> int:
+    if ttl_hours is not None:
+        return ttl_hours
+    raw_ttl = get_config_value("JWT_TTL_HOURS", str(JWT_TTL_HOURS))
+    try:
+        return int(raw_ttl)
+    except (TypeError, ValueError):
+        return JWT_TTL_HOURS
+
+
+def _resolve_cookie_secure(secure: bool | None = None) -> bool:
+    if secure is not None:
+        return secure
+    raw_secure = get_config_value("AUTH_COOKIE_SECURE", "")
+    if raw_secure:
+        return raw_secure.lower() in {"1", "true", "yes"}
+    return AUTH_COOKIE_SECURE
 
 
 def create_access_token(
@@ -151,7 +172,7 @@ def create_access_token(
 ) -> str:
     """Create a signed HS256 JWT containing user_id, email, and role."""
     signing_secret = _resolve_jwt_secret(secret)
-    effective_ttl = ttl_hours if ttl_hours is not None else JWT_TTL_HOURS
+    effective_ttl = _resolve_jwt_ttl_hours(ttl_hours)
     now = datetime.now(timezone.utc)
     payload = {
         "sub": str(user_id),
@@ -189,9 +210,8 @@ def build_session_cookie_header(
     morsel["httponly"] = True
     morsel["path"] = "/"
     morsel["samesite"] = "Lax"
-    morsel["max-age"] = max_age_seconds if max_age_seconds is not None else JWT_TTL_HOURS * 3600
-    use_secure = AUTH_COOKIE_SECURE if secure is None else secure
-    if use_secure:
+    morsel["max-age"] = max_age_seconds if max_age_seconds is not None else _resolve_jwt_ttl_hours() * 3600
+    if _resolve_cookie_secure(secure):
         morsel["secure"] = True
     return morsel.OutputString()
 
@@ -206,8 +226,7 @@ def build_logout_cookie_header(secure: bool | None = None) -> str:
     morsel["samesite"] = "Lax"
     morsel["max-age"] = 0
     morsel["expires"] = "Thu, 01 Jan 1970 00:00:00 GMT"
-    use_secure = AUTH_COOKIE_SECURE if secure is None else secure
-    if use_secure:
+    if _resolve_cookie_secure(secure):
         morsel["secure"] = True
     return morsel.OutputString()
 
@@ -264,7 +283,7 @@ def authenticate_user(repo: Any, email: str, password: str) -> dict[str, Any]:
 
 def login_guest_demo(repo: Any) -> dict[str, Any]:
     """Sign into the pre-seeded Guest/Demo account (role='guest')."""
-    guest_email = DEMO_GUEST_EMAIL.strip().lower()
+    guest_email = (get_config_value("DEMO_GUEST_EMAIL", DEMO_GUEST_EMAIL) or DEMO_GUEST_EMAIL).strip().lower()
     user = repo.get_user_by_email(guest_email)
     if not user:
         pw_hash = hash_password("guest-demo-session-only")

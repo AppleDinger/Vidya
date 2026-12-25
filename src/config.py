@@ -17,6 +17,7 @@ UPLOADS_DIR = DATA_DIR / "uploads"
 EVAL_DATASETS_DIR = DATA_DIR / "eval_datasets"
 EVAL_RESULTS_DIR = DATA_DIR / "eval_results"
 EVAL_CHROMA_DIR = DATA_DIR / "eval_chroma_db"
+SUMMARIES_DIR = DATA_DIR / "summaries"
 
 # Ensure data directories exist
 DATA_DIR.mkdir(exist_ok=True)
@@ -24,6 +25,7 @@ CHROMA_DIR.mkdir(exist_ok=True)
 UPLOADS_DIR.mkdir(exist_ok=True)
 EVAL_DATASETS_DIR.mkdir(exist_ok=True)
 EVAL_RESULTS_DIR.mkdir(exist_ok=True)
+SUMMARIES_DIR.mkdir(exist_ok=True)
 
 # Load environment variables from .env file
 load_dotenv(dotenv_path=BASE_DIR / ".env")
@@ -89,6 +91,11 @@ AVAILABLE_EMBEDDING_MODELS = [
     "models/gemini-embedding-2",
     "models/gemini-embedding-2-preview",
 ]
+EMBEDDING_DIMENSIONS = {
+    "models/gemini-embedding-001": 3072,
+    "models/gemini-embedding-2": 3072,
+    "models/gemini-embedding-2-preview": 3072,
+}
 DEFAULT_TEMPERATURE = 0.0
 
 # Chunking & Token Budgeting Strategy

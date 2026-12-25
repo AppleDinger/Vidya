@@ -12,6 +12,7 @@ from collections.abc import Callable, Mapping
 from datetime import datetime, timedelta, timezone
 from http.cookies import SimpleCookie
 import os
+import re
 from typing import Any
 
 from argon2 import PasswordHasher
@@ -45,6 +46,71 @@ class QuotaExceededError(ValueError):
 
 
 _PASSWORD_HASHER = PasswordHasher()
+
+_EMAIL_LOCAL_RE = re.compile(r"^[a-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}$")
+_EMAIL_LABEL_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")
+_EMAIL_TLD_RE = re.compile(r"^[a-z]{2,24}$")
+
+_DOMAIN_TYPO_SUGGESTIONS: dict[str, str] = {
+    "gmial.com": "gmail.com",
+    "gamil.com": "gmail.com",
+    "gnail.com": "gmail.com",
+    "gmal.com": "gmail.com",
+    "gmai.com": "gmail.com",
+    "gmail.con": "gmail.com",
+    "gmail.co": "gmail.com",
+    "hotnail.com": "hotmail.com",
+    "hotmial.com": "hotmail.com",
+    "hotmal.com": "hotmail.com",
+    "hotmail.con": "hotmail.com",
+    "yaho.com": "yahoo.com",
+    "yahooo.com": "yahoo.com",
+    "yahoo.con": "yahoo.com",
+    "outlok.com": "outlook.com",
+    "outloo.com": "outlook.com",
+    "outlook.con": "outlook.com",
+    "icloud.con": "icloud.com",
+    "icoud.com": "icloud.com",
+    "protonmal.com": "protonmail.com",
+    "protonmail.con": "protonmail.com",
+}
+
+
+def validate_email_syntax(email: str) -> str:
+    """Validate email syntax and flag common domain typos offline (zero network latency)."""
+    normalized = (email or "").strip().lower()
+    if not normalized or any(ch.isspace() for ch in normalized) or normalized.count("@") != 1:
+        raise AuthError("Please enter a valid email address (e.g., name@domain.com).")
+
+    local, domain = normalized.split("@", 1)
+    if (
+        not local
+        or local.startswith(".")
+        or local.endswith(".")
+        or ".." in local
+        or not _EMAIL_LOCAL_RE.match(local)
+    ):
+        raise AuthError("Please enter a valid email address (invalid username before '@').")
+
+    if (
+        not domain
+        or len(domain) > 253
+        or "." not in domain
+        or domain.startswith(".")
+        or domain.endswith(".")
+        or ".." in domain
+    ):
+        raise AuthError("Please enter a valid email domain (e.g., name@domain.com).")
+
+    labels = domain.split(".")
+    if any(not _EMAIL_LABEL_RE.match(lbl) for lbl in labels) or not _EMAIL_TLD_RE.match(labels[-1]):
+        raise AuthError("Please enter a valid email domain (e.g., name@domain.com).")
+
+    if domain in _DOMAIN_TYPO_SUGGESTIONS:
+        suggestion = _DOMAIN_TYPO_SUGGESTIONS[domain]
+        raise AuthError(f"Email domain '{domain}' looks like a typo. Did you mean '{suggestion}'?")
+
+    return normalized
 
 
 def _sanitize_user(user: dict[str, Any]) -> dict[str, Any]:
@@ -174,9 +240,7 @@ def validate_guest_upload_quota(size_bytes: int, current_temp_count: int) -> Non
 
 def register_user(repo: Any, email: str, password: str) -> dict[str, Any]:
     """Register a new user with an Argon2id password hash."""
-    normalized_email = (email or "").strip().lower()
-    if not normalized_email or "@" not in normalized_email:
-        raise AuthError("Please provide a valid email address.")
+    normalized_email = validate_email_syntax(email)
     if repo.get_user_by_email(normalized_email):
         raise AuthError("An account with this email already exists.")
     pw_hash = hash_password(password)
@@ -186,9 +250,10 @@ def register_user(repo: Any, email: str, password: str) -> dict[str, Any]:
 
 def authenticate_user(repo: Any, email: str, password: str) -> dict[str, Any]:
     """Authenticate an existing user by email and Argon2id password verification."""
-    normalized_email = (email or "").strip().lower()
-    if not normalized_email or not password:
+    raw_email = (email or "").strip().lower()
+    if not raw_email or not password:
         raise AuthError("Please enter both email and password.")
+    normalized_email = validate_email_syntax(raw_email)
     user = repo.get_user_by_email(normalized_email)
     if not user:
         raise EmailNotFoundError("Email not found.")

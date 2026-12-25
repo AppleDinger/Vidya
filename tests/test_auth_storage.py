@@ -405,6 +405,22 @@ class TestPhase06StorageRepository(unittest.TestCase):
         self.assertEqual(repo.list_user_chats(user["id"]), [])
         self.assertEqual(repo.load_chat_messages(chat["id"], user["id"]), [])
 
+    def test_email_syntax_and_typo_validation(self):
+        from src.auth import AuthError, register_user, validate_email_syntax
+        from src.storage import InMemoryStorageRepository
+
+        self.assertEqual(validate_email_syntax("  Alice.Dev+1@Gmail.com "), "alice.dev+1@gmail.com")
+        self.assertEqual(validate_email_syntax("guest@vidya.demo"), "guest@vidya.demo")
+
+        for bad in ("notanemail", "a@b", "a..b@gmail.com", "user@domain..com", "user name@gmail.com", "user@-bad.com"):
+            with self.assertRaises(AuthError, msg=f"Expected rejection for {bad}"):
+                validate_email_syntax(bad)
+
+        repo = InMemoryStorageRepository()
+        with self.assertRaises(AuthError) as ctx:
+            register_user(repo, "ram@gmial.com", "strong-pass")
+        self.assertIn("gmail.com", str(ctx.exception))
+
 
 if __name__ == "__main__":
     unittest.main()

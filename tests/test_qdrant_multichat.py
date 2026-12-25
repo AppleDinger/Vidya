@@ -297,6 +297,73 @@ class TestQdrantMultichat(unittest.TestCase):
         for fn in (create_or_update_vectorstore, get_vectorstore, get_all_documents_from_vectorstore, clear_vectorstore):
             self.assertTrue(callable(fn))
 
+    def test_upload_skips_dimension_probe_when_collection_exists(self):
+        """Existing Qdrant collection skips embed_query('dimension probe') on upload."""
+        ensure_qdrant_collection(self.client, collection_name=self.collection, vector_size=8)
+        with patch.object(self.embeddings, "embed_query", side_effect=AssertionError("dimension probe must be skipped")):
+            count = upsert_document_chunks_qdrant(
+                self.client,
+                [Document(page_content="Fast upload chunk", metadata={"page": 1})],
+                self.embeddings,
+                user_id="user-fast",
+                document_id="doc-fast",
+                collection_name=self.collection,
+            )
+        self.assertEqual(count, 1)
+
+    def test_broad_summary_file_generation_and_summary_routing(self):
+        """generate_broad_summary_file writes .md summary and _SummaryAwareRetriever prioritizes it."""
+        import tempfile
+        from src.chain import _SummaryAwareRetriever, is_broad_summary_query
+        from src.ingestion import generate_broad_summary_file
+
+        chunks = [
+            Document(page_content="Abstract: Hybrid PQC authentication combines ML-KEM and ECDSA.", metadata={"page": 1, "chunk_index": 1, "total_chunks": 2}),
+            Document(page_content="Conclusion: Lattice-based handshakes add minimal latency.", metadata={"page": 2, "chunk_index": 2, "total_chunks": 2}),
+        ]
+        with tempfile.TemporaryDirectory() as tmpdir, patch("src.ingestion.get_active_api_key", return_value=""):
+            summary_path, summary_doc = generate_broad_summary_file(
+                chunks=chunks,
+                file_name="pqc_paper.pdf",
+                output_dir=Path(tmpdir),
+                file_hash="abcdef1234567890",
+            )
+            self.assertTrue(summary_path.exists())
+            self.assertIn("[Page 1]", summary_path.read_text(encoding="utf-8"))
+            self.assertEqual(summary_doc.metadata.get("doc_type"), "broad_summary")
+
+        self.assertTrue(is_broad_summary_query("summarise the paper"))
+        self.assertTrue(is_broad_summary_query("Give me an overview and key takeaways"))
+        self.assertFalse(is_broad_summary_query("What is ML-KEM-768?"))
+
+        upsert_document_chunks_qdrant(
+            self.client,
+            [summary_doc] + chunks,
+            self.embeddings,
+            user_id="user-sum",
+            document_id="doc-sum",
+            collection_name=self.collection,
+            vector_size=8,
+        )
+        base_ret = build_scoped_qdrant_retriever(
+            self.client,
+            self.embeddings,
+            user_id="user-sum",
+            document_ids=["doc-sum"],
+            collection_name=self.collection,
+            retrieval_k=2,
+            use_reranker=False,
+        )
+        aware = _SummaryAwareRetriever(
+            inner_retriever=base_ret,
+            corpus_loader=lambda: scroll_scoped_qdrant_documents(
+                self.client, user_id="user-sum", document_ids=["doc-sum"], collection_name=self.collection
+            ),
+        )
+        broad_results = aware.invoke("summarise the paper")
+        self.assertTrue(broad_results)
+        self.assertEqual(broad_results[0].metadata.get("doc_type"), "broad_summary")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

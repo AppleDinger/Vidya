@@ -3,6 +3,7 @@ Vidya: Enterprise Document Intelligence & Conversational RAG Assistant
 Streamlit Application Entrypoint (Editorial Precision Design System).
 """
 
+import base64
 import csv
 import html
 import io
@@ -36,6 +37,7 @@ from src.chain import build_rag_chain, generate_chat_title
 from src.config import (
     AVAILABLE_EMBEDDING_MODELS,
     AVAILABLE_LLM_MODELS,
+    BASE_DIR,
     CHROMA_DIR,
     DEFAULT_CHUNK_OVERLAP,
     DEFAULT_CHUNK_SIZE,
@@ -64,12 +66,13 @@ from src.ingestion import (
     clear_vectorstore,
     create_or_update_vectorstore,
     delete_document_chunks_qdrant,
+    generate_broad_summary_file,
     get_embeddings,
     get_qdrant_client,
     load_pdf,
     upsert_document_chunks_qdrant,
 )
-from src.storage import InMemoryStorageRepository, StorageRepository
+from src.storage import InMemoryStorageRepository, StorageRepository, compute_sha256
 
 # ==============================================================================
 # Page Configuration & Editorial Precision Styling
@@ -84,7 +87,7 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap');
 
     :root {
         --bg-canvas: #F9FAFB;
@@ -95,6 +98,9 @@ st.markdown(
         --border-hairline: #E5E7EB;
         --accent-primary: #1D4ED8;
         --accent-secondary: #0D9488;
+        --accent-tertiary: #6366F1;
+        --accent-tertiary-text: #4F46E5;
+        --accent-tertiary-bg: rgba(99, 102, 241, 0.08);
         --status-pass: #059669;
         --status-warn: #D97706;
         --status-fail: #DC2626;
@@ -112,6 +118,8 @@ st.markdown(
 
     header[data-testid="stHeader"] {
         background: transparent;
+        height: 2.25rem;
+        min-height: 0;
     }
 
     /* Hide Streamlit 'Press Enter to apply' hint that overlaps inputs */
@@ -132,10 +140,11 @@ st.markdown(
         border-bottom: 1px solid var(--border-hairline);
     }
 
-    .main .block-container {
+    .main .block-container,
+    [data-testid="stMainBlockContainer"] {
         max-width: 1280px;
-        padding-top: 0.5rem;
-        padding-bottom: 2.5rem;
+        padding-top: 0.75rem !important;
+        padding-bottom: 2.5rem !important;
     }
 
     /* Hide default Streamlit footer & lift chat input cleanly above fixed repro footer */
@@ -175,24 +184,33 @@ st.markdown(
         z-index: 50;
     }
 
-    /* Signature 48px Top Utility Bar */
+    /* Signature 48px+ Top Utility Bar (scaled cleanly for Vidya_logo.svg) */
     .utility-bar {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        height: 48px;
-        padding: 0 16px;
+        min-height: 48px;
+        height: 56px;
+        padding: 0 20px;
         background-color: var(--bg-surface);
         border: 1px solid var(--border-hairline);
         border-radius: 6px;
-        margin-bottom: 16px;
+        margin-bottom: 28px;
+        box-shadow: none;
     }
 
     .utility-bar-left {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 10px;
         font-size: 14px;
+    }
+
+    .utility-logo {
+        height: 36px;
+        width: auto;
+        display: block;
+        flex-shrink: 0;
     }
 
     .utility-acronym {
@@ -204,13 +222,199 @@ st.markdown(
         line-height: 1;
     }
 
-    /* Larger Centered Homepage Primary CTA */
-    [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] #vidya-home-cta-anchor) .stButton > button,
-    [data-testid="stVerticalBlock"]:has(#vidya-home-cta-anchor) .stButton > button {
-        min-height: 54px !important;
-        font-size: 16px !important;
+    /* Editorial Precision Two-Column Hero */
+    .home-hero-title {
+        font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        font-size: 38px;
+        font-weight: 700;
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+        color: var(--text-primary);
+        margin: 8px 0 14px 0;
+    }
+
+    .home-hero-subcopy {
+        font-size: 15px;
+        line-height: 1.6;
+        color: var(--text-secondary);
+        margin: 0 0 24px 0;
+        max-width: 520px;
+    }
+
+    /* Hero Action Buttons (Primary Cobalt + Secondary Outlined) */
+    .st-key-btn_enter_workspace button,
+    .st-key-btn_launch_demo button {
+        min-height: 44px !important;
+        font-size: 14px !important;
+        font-weight: 500 !important;
+        border-radius: 4px !important;
+        box-shadow: none !important;
+    }
+
+    .st-key-btn_enter_workspace button {
+        background-color: #1D4ED8 !important;
+        border: 1px solid #1D4ED8 !important;
+        color: #FFFFFF !important;
+    }
+
+    .st-key-btn_enter_workspace button p,
+    .st-key-btn_enter_workspace button span {
+        color: #FFFFFF !important;
+        font-weight: 500 !important;
+    }
+
+    .st-key-btn_enter_workspace button:hover {
+        background-color: #1E40AF !important;
+        border-color: #1E40AF !important;
+    }
+
+    .st-key-btn_launch_demo button {
+        background-color: var(--bg-surface) !important;
+        border: 1px solid #D1D5DB !important;
+        color: var(--text-primary) !important;
+    }
+
+    .st-key-btn_launch_demo button p,
+    .st-key-btn_launch_demo button span {
+        color: var(--text-primary) !important;
+        font-weight: 500 !important;
+    }
+
+    .st-key-btn_launch_demo button:hover {
+        border-color: var(--accent-primary) !important;
+        color: var(--accent-primary) !important;
+    }
+
+    .st-key-btn_launch_demo button:hover p {
+        color: var(--accent-primary) !important;
+    }
+
+    /* Sample Grounded Query Live Demo Card */
+    .st-key-sample_card_box {
+        background-color: var(--bg-surface) !important;
+        border: 1px solid var(--border-hairline) !important;
+        border-radius: 6px !important;
+        padding: 18px 20px !important;
+        box-shadow: none !important;
+    }
+
+    .sample-query-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 6px;
+    }
+
+    .sample-query-heading {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .live-demo-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--text-secondary);
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-hairline);
+        border-radius: 2px;
+        padding: 3px 8px;
+    }
+
+    .live-demo-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background-color: #0D9488;
+        display: inline-block;
+    }
+
+    .st-key-btn_sample_query button {
+        background-color: var(--accent-tertiary-bg) !important;
+        border: 1px solid #6366F1 !important;
+        border-radius: 4px !important;
+        padding: 10px 14px !important;
+        justify-content: flex-start !important;
+        text-align: left !important;
+        box-shadow: none !important;
+    }
+
+    .st-key-btn_sample_query button,
+    .st-key-btn_sample_query button p,
+    .st-key-btn_sample_query button span {
+        font-size: 13.5px !important;
+        font-weight: 500 !important;
+        color: var(--accent-tertiary-text) !important;
+    }
+
+    .st-key-btn_sample_query button:hover {
+        background-color: rgba(99, 102, 241, 0.14) !important;
+        border-color: #4F46E5 !important;
+    }
+
+    .sample-answer-box {
+        background-color: var(--bg-canvas);
+        border: 1px solid var(--border-hairline);
+        border-radius: 4px;
+        padding: 12px 14px;
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: var(--text-primary);
+        margin: 2px 0 2px 0;
+    }
+
+    .sample-cite {
+        color: var(--accent-primary);
+        font-weight: 600;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+    }
+
+    .st-key-btn_sample_chunks {
+        margin-bottom: 0 !important;
+    }
+
+    .st-key-btn_sample_chunks button {
+        background-color: var(--bg-subtle) !important;
+        border: 1px solid var(--border-hairline) !important;
+        border-radius: 4px 4px 0 0 !important;
+        padding: 8px 12px !important;
+        justify-content: flex-start !important;
+        text-align: left !important;
+        box-shadow: none !important;
+    }
+
+    .st-key-btn_sample_chunks button,
+    .st-key-btn_sample_chunks button p,
+    .st-key-btn_sample_chunks button span {
+        font-size: 12.5px !important;
         font-weight: 600 !important;
-        padding: 12px 32px !important;
+        color: var(--text-primary) !important;
+    }
+
+    .st-key-btn_sample_chunks button:hover {
+        border-color: var(--accent-primary) !important;
+    }
+
+    .st-key-btn_sample_chunks button:hover p {
+        color: var(--accent-primary) !important;
+    }
+
+    .sample-chunks-body {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-hairline);
+        border-top: none;
+        border-radius: 0 0 4px 4px;
+        padding: 10px 12px;
+        margin-top: -1rem;
+        font-family: 'JetBrains Mono', monospace;
+        font-variant-numeric: tabular-nums;
+        font-size: 12px;
+        color: var(--text-secondary);
     }
 
     .rect-badge {
@@ -267,13 +471,14 @@ st.markdown(
         font-weight: 600;
     }
 
-    /* Homepage Architecture Highlight Cards */
+    /* Homepage Architecture Highlight Cards (Tertiary Slate-Indigo Border) */
     .highlight-card {
         background-color: var(--bg-surface);
-        border: 1px solid var(--border-hairline);
+        border: 1px solid rgba(99, 102, 241, 0.78);
         border-radius: 6px;
-        padding: 16px;
+        padding: 18px 20px;
         height: 100%;
+        box-shadow: none;
     }
 
     .highlight-label {
@@ -282,7 +487,7 @@ st.markdown(
         font-weight: 600;
         text-transform: uppercase;
         letter-spacing: 0.08em;
-        color: var(--accent-primary);
+        color: var(--accent-tertiary-text);
         margin-bottom: 6px;
     }
 
@@ -291,6 +496,7 @@ st.markdown(
         font-weight: 600;
         color: var(--text-primary);
         margin-bottom: 6px;
+        font-variant-numeric: tabular-nums;
     }
 
     .highlight-body {
@@ -376,7 +582,7 @@ st.markdown(
         50% { opacity: 0.5; }
     }
 
-    /* Fixed App-Level Reproducibility Footer (11px Monospace, flush at bottom) */
+    /* Fixed App-Level Reproducibility Footer (12px Monospace, flush at bottom) */
     .repro-footer {
         position: fixed;
         bottom: 0;
@@ -392,7 +598,7 @@ st.markdown(
         background-color: var(--bg-canvas);
         border-top: 1px solid var(--border-hairline);
         font-family: 'JetBrains Mono', monospace;
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 400;
         line-height: 1;
         color: var(--text-secondary);
@@ -465,6 +671,18 @@ def format_actionable_error(what_failed: str, exc: Exception) -> tuple[str, str]
 
     headline = f"{what_failed} — {why}."
     return headline, redacted_detail
+
+
+@st.cache_resource
+def _cached_qdrant_client():
+    """Cache QdrantClient across Streamlit reruns to reduce connection overhead."""
+    return get_qdrant_client()
+
+
+@st.cache_resource
+def _cached_embeddings(api_key: str, model_name: str):
+    """Cache GoogleGenerativeAIEmbeddings client across reruns."""
+    return get_embeddings(api_key=api_key, model_name=model_name)
 
 
 @st.cache_data
@@ -569,6 +787,44 @@ def apply_preset(preset_id: str) -> None:
 
     if preset_id == "baseline":
         _restore_baseline_state()
+        return
+
+    if preset_id in ("sample_query", "sample_query_chunks"):
+        st.session_state.active_preset = "sample_query"
+        st.session_state.methodology_expanded = False
+        if preset_id == "sample_query_chunks":
+            st.session_state.expand_sources_default = True
+        st.session_state.messages = [
+            {
+                "role": "user",
+                "content": "How does FlashRank rerank the dense RRF candidates?",
+            },
+            {
+                "role": "assistant",
+                "content": (
+                    "BM25 and dense ChromaDB embeddings are fused using Reciprocal Rank Fusion (RRF). "
+                    "FlashRank then re-scores the top candidates using a cross-encoder model [Page 4], "
+                    "rejecting irrelevant chunks."
+                ),
+                "context": [
+                    SimpleNamespace(
+                        page_content=(
+                            "BM25 sparse lexical retrieval and dense ChromaDB vector similarity candidates "
+                            "are fused using Reciprocal Rank Fusion (RRF). FlashRank (ms-marco-MiniLM-L-12-v2) "
+                            "then cross-encoder re-scores the fused candidates to retain only the highest-relevance "
+                            "passages and reject irrelevant chunks."
+                        ),
+                        metadata={
+                            "file_name": "Partially_Hybrid_PQC_Auth.pdf",
+                            "page": 4,
+                            "chunk_index": 3,
+                            "total_chunks": 165,
+                            "relevance_score": 0.892,
+                        },
+                    )
+                ],
+            },
+        ]
         return
 
     if preset_id == "preset_a":
@@ -1042,18 +1298,34 @@ def return_home() -> None:
     st.session_state.active_view = "home"
 
 
+@st.cache_data
+def _load_vidya_logo_data_uri() -> str:
+    """Load and normalize assets/Vidya_logo.svg as an embedded SVG data URI."""
+    for candidate in (BASE_DIR / "assets" / "Vidya_logo.svg", BASE_DIR / "asset" / "Vidya_logo.svg"):
+        if candidate.exists():
+            raw = candidate.read_text(encoding="utf-8")
+            raw = raw.replace('fill="#F6F6F6"', 'fill="transparent"', 1)
+            if "viewBox=" not in raw:
+                raw = raw.replace('width="1024" height="1024"', 'viewBox="175 220 675 565"', 1)
+            encoded = base64.b64encode(raw.encode("utf-8")).decode("ascii")
+            return f"data:image/svg+xml;base64,{encoded}"
+    return ""
+
+
 def render_utility_bar() -> None:
-    """Render the signature 48px [VIDYA] utility bar."""
+    """Render the signature utility bar with Vidya_logo.svg, [VIDYA], badge, and repo links."""
+    logo_uri = _load_vidya_logo_data_uri()
+    logo_html = f'<img class="utility-logo" src="{logo_uri}" alt="Vidya Logo" />' if logo_uri else ""
     st.markdown(
-        """
+        f"""
         <div class="utility-bar">
             <div class="utility-bar-left">
+                {logo_html}
                 <span class="utility-acronym">[VIDYA]</span>
                 <span class="rect-badge">v0.6.0</span>
                 <span class="utility-title">Grounded Document Intelligence &amp; RAG Evaluation</span>
             </div>
             <div class="utility-bar-right">
-                <a href="https://github.com/AppleDinger/Vidya/blob/main/dev/SRS.md" target="_blank" rel="noopener">[Docs / SRS]</a>
                 <a href="https://github.com/AppleDinger/Vidya" target="_blank" rel="noopener">[GitHub]</a>
                 <a href="https://github.com/AppleDinger" target="_blank" rel="noopener">[Author]</a>
             </div>
@@ -1385,6 +1657,9 @@ if st.session_state.get("ui_theme") == "dark":
             --border-hairline: #1F2937;
             --accent-primary: #3B82F6;
             --accent-secondary: #14B8A6;
+            --accent-tertiary: #818CF8;
+            --accent-tertiary-text: #A5B4FC;
+            --accent-tertiary-bg: rgba(99, 102, 241, 0.14);
         }
         .stApp, [data-testid="stAppViewContainer"] {
             background-color: #0B0E14 !important;
@@ -1423,8 +1698,9 @@ if st.session_state.active_view == "home":
         header[data-testid="stHeader"] {
             display: none !important;
         }
-        .main .block-container {
-            padding-top: 10px !important;
+        .main .block-container,
+        [data-testid="stMainBlockContainer"] {
+            padding-top: 0.5rem !important;
             padding-bottom: 42px !important;
         }
         </style>
@@ -1449,13 +1725,14 @@ else:
                     render_actionable_error("Guest login failed", exc, key_prefix="sidebar_guest")
 
             with st.expander("Sign In / Sign Up", expanded=False):
-                _sb_email = st.text_input("Email", key="sb_auth_email")
-                _sb_pass = st.text_input("Password", type="password", key="sb_auth_password")
-                _s_in, _s_up = st.columns(2, gap="small")
-                with _s_in:
-                    _sb_do_in = st.button("Sign In", key="btn_sb_signin", use_container_width=True)
-                with _s_up:
-                    _sb_do_up = st.button("Sign Up", key="btn_sb_signup", use_container_width=True)
+                with st.form("sb_auth_form", clear_on_submit=False, border=False):
+                    _sb_email = st.text_input("Email", key="sb_auth_email")
+                    _sb_pass = st.text_input("Password", type="password", key="sb_auth_password")
+                    _s_in, _s_up = st.columns(2, gap="small")
+                    with _s_in:
+                        _sb_do_in = st.form_submit_button("Sign In", key="btn_sb_signin", use_container_width=True)
+                    with _s_up:
+                        _sb_do_up = st.form_submit_button("Sign Up", key="btn_sb_signup", use_container_width=True)
                 if _sb_do_in:
                     try:
                         auth_user = authenticate_user(_repo, _sb_email, _sb_pass)
@@ -1779,12 +2056,80 @@ bench_report = st.session_state.active_benchmark_report
 if st.session_state.active_view == "home":
     render_utility_bar()
 
+    _hybrid_metrics = ((eval_report or {}).get("summaries", {}).get("hybrid_reranked", {}).get("metrics", {}))
+    _faith_val = float(_hybrid_metrics.get("faithfulness", {}).get("mean", 0.9722) or 0.9722)
+    _recall_val = float(_hybrid_metrics.get("context_recall", {}).get("mean", 0.9545) or 0.9545)
+
+    hero_left, hero_right = st.columns([1.08, 1.0], gap="large")
+    with hero_left:
+        st.markdown(
+            """
+            <h1 class="home-hero-title">Grounded Document Intelligence,<br/>Verifiably Evaluated.</h1>
+            <p class="home-hero-subcopy">
+                Deterministic RAG engineered with hybrid retrieval, inline citation grounding,
+                and rigorous Ragas evaluation over complex multi-page documents.
+            </p>
+            """,
+            unsafe_allow_html=True,
+        )
+        st.markdown('<span id="vidya-home-cta-anchor"></span>', unsafe_allow_html=True)
+        btn_enter_col, btn_demo_col, _ = st.columns([1.0, 1.35, 0.35], gap="small")
+        with btn_enter_col:
+            if st.button("Enter Workspace →", key="btn_enter_workspace", type="primary", use_container_width=True):
+                enter_workspace()
+                st.rerun()
+        with btn_demo_col:
+            if st.button("Launch PQC Baseline Demo", key="btn_launch_demo", use_container_width=True):
+                enter_workspace("baseline")
+                st.rerun()
+
+    with hero_right:
+        with st.container(border=True, key="sample_card_box"):
+            st.markdown(
+                """
+                <div class="sample-query-header">
+                    <span class="sample-query-heading">Sample Grounded Query</span>
+                    <span class="live-demo-badge"><span class="live-demo-dot"></span>Live Demo</span>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            if st.button(
+                "Q: How does FlashRank rerank the dense RRF candidates?",
+                key="btn_sample_query",
+                use_container_width=True,
+            ):
+                enter_workspace("sample_query")
+                st.rerun()
+            st.markdown(
+                """
+                <div class="sample-answer-box">
+                    BM25 and dense ChromaDB embeddings are fused using Reciprocal Rank Fusion (RRF).
+                    FlashRank then re-scores the top candidates using a cross-encoder model
+                    <span class="sample-cite">[Page 4]</span>, rejecting irrelevant chunks.
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            if st.button(
+                "▾ Source Chunks",
+                key="btn_sample_chunks",
+                use_container_width=True,
+            ):
+                enter_workspace("sample_query_chunks")
+                st.rerun()
+            st.markdown(
+                '<div class="sample-chunks-body">Page 4, para 3 · Similarity 0.892</div>',
+                unsafe_allow_html=True,
+            )
+
+    st.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
     h1, h2, h3 = st.columns(3, gap="medium")
     with h1:
         st.markdown(
             """
             <div class="highlight-card">
-                <div class="highlight-label">01 · Hybrid Retrieval</div>
+                <div class="highlight-label">01 · HYBRID RETRIEVAL</div>
                 <div class="highlight-title">BM25 + Dense RRF + FlashRank</div>
                 <div class="highlight-body">Fuses sparse lexical matching with ChromaDB semantic vectors via Reciprocal Rank Fusion, then refines candidates with a local cross-encoder reranker.</div>
             </div>
@@ -1795,7 +2140,7 @@ if st.session_state.active_view == "home":
         st.markdown(
             """
             <div class="highlight-card">
-                <div class="highlight-label">02 · Zero Hallucination</div>
+                <div class="highlight-label">02 · ZERO HALLUCINATION</div>
                 <div class="highlight-title">Auditable [Page X] Grounding</div>
                 <div class="highlight-body">Deterministic <code>temperature=0.0</code> synthesis enforces inline page citations and an explicit insufficient-context fallback with inspectable source chunks.</div>
             </div>
@@ -1804,37 +2149,19 @@ if st.session_state.active_view == "home":
         )
     with h3:
         st.markdown(
-            """
+            f"""
             <div class="highlight-card">
-                <div class="highlight-label">03 · RAGAS v0.5.0</div>
-                <div class="highlight-title">0.9722 Faithfulness · 0.9545 Recall</div>
+                <div class="highlight-label">03 · RAGAS V0.5.0</div>
+                <div class="highlight-title">{_faith_val:.4f} Faithfulness · {_recall_val:.4f} Recall</div>
                 <div class="highlight-body">Benchmarked across 3 retrieval modes on a 20-page PQC specification with CI-gated regression thresholds and FastMCP interoperability.</div>
             </div>
             """,
             unsafe_allow_html=True,
         )
 
-    st.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
-    _, cta_center, _ = st.columns([1.2, 1.6, 1.2], gap="small")
-    with cta_center:
-        st.markdown('<span id="vidya-home-cta-anchor"></span>', unsafe_allow_html=True)
-        if st.button("Enter Workspace →", key="btn_enter_workspace", type="primary", use_container_width=True):
-            enter_workspace()
-            st.rerun()
-
-    st.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
     if eval_report:
-        demo_left, meth_right = st.columns([1.15, 2.85], gap="medium")
-        with demo_left:
-            if st.button("Launch PQC Baseline Demo", key="btn_launch_demo", use_container_width=True):
-                enter_workspace("baseline")
-                st.rerun()
-        with meth_right:
-            render_methodology_and_table(eval_report, bench_report)
-    else:
-        if st.button("Launch PQC Baseline Demo", key="btn_launch_demo"):
-            enter_workspace("baseline")
-            st.rerun()
+        st.markdown("<div style='height: 22px;'></div>", unsafe_allow_html=True)
+        render_methodology_and_table(eval_report, bench_report)
 
 elif st.session_state.active_view == "auth":
     render_utility_bar()
@@ -1855,9 +2182,10 @@ elif st.session_state.active_view == "auth":
             label_visibility="collapsed",
         )
         if tab_mode == "Sign In":
-            _a_email = st.text_input("Email", key="auth_signin_email")
-            _a_pass = st.text_input("Password", type="password", key="auth_signin_password")
-            _do_in = st.button("Sign In", key="btn_auth_signin", type="primary", use_container_width=True)
+            with st.form("auth_signin_form", clear_on_submit=False, border=False):
+                _a_email = st.text_input("Email", key="auth_signin_email")
+                _a_pass = st.text_input("Password", type="password", key="auth_signin_password")
+                _do_in = st.form_submit_button("Sign In", key="btn_auth_signin", type="primary", use_container_width=True)
             if _do_in:
                 try:
                     auth_user = authenticate_user(_get_storage_repo(), _a_email, _a_pass)
@@ -1888,9 +2216,10 @@ elif st.session_state.active_view == "auth":
                     use_container_width=True,
                 )
         else:
-            _r_email = st.text_input("Email", key="auth_signup_email")
-            _r_pass = st.text_input("Password", type="password", key="auth_signup_password")
-            _do_up = st.button("Create Account", key="btn_auth_signup", type="primary", use_container_width=True)
+            with st.form("auth_signup_form", clear_on_submit=False, border=False):
+                _r_email = st.text_input("Email", key="auth_signup_email")
+                _r_pass = st.text_input("Password", type="password", key="auth_signup_password")
+                _do_up = st.form_submit_button("Create Account", key="btn_auth_signup", type="primary", use_container_width=True)
             if _do_up:
                 try:
                     reg_user = register_user(_get_storage_repo(), _r_email, _r_pass)
@@ -2230,12 +2559,19 @@ else:
                                         raise ValueError(
                                             f"PDF '{uploaded_file.name}' contains no extractable text."
                                         )
+                                    _, summary_doc = generate_broad_summary_file(
+                                        chunks=file_chunks,
+                                        file_name=uploaded_file.name,
+                                        file_hash=compute_sha256(pdf_bytes),
+                                        model_name=selected_llm_model,
+                                        api_key=user_api_key,
+                                    )
                                     uploaded_records.append(
                                         {
                                             "file_name": uploaded_file.name,
                                             "pdf_bytes": pdf_bytes,
                                             "page_count": len(docs),
-                                            "chunks": file_chunks,
+                                            "chunks": [summary_doc] + file_chunks,
                                         }
                                     )
                                     all_docs.extend(docs)
@@ -2262,8 +2598,8 @@ else:
                                     if not doc_row.get("deduplicated"):
                                         created_doc_ids.append(doc_row["id"])
                                     if is_qdrant_configured() and not doc_row.get("deduplicated"):
-                                        q_client = get_qdrant_client()
-                                        q_emb = get_embeddings(api_key=user_api_key, model_name=selected_embedding_model)
+                                        q_client = _cached_qdrant_client()
+                                        q_emb = _cached_embeddings(user_api_key, selected_embedding_model)
                                         upsert_document_chunks_qdrant(
                                             q_client,
                                             rec["chunks"],
@@ -2286,8 +2622,8 @@ else:
                             if _src_user and _src_chat_id and is_qdrant_configured():
                                 attached_now = _src_repo.list_chat_documents(_src_chat_id, _src_user["id"])
                                 st.session_state.active_doc_ids = [d["id"] for d in attached_now]
-                                q_client = get_qdrant_client()
-                                q_emb = get_embeddings(api_key=user_api_key, model_name=selected_embedding_model)
+                                q_client = _cached_qdrant_client()
+                                q_emb = _cached_embeddings(user_api_key, selected_embedding_model)
                                 st.session_state.rag_chain = build_rag_chain(
                                     qdrant_client=q_client,
                                     embeddings=q_emb,

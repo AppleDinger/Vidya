@@ -382,6 +382,14 @@ class TestUIApp(unittest.TestCase):
         self.assertIn("filter_mode=None", app_source)
         self.assertIn("vidya-home-cta-anchor", app_source)
         self.assertIn("font-size: 22px;", app_source)
+        self.assertNotIn("[Docs / SRS]", app_source)
+        self.assertIn('[data-testid="stMainBlockContainer"]', app_source)
+        self.assertIn("auth_signin_form", app_source)
+        self.assertIn("auth_signup_form", app_source)
+        self.assertIn("Vidya_logo.svg", app_source)
+        self.assertIn("Sample Grounded Query", app_source)
+        self.assertIn("Source Chunks", app_source)
+        self.assertIn("#6366F1", app_source)
 
         with _offline_env_patch(), patch("src.config.GEMINI_API_KEY", ""):
             at = AppTest.from_file(str(PROJECT_ROOT / "app.py"), default_timeout=15)
@@ -396,6 +404,21 @@ class TestUIApp(unittest.TestCase):
             self.assertIsNone(at.session_state["current_user"])
             self.assertEqual(at.session_state["active_view"], "home")
 
+            # Clicking Sample Query opens baseline workspace with that question
+            at.button(key="btn_sample_query").click().run()
+            self.assertFalse(at.exception)
+            self.assertEqual(at.session_state["active_view"], "workspace")
+            self.assertIn("How does FlashRank rerank", at.session_state["messages"][0]["content"])
+            self.assertIn("[Page 4]", at.session_state["messages"][1]["content"])
+
+            # Return home and click Source Chunks -> opens baseline workspace with expanded sources
+            at.button(key="btn_back_home").click().run()
+            at.button(key="btn_sample_chunks").click().run()
+            self.assertFalse(at.exception)
+            self.assertEqual(at.session_state["active_view"], "workspace")
+            self.assertTrue(at.session_state["expand_sources_default"])
+            self.assertIn("How does FlashRank rerank", at.session_state["messages"][0]["content"])
+
     def test_apptest_email_not_found_signup_instead_and_pdf_removal(self):
         """Auth Sign-In unknown email -> Sign Up Instead pre-fills email; Account Remove PDF works."""
         with _offline_env_patch(), patch("src.config.GEMINI_API_KEY", ""):
@@ -405,8 +428,8 @@ class TestUIApp(unittest.TestCase):
             self.assertEqual(at.session_state["active_view"], "auth")
 
             # Unknown email sign-in should offer Sign Up Instead (no Load Baseline Example / Technical Error Details)
-            at.text_input(key="auth_signin_email").set_value("newuser@example.com").run()
-            at.text_input(key="auth_signin_password").set_value("secret123").run()
+            at.text_input(key="auth_signin_email").set_value("newuser@example.com")
+            at.text_input(key="auth_signin_password").set_value("secret123")
             at.button(key="btn_auth_signin").click().run()
             self.assertFalse(at.exception)
 
@@ -420,7 +443,7 @@ class TestUIApp(unittest.TestCase):
             self.assertEqual(at.session_state["auth_signup_email"], "newuser@example.com")
 
             # Create account and verify Sources panel is open by default
-            at.text_input(key="auth_signup_password").set_value("secret123").run()
+            at.text_input(key="auth_signup_password").set_value("secret123")
             at.button(key="btn_auth_signup").click().run()
             self.assertEqual(at.session_state["active_view"], "workspace")
             self.assertTrue(at.session_state["show_sources_panel"])

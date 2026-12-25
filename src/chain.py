@@ -8,7 +8,8 @@ Implements:
 4. End-to-end LCEL retrieval chain returning both final answers and retrieved context documents.
 """
 
-from typing import List, Optional
+import re
+from typing import Callable, List, Optional
 from langchain_core.callbacks import CallbackManagerForRetrieverRun
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.documents import Document
@@ -289,6 +290,75 @@ def scroll_scoped_qdrant_documents(
     return docs
 
 
+_BROAD_SUMMARY_RE = re.compile(
+    r"\b("
+    r"summari[sz]e|summary|overview|tl;?dr|takeaways?|main\s+(?:idea|points?|findings?|contributions?)|"
+    r"key\s+(?:points?|findings?|takeaways?|highlights?)|"
+    r"what\s+is\s+(?:this|the)\s+(?:paper|document|pdf|article|report)\s+about|"
+    r"explain\s+(?:this|the)\s+(?:paper|document|pdf|article|report)|"
+    r"gist|abstract|high[\s-]?level"
+    r")\b",
+    re.IGNORECASE,
+)
+
+
+def is_broad_summary_query(query: str) -> bool:
+    """Return True when a user prompt asks for a broad document summary or overview."""
+    return bool(_BROAD_SUMMARY_RE.search(query or ""))
+
+
+class _SummaryAwareRetriever(BaseRetriever):
+    """Prioritize indexed broad_summary chunks when the query asks for a document overview."""
+
+    inner_retriever: BaseRetriever
+    corpus_loader: Optional[Callable[[], List[Document]]] = Field(default=None, exclude=True)
+
+    def _get_relevant_documents(
+        self,
+        query: str,
+        *,
+        run_manager: Optional[CallbackManagerForRetrieverRun] = None,
+    ) -> List[Document]:
+        if not is_broad_summary_query(query):
+            return self.inner_retriever.invoke(query)
+
+        summary_docs: List[Document] = []
+        if self.corpus_loader is not None:
+            try:
+                all_docs = self.corpus_loader() or []
+                summary_docs = [
+                    d for d in all_docs
+                    if (d.metadata or {}).get("doc_type") == "broad_summary"
+                ]
+            except Exception:
+                summary_docs = []
+
+        retrieved = self.inner_retriever.invoke(query)
+        if not summary_docs:
+            return retrieved
+
+        seen = {
+            (
+                str((d.metadata or {}).get("document_id", "")),
+                int((d.metadata or {}).get("chunk_index", 0) or 0),
+                d.page_content,
+            )
+            for d in summary_docs
+        }
+        merged = list(summary_docs)
+        for doc in retrieved:
+            meta = doc.metadata or {}
+            key = (
+                str(meta.get("document_id", "")),
+                int(meta.get("chunk_index", 0) or 0),
+                doc.page_content,
+            )
+            if key not in seen:
+                seen.add(key)
+                merged.append(doc)
+        return merged
+
+
 class _EmptyScopeRetriever(BaseRetriever):
     """Short-circuit retriever returning [] when active_doc_ids is empty."""
 
@@ -476,11 +546,12 @@ def build_rag_chain(
     llm = get_llm(model_name=model_name, api_key=api_key)
 
     if qdrant_client is not None and user_id is not None:
-        retriever = build_scoped_qdrant_retriever(
+        clean_doc_ids = list(document_ids or [])
+        base_retriever = build_scoped_qdrant_retriever(
             client=qdrant_client,
             embeddings=embeddings,
             user_id=user_id,
-            document_ids=document_ids or [],
+            document_ids=clean_doc_ids,
             collection_name=collection_name,
             retrieval_k=retrieval_k,
             use_hybrid=use_hybrid,
@@ -489,10 +560,23 @@ def build_rag_chain(
             sparse_weight=sparse_weight,
             candidate_k=candidate_k,
         )
+        retriever: BaseRetriever = (
+            _SummaryAwareRetriever(
+                inner_retriever=base_retriever,
+                corpus_loader=lambda: scroll_scoped_qdrant_documents(
+                    client=qdrant_client,
+                    user_id=user_id,
+                    document_ids=clean_doc_ids,
+                    collection_name=collection_name,
+                ),
+            )
+            if clean_doc_ids
+            else base_retriever
+        )
     else:
         if vectorstore is None:
             raise ValueError("Either vectorstore (Chroma) or (qdrant_client, user_id) must be provided.")
-        retriever = build_hybrid_retriever(
+        base_retriever = build_hybrid_retriever(
             vectorstore=vectorstore,
             retrieval_k=retrieval_k,
             use_hybrid=use_hybrid,
@@ -500,6 +584,10 @@ def build_rag_chain(
             dense_weight=dense_weight,
             sparse_weight=sparse_weight,
             candidate_k=candidate_k,
+        )
+        retriever = _SummaryAwareRetriever(
+            inner_retriever=base_retriever,
+            corpus_loader=lambda: get_all_documents_from_vectorstore(vectorstore),
         )
 
     # 1. Create history-aware retriever

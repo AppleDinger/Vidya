@@ -6,6 +6,7 @@ embedding generation with Google Gemini text-embedding-004, and persistent Chrom
 """
 
 import os
+import re
 import shutil
 import time
 import uuid
@@ -15,7 +16,7 @@ from typing import List, Optional
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_google_genai import GoogleGenerativeAIEmbeddings
+from langchain_google_genai import ChatGoogleGenerativeAI, GoogleGenerativeAIEmbeddings
 from langchain_chroma import Chroma
 from qdrant_client import QdrantClient, models
 from langchain_qdrant import QdrantVectorStore
@@ -25,10 +26,14 @@ from src.config import (
     DEFAULT_CHUNK_SIZE,
     DEFAULT_CHUNK_OVERLAP,
     DEFAULT_EMBEDDING_MODEL,
+    DEFAULT_LLM_MODEL,
+    DEFAULT_TEMPERATURE,
     CHROMA_DIR,
+    EMBEDDING_DIMENSIONS,
     QDRANT_API_KEY,
     QDRANT_COLLECTION_NAME,
     QDRANT_URL,
+    SUMMARIES_DIR,
     get_active_api_key,
     is_qdrant_configured,
 )
@@ -262,7 +267,7 @@ def create_or_update_vectorstore(
                         is_daily_limit = "PerDay" in err_msg or "RequestsPerDay" in err_msg
                         is_rate_limit = "429" in err_msg or "RESOURCE_EXHAUSTED" in err_msg
                         if is_rate_limit and not is_daily_limit and attempt < 2:
-                            time.sleep(62)
+                            time.sleep(15 * (attempt + 1))
                         else:
                             raise
             assert vectorstore is not None
@@ -422,15 +427,21 @@ def upsert_document_chunks_qdrant(
         return 0
 
     resolved_size = vector_size
-    if resolved_size is None:
-        probe_vec = embeddings.embed_query("dimension probe")
-        resolved_size = len(probe_vec)
+    if not client.collection_exists(collection_name):
+        if resolved_size is None:
+            emb_model_name = getattr(embeddings, "model", None) or ""
+            resolved_size = EMBEDDING_DIMENSIONS.get(emb_model_name)
+        if resolved_size is None:
+            probe_vec = embeddings.embed_query("dimension probe")
+            resolved_size = len(probe_vec)
 
-    ensure_qdrant_collection(
-        client,
-        collection_name=collection_name,
-        vector_size=resolved_size,
-    )
+        ensure_qdrant_collection(
+            client,
+            collection_name=collection_name,
+            vector_size=resolved_size,
+        )
+    else:
+        ensure_qdrant_payload_indexes(client, collection_name=collection_name)
 
     enriched: List[Document] = []
     point_ids: List[str] = []
@@ -452,7 +463,7 @@ def upsert_document_chunks_qdrant(
         collection_name=collection_name,
         embedding=embeddings,
     )
-    batch_size = 32
+    batch_size = 80
     for start in range(0, len(enriched), batch_size):
         vectorstore.add_documents(
             enriched[start : start + batch_size],
@@ -492,3 +503,115 @@ def delete_document_chunks_qdrant(
             )
         ),
     )
+
+
+def _select_summary_sample_chunks(chunks: List[Document], max_samples: int = 12) -> List[Document]:
+    """Select intro, middle, and conclusion chunks for grounded broad summarization."""
+    if len(chunks) <= max_samples:
+        return list(chunks)
+
+    head_indices = list(range(min(6, len(chunks))))
+    tail_start = max(6, len(chunks) - 3)
+    tail_indices = list(range(tail_start, len(chunks)))
+    mid_span = tail_start - 6
+    mid_indices: List[int] = []
+    if mid_span > 0:
+        step = max(1, mid_span // 3)
+        mid_indices = list(range(6, tail_start, step))[:3]
+
+    seen: set[int] = set()
+    selected: List[Document] = []
+    for idx in head_indices + mid_indices + tail_indices:
+        if idx not in seen:
+            seen.add(idx)
+            selected.append(chunks[idx])
+    return selected[:max_samples]
+
+
+def _build_extractive_fallback_summary(file_name: str, sampled: List[Document]) -> str:
+    """Build a deterministic [Page X]-grounded summary when LLM synthesis is unavailable."""
+    lines = [
+        f"# Broad Summary: {file_name}",
+        "",
+        "## Representative Document Excerpts",
+    ]
+    for doc in sampled[:6]:
+        page = (doc.metadata or {}).get("page", "N/A")
+        snippet = " ".join((doc.page_content or "").split())[:320]
+        if snippet:
+            lines.append(f"- **[Page {page}]** {snippet}...")
+    return "\n".join(lines).strip()
+
+
+def generate_broad_summary_file(
+    chunks: List[Document],
+    file_name: str,
+    output_dir: Path = SUMMARIES_DIR,
+    file_hash: Optional[str] = None,
+    model_name: str = DEFAULT_LLM_MODEL,
+    api_key: Optional[str] = None,
+) -> tuple[Path, Document]:
+    """
+    Generate and persist a grounded broad summary markdown file for a newly added PDF,
+    and return (summary_path, summary_document) for vector indexing.
+    """
+    if not chunks:
+        raise ValueError("Cannot generate a broad summary from empty chunks.")
+
+    sampled = _select_summary_sample_chunks(chunks)
+    excerpts = "\n\n".join(
+        f"[Page {(doc.metadata or {}).get('page', 'N/A')}]\n{doc.page_content.strip()}"
+        for doc in sampled
+        if (doc.page_content or "").strip()
+    )
+
+    resolved_key = (api_key or get_active_api_key() or "").strip()
+    summary_body = ""
+    if resolved_key and not resolved_key.startswith("your_"):
+        try:
+            llm = ChatGoogleGenerativeAI(
+                model=model_name or DEFAULT_LLM_MODEL,
+                temperature=DEFAULT_TEMPERATURE,
+                google_api_key=resolved_key,
+            )
+            prompt = (
+                f"You are Vidya. Write a concise, strictly grounded broad summary of '{file_name}' "
+                "using ONLY the provided excerpts. Cover: (1) Topic & Objective, (2) Methodology / Architecture, "
+                "and (3) Key Findings / Conclusions. Cite [Page X] for every claim.\n\n"
+                f"Excerpts:\n{excerpts[:18000]}"
+            )
+            resp = llm.invoke(prompt)
+            summary_body = str(getattr(resp, "content", resp) or "").strip()
+        except Exception:
+            summary_body = ""
+
+    if not summary_body:
+        summary_body = _build_extractive_fallback_summary(file_name, sampled)
+
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    safe_stem = re.sub(r"[^A-Za-z0-9._-]+", "_", Path(file_name).stem).strip("_") or "document"
+    suffix = f"_{file_hash[:8]}" if file_hash else ""
+    summary_path = output_dir / f"{safe_stem}{suffix}_summary.md"
+
+    tmp_path = summary_path.with_suffix(".md.tmp")
+    tmp_path.write_text(summary_body, encoding="utf-8")
+    os.replace(tmp_path, summary_path)
+
+    total_chunks = max(
+        int((chunks[0].metadata or {}).get("total_chunks", len(chunks)) or len(chunks)),
+        len(chunks),
+    )
+    summary_doc = Document(
+        page_content=f"[Document Overview & Broad Summary of {file_name}]\n\n{summary_body}",
+        metadata={
+            "source": file_name,
+            "file_name": file_name,
+            "page": 1,
+            "chunk_index": 0,
+            "total_chunks": total_chunks,
+            "doc_type": "broad_summary",
+            "summary_path": str(summary_path),
+        },
+    )
+    return summary_path, summary_doc

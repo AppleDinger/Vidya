@@ -20,6 +20,7 @@ __pycache__/
 data/chroma_db/
 data/eval_chroma_db/
 data/uploads/
+data/summaries/
 *.pdf
 
 # Streamlit logs & cache

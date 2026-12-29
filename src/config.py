@@ -107,7 +107,18 @@ _LEGACY_LLM_ALIASES = {
 _LEGACY_EMBEDDING_ALIASES = {
     "models/text-embedding-004": "models/gemini-embedding-001",
     "text-embedding-004": "models/gemini-embedding-001",
+    "models/gemini-embedding-004": "models/gemini-embedding-001",
+    "gemini-embedding-004": "models/gemini-embedding-001",
+    "models/embedding-001": "models/gemini-embedding-001",
+    "embedding-001": "models/gemini-embedding-001",
 }
+
+
+def normalize_embedding_model(model_name: str | None) -> str:
+    """Resolve deprecated/alias embedding model names to a supported Gemini model."""
+    cleaned = (model_name or "").strip() or "models/gemini-embedding-001"
+    return _LEGACY_EMBEDDING_ALIASES.get(cleaned, cleaned)
+
 
 _raw_llm = get_config_value("GEMINI_MODEL_NAME", "gemini-2.5-flash") or "gemini-2.5-flash"
 DEFAULT_LLM_MODEL = _LEGACY_LLM_ALIASES.get(_raw_llm, _raw_llm)
@@ -118,7 +129,7 @@ AVAILABLE_LLM_MODELS = [
 ]
 # models/gemini-embedding-001 delivers state-of-the-art retrieval performance
 _raw_embed = get_config_value("GEMINI_EMBEDDING_MODEL", "models/gemini-embedding-001") or "models/gemini-embedding-001"
-DEFAULT_EMBEDDING_MODEL = _LEGACY_EMBEDDING_ALIASES.get(_raw_embed, _raw_embed)
+DEFAULT_EMBEDDING_MODEL = normalize_embedding_model(_raw_embed)
 AVAILABLE_EMBEDDING_MODELS = [
     "models/gemini-embedding-001",
     "models/gemini-embedding-2",

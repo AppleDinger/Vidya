@@ -37,6 +37,7 @@ from src.config import (
     get_active_api_key,
     get_config_value,
     is_qdrant_configured,
+    normalize_embedding_model,
 )
 
 
@@ -174,7 +175,7 @@ def get_embeddings(
         raise ValueError("Gemini/Google API key must be provided or configured in .env")
 
     return _ResilientGoogleEmbeddings(
-        model=model_name or DEFAULT_EMBEDDING_MODEL,
+        model=normalize_embedding_model(model_name or DEFAULT_EMBEDDING_MODEL),
         google_api_key=active_api_key,
     )
 

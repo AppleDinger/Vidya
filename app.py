@@ -61,6 +61,7 @@ from src.config import (
     is_pgvector_configured,
     is_qdrant_configured,
     is_supabase_configured,
+    normalize_embedding_model,
 )
 from src.ingestion import (
     chunk_documents,
@@ -1653,6 +1654,11 @@ if "selected_llm_model" not in st.session_state:
 
 if "selected_embedding_model" not in st.session_state:
     st.session_state.selected_embedding_model = DEFAULT_EMBEDDING_MODEL
+else:
+    _norm_emb = normalize_embedding_model(st.session_state.selected_embedding_model)
+    st.session_state.selected_embedding_model = (
+        _norm_emb if _norm_emb in AVAILABLE_EMBEDDING_MODELS else DEFAULT_EMBEDDING_MODEL
+    )
 
 if "chat_history" not in st.session_state:
     st.session_state.chat_history = []

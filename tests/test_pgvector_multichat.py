@@ -252,6 +252,17 @@ class TestPgvectorMultichat(unittest.TestCase):
         self.assertEqual(scroll_scoped_pgvector_documents(client, "user-a", ["doc-a1"]), [])
         self.assertEqual(len(scroll_scoped_pgvector_documents(client, "user-b", ["doc-b1"])), 1)
 
+    def test_deprecated_embedding_aliases_normalize_to_gemini_embedding_001(self):
+        for legacy in (
+            "models/gemini-embedding-004",
+            "gemini-embedding-004",
+            "models/text-embedding-004",
+            "text-embedding-004",
+            "models/embedding-001",
+            "",
+        ):
+            self.assertEqual(config.normalize_embedding_model(legacy), "models/gemini-embedding-001")
+
     def test_build_rag_chain_supports_pgvector_client(self):
         client = _FakeSupabasePgvectorClient()
         emb = _DeterministicFakeEmbeddings()

@@ -11,7 +11,7 @@ import shutil
 import time
 import uuid
 from pathlib import Path
-from typing import List, Optional
+from typing import Any, List, Optional
 
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_core.documents import Document
@@ -504,6 +504,80 @@ def delete_document_chunks_qdrant(
             )
         ),
     )
+
+
+def format_pgvector_literal(vector: List[float]) -> str:
+    """Serialize a float vector into PostgreSQL pgvector/halfvec literal syntax."""
+    return "[" + ",".join(repr(float(v)) for v in vector) + "]"
+
+
+def upsert_document_chunks_pgvector(
+    client: Any,
+    chunks: List[Document],
+    embeddings: Any,
+    user_id: str,
+    document_id: str,
+    file_name: Optional[str] = None,
+    batch_size: int = 80,
+) -> int:
+    """Stamp tenant/document metadata on chunks, embed in batches, and upsert into Supabase pgvector."""
+    clean_user = (user_id or "").strip()
+    clean_doc = (document_id or "").strip()
+    if not clean_user or not clean_doc:
+        raise ValueError("Both user_id and document_id are required for pgvector upsert.")
+    if not chunks:
+        return 0
+
+    enriched: List[Document] = []
+    chunk_ids: List[str] = []
+    chunk_indices: List[int] = []
+    for idx, chunk in enumerate(chunks):
+        meta = dict(chunk.metadata or {})
+        chunk_index = int(meta.get("chunk_index", idx + 1) or (idx + 1))
+        meta["user_id"] = clean_user
+        meta["document_id"] = clean_doc
+        meta["chunk_index"] = chunk_index
+        if file_name and not meta.get("file_name"):
+            meta["file_name"] = file_name
+        enriched.append(Document(page_content=chunk.page_content, metadata=meta))
+        chunk_indices.append(chunk_index)
+        chunk_ids.append(
+            str(uuid.uuid5(uuid.NAMESPACE_DNS, f"{clean_user}:{clean_doc}:{chunk_index}:{idx}"))
+        )
+
+    for start in range(0, len(enriched), batch_size):
+        batch_docs = enriched[start : start + batch_size]
+        batch_ids = chunk_ids[start : start + batch_size]
+        batch_indices = chunk_indices[start : start + batch_size]
+        vectors = embeddings.embed_documents([doc.page_content for doc in batch_docs])
+        rows = [
+            {
+                "id": pid,
+                "user_id": clean_user,
+                "document_id": clean_doc,
+                "chunk_index": cidx,
+                "content": doc.page_content,
+                "metadata": doc.metadata,
+                "embedding": format_pgvector_literal(vec),
+            }
+            for pid, cidx, doc, vec in zip(batch_ids, batch_indices, batch_docs, vectors)
+        ]
+        client.table("document_chunks").upsert(rows, on_conflict="id").execute()
+
+    return len(enriched)
+
+
+def delete_document_chunks_pgvector(
+    client: Any,
+    user_id: str,
+    document_id: str,
+) -> None:
+    """Delete Supabase pgvector rows matching both user_id and document_id."""
+    clean_user = (user_id or "").strip()
+    clean_doc = (document_id or "").strip()
+    if not clean_user or not clean_doc:
+        raise ValueError("Both user_id and document_id are required for pgvector delete.")
+    client.table("document_chunks").delete().eq("user_id", clean_user).eq("document_id", clean_doc).execute()
 
 
 def _select_summary_sample_chunks(chunks: List[Document], max_samples: int = 12) -> List[Document]:

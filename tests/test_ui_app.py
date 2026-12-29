@@ -8,6 +8,7 @@ presets, paired parameter sync, and two-step reset confirmation) completely
 offline without requiring GEMINI_API_KEY.
 """
 
+from contextlib import contextmanager
 import os
 import sys
 import unittest
@@ -28,13 +29,33 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 
+@contextmanager
 def _offline_env_patch():
-    """Context manager clearing API keys so AppTest runs 100% offline."""
-    return patch.dict(
-        os.environ,
-        {"GEMINI_API_KEY": "", "GOOGLE_API_KEY": ""},
-        clear=False,
-    )
+    """Context manager clearing cloud/API keys so AppTest runs 100% offline."""
+    import src.config as cfg
+    import src.storage as stg
+
+    with (
+        patch.dict(
+            os.environ,
+            {
+                "GEMINI_API_KEY": "",
+                "GOOGLE_API_KEY": "",
+                "SUPABASE_URL": "",
+                "SUPABASE_SERVICE_ROLE_KEY": "",
+                "QDRANT_URL": "",
+                "QDRANT_API_KEY": "",
+            },
+            clear=False,
+        ),
+        patch.object(cfg, "SUPABASE_URL", ""),
+        patch.object(cfg, "SUPABASE_SERVICE_ROLE_KEY", ""),
+        patch.object(cfg, "QDRANT_URL", ""),
+        patch.object(cfg, "QDRANT_API_KEY", ""),
+        patch.object(stg, "SUPABASE_URL", ""),
+        patch.object(stg, "SUPABASE_SERVICE_ROLE_KEY", ""),
+    ):
+        yield
 
 
 class TestUIApp(unittest.TestCase):

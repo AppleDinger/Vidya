@@ -5,6 +5,7 @@
 -- unique constraints, and cascade deletes.
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
+CREATE EXTENSION IF NOT EXISTS vector;
 
 -- 1. Users (Custom Argon2id + HttpOnly JWT Auth & Guest/Demo Role)
 CREATE TABLE IF NOT EXISTS users (
@@ -69,9 +70,59 @@ CREATE INDEX IF NOT EXISTS idx_documents_user
 CREATE INDEX IF NOT EXISTS idx_messages_chat_created
     ON messages (chat_id, created_at ASC);
 
+-- 6. Document Chunks (Supabase pgvector 3072-dim halfvec HNSW + Multi-Tenant Scoping)
+CREATE TABLE IF NOT EXISTS document_chunks (
+    id uuid PRIMARY KEY,
+    user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    document_id uuid NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+    chunk_index integer NOT NULL,
+    content text NOT NULL,
+    metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
+    embedding halfvec(3072) NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_document_chunks_user_doc
+    ON document_chunks (user_id, document_id, chunk_index);
+
+CREATE INDEX IF NOT EXISTS idx_document_chunks_embedding_hnsw
+    ON document_chunks USING hnsw (embedding halfvec_cosine_ops);
+
+CREATE OR REPLACE FUNCTION match_document_chunks(
+    query_embedding text,
+    filter_user_id uuid,
+    filter_document_ids uuid[],
+    match_count integer DEFAULT 10
+)
+RETURNS TABLE (
+    id uuid,
+    document_id uuid,
+    chunk_index integer,
+    content text,
+    metadata jsonb,
+    similarity double precision
+)
+LANGUAGE sql
+STABLE
+AS $$
+    SELECT
+        dc.id,
+        dc.document_id,
+        dc.chunk_index,
+        dc.content,
+        dc.metadata,
+        (1.0 - (dc.embedding <=> query_embedding::halfvec(3072)))::double precision AS similarity
+    FROM document_chunks dc
+    WHERE dc.user_id = filter_user_id
+      AND dc.document_id = ANY(filter_document_ids)
+    ORDER BY dc.embedding <=> query_embedding::halfvec(3072) ASC
+    LIMIT GREATEST(match_count, 1);
+$$;
+
 -- Row Level Security (Lock down anon/public access; backend uses service_role key)
 ALTER TABLE users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE chats ENABLE ROW LEVEL SECURITY;
 ALTER TABLE documents ENABLE ROW LEVEL SECURITY;
 ALTER TABLE chat_documents ENABLE ROW LEVEL SECURITY;
 ALTER TABLE messages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE document_chunks ENABLE ROW LEVEL SECURITY;

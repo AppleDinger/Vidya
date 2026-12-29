@@ -74,6 +74,7 @@ SUPABASE_STORAGE_BUCKET = get_config_value("SUPABASE_STORAGE_BUCKET", "vidya-pdf
 QDRANT_URL = get_config_value("QDRANT_URL", "")
 QDRANT_API_KEY = get_config_value("QDRANT_API_KEY", "")
 QDRANT_COLLECTION_NAME = get_config_value("QDRANT_COLLECTION_NAME", "vidya_chunks") or "vidya_chunks"
+VECTOR_BACKEND = get_config_value("VECTOR_BACKEND", "").lower()
 
 JWT_SECRET_KEY = get_config_value("JWT_SECRET_KEY", "")
 JWT_ALGORITHM = "HS256"
@@ -230,6 +231,27 @@ def is_qdrant_configured() -> bool:
     url = get_config_value("QDRANT_URL", QDRANT_URL)
     key = get_config_value("QDRANT_API_KEY", QDRANT_API_KEY)
     return _is_configured_value(url) and _is_configured_value(key)
+
+
+def is_pgvector_configured() -> bool:
+    """Check if Supabase pgvector should handle multi-tenant vector indexing/search."""
+    if not is_supabase_configured():
+        return False
+    backend = get_config_value("VECTOR_BACKEND", VECTOR_BACKEND).lower()
+    if backend == "pgvector":
+        return True
+    if backend == "qdrant" and is_qdrant_configured():
+        return False
+    return not is_qdrant_configured()
+
+
+def get_active_vector_backend() -> str:
+    """Return active vector backend name: 'pgvector', 'qdrant', or 'chroma'."""
+    if is_pgvector_configured():
+        return "pgvector"
+    if is_qdrant_configured():
+        return "qdrant"
+    return "chroma"
 
 
 def is_jwt_configured() -> bool:

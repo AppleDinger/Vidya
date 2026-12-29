@@ -9,7 +9,7 @@ Implements:
 """
 
 import re
-from typing import Callable, List, Optional
+from typing import Any, Callable, List, Optional
 from langchain_core.callbacks import CallbackManagerForRetrieverRun
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.documents import Document
@@ -49,7 +49,7 @@ from src.config import (
     QDRANT_COLLECTION_NAME,
     get_active_api_key,
 )
-from src.ingestion import get_all_documents_from_vectorstore
+from src.ingestion import format_pgvector_literal, get_all_documents_from_vectorstore
 
 
 
@@ -417,6 +417,216 @@ class _DeterministicTieBreakRetriever(BaseRetriever):
         return docs
 
 
+def _assemble_scoped_hybrid_retriever(
+    dense_retriever: BaseRetriever,
+    corpus_loader: Callable[[], List[Document]],
+    retrieval_k: int = DEFAULT_RETRIEVAL_K,
+    use_hybrid: bool = True,
+    use_reranker: bool = True,
+    dense_weight: float = DEFAULT_DENSE_WEIGHT,
+    sparse_weight: float = DEFAULT_SPARSE_WEIGHT,
+    candidate_k: int = DEFAULT_HYBRID_CANDIDATES_K,
+    reranker_model: str = DEFAULT_RERANKER_MODEL,
+) -> BaseRetriever:
+    """Assemble scoped dense + optional BM25 + optional FlashRank + deterministic tie-break."""
+    fetch_k = max(candidate_k, retrieval_k) if use_reranker else retrieval_k
+    base_retriever: BaseRetriever = dense_retriever
+    if use_hybrid:
+        corpus_docs = corpus_loader()
+        if not corpus_docs:
+            return _EmptyScopeRetriever()
+        bm25_retriever = BM25Retriever.from_documents(corpus_docs, k=fetch_k)
+        base_retriever = EnsembleRetriever(
+            retrievers=[dense_retriever, bm25_retriever],
+            weights=[dense_weight, sparse_weight],
+        )
+
+    if use_reranker:
+        compressor = FlashrankRerank(model=reranker_model, top_n=retrieval_k)
+        compressed = ContextualCompressionRetriever(
+            base_compressor=compressor,
+            base_retriever=base_retriever,
+        )
+        return _DeterministicTieBreakRetriever(inner_retriever=compressed, top_k=retrieval_k)
+
+    return _DeterministicTieBreakRetriever(inner_retriever=base_retriever, top_k=retrieval_k)
+
+
+class _PgvectorDenseRetriever(BaseRetriever):
+    """Scoped dense similarity retriever backed by Supabase pgvector RPC."""
+
+    client: Any = Field(exclude=True)
+    embeddings: Any = Field(exclude=True)
+    user_id: str
+    document_ids: List[str]
+    k: int = Field(default=DEFAULT_HYBRID_CANDIDATES_K)
+
+    def _get_relevant_documents(
+        self,
+        query: str,
+        *,
+        run_manager: Optional[CallbackManagerForRetrieverRun] = None,
+    ) -> List[Document]:
+        if not self.user_id or not self.document_ids:
+            return []
+        query_vec = self.embeddings.embed_query(query)
+        resp = self.client.rpc(
+            "match_document_chunks",
+            {
+                "query_embedding": format_pgvector_literal(query_vec),
+                "filter_user_id": self.user_id,
+                "filter_document_ids": self.document_ids,
+                "match_count": self.k,
+            },
+        ).execute()
+        docs: List[Document] = []
+        for row in getattr(resp, "data", None) or []:
+            content = row.get("content")
+            if content is None:
+                continue
+            meta = dict(row.get("metadata") or {})
+            meta.setdefault("user_id", self.user_id)
+            if row.get("document_id") is not None:
+                meta.setdefault("document_id", str(row["document_id"]))
+            if row.get("chunk_index") is not None:
+                meta.setdefault("chunk_index", row["chunk_index"])
+            docs.append(Document(page_content=content, metadata=meta))
+        return docs
+
+
+def scroll_scoped_pgvector_documents(
+    client: Any,
+    user_id: str,
+    document_ids: List[str],
+    batch_size: int = 500,
+) -> List[Document]:
+    """Fetch only chunks matching (user_id, document_ids) from Supabase document_chunks."""
+    clean_user = (user_id or "").strip()
+    if not clean_user:
+        raise ValueError("user_id is required for pgvector scope filtering.")
+    clean_docs = [str(doc_id).strip() for doc_id in (document_ids or []) if str(doc_id).strip()]
+    if not clean_docs:
+        return []
+
+    docs: List[Document] = []
+    offset = 0
+    while True:
+        resp = (
+            client.table("document_chunks")
+            .select("document_id, chunk_index, content, metadata")
+            .eq("user_id", clean_user)
+            .in_("document_id", clean_docs)
+            .order("document_id")
+            .order("chunk_index")
+            .range(offset, offset + batch_size - 1)
+            .execute()
+        )
+        rows = getattr(resp, "data", None) or []
+        for row in rows:
+            content = row.get("content")
+            if content is None:
+                continue
+            meta = dict(row.get("metadata") or {})
+            meta.setdefault("user_id", clean_user)
+            if row.get("document_id") is not None:
+                meta.setdefault("document_id", str(row["document_id"]))
+            if row.get("chunk_index") is not None:
+                meta.setdefault("chunk_index", row["chunk_index"])
+            docs.append(Document(page_content=content, metadata=meta))
+        if len(rows) < batch_size:
+            break
+        offset += batch_size
+
+    docs.sort(
+        key=lambda d: (
+            str(d.metadata.get("document_id", "")),
+            int(d.metadata.get("chunk_index", 0) or 0),
+        )
+    )
+    return docs
+
+
+def build_scoped_pgvector_retriever(
+    client: Any,
+    embeddings: Any,
+    user_id: str,
+    document_ids: List[str],
+    retrieval_k: int = DEFAULT_RETRIEVAL_K,
+    use_hybrid: bool = True,
+    use_reranker: bool = True,
+    dense_weight: float = DEFAULT_DENSE_WEIGHT,
+    sparse_weight: float = DEFAULT_SPARSE_WEIGHT,
+    candidate_k: int = DEFAULT_HYBRID_CANDIDATES_K,
+    reranker_model: str = DEFAULT_RERANKER_MODEL,
+) -> BaseRetriever:
+    """Construct a mandatory user_id + document_id scoped Supabase pgvector hybrid retriever."""
+    clean_user = (user_id or "").strip()
+    if not clean_user:
+        raise ValueError("user_id is required for pgvector retrieval.")
+
+    clean_docs = [str(doc_id).strip() for doc_id in (document_ids or []) if str(doc_id).strip()]
+    if not clean_docs:
+        return _EmptyScopeRetriever()
+
+    fetch_k = max(candidate_k, retrieval_k) if use_reranker else retrieval_k
+    dense_retriever = _PgvectorDenseRetriever(
+        client=client,
+        embeddings=embeddings,
+        user_id=clean_user,
+        document_ids=clean_docs,
+        k=fetch_k,
+    )
+    return _assemble_scoped_hybrid_retriever(
+        dense_retriever=dense_retriever,
+        corpus_loader=lambda: scroll_scoped_pgvector_documents(
+            client=client,
+            user_id=clean_user,
+            document_ids=clean_docs,
+        ),
+        retrieval_k=retrieval_k,
+        use_hybrid=use_hybrid,
+        use_reranker=use_reranker,
+        dense_weight=dense_weight,
+        sparse_weight=sparse_weight,
+        candidate_k=candidate_k,
+        reranker_model=reranker_model,
+    )
+
+
+def retrieve_scoped_pgvector_chunks(
+    client: Any,
+    embeddings: Any,
+    user_id: str,
+    document_ids: List[str],
+    query: str,
+    retrieval_k: int = DEFAULT_RETRIEVAL_K,
+    use_hybrid: bool = True,
+    use_reranker: bool = True,
+    dense_weight: float = DEFAULT_DENSE_WEIGHT,
+    sparse_weight: float = DEFAULT_SPARSE_WEIGHT,
+    candidate_k: int = DEFAULT_HYBRID_CANDIDATES_K,
+    reranker_model: str = DEFAULT_RERANKER_MODEL,
+) -> List[Document]:
+    """Execute scoped Supabase pgvector retrieval, returning [] when document_ids is empty."""
+    clean_docs = [str(doc_id).strip() for doc_id in (document_ids or []) if str(doc_id).strip()]
+    if not clean_docs:
+        return []
+    retriever = build_scoped_pgvector_retriever(
+        client=client,
+        embeddings=embeddings,
+        user_id=user_id,
+        document_ids=clean_docs,
+        retrieval_k=retrieval_k,
+        use_hybrid=use_hybrid,
+        use_reranker=use_reranker,
+        dense_weight=dense_weight,
+        sparse_weight=sparse_weight,
+        candidate_k=candidate_k,
+        reranker_model=reranker_model,
+    )
+    return retriever.invoke(query)
+
+
 def build_scoped_qdrant_retriever(
     client: QdrantClient,
     embeddings,
@@ -452,32 +662,22 @@ def build_scoped_qdrant_retriever(
         search_type="similarity",
         search_kwargs={"k": fetch_k, "filter": scope_filter},
     )
-
-    base_retriever: BaseRetriever = dense_retriever
-    if use_hybrid:
-        corpus_docs = scroll_scoped_qdrant_documents(
+    return _assemble_scoped_hybrid_retriever(
+        dense_retriever=dense_retriever,
+        corpus_loader=lambda: scroll_scoped_qdrant_documents(
             client=client,
             user_id=clean_user,
             document_ids=clean_docs,
             collection_name=collection_name,
-        )
-        if not corpus_docs:
-            return _EmptyScopeRetriever()
-        bm25_retriever = BM25Retriever.from_documents(corpus_docs, k=fetch_k)
-        base_retriever = EnsembleRetriever(
-            retrievers=[dense_retriever, bm25_retriever],
-            weights=[dense_weight, sparse_weight],
-        )
-
-    if use_reranker:
-        compressor = FlashrankRerank(model=reranker_model, top_n=retrieval_k)
-        compressed = ContextualCompressionRetriever(
-            base_compressor=compressor,
-            base_retriever=base_retriever,
-        )
-        return _DeterministicTieBreakRetriever(inner_retriever=compressed, top_k=retrieval_k)
-
-    return _DeterministicTieBreakRetriever(inner_retriever=base_retriever, top_k=retrieval_k)
+        ),
+        retrieval_k=retrieval_k,
+        use_hybrid=use_hybrid,
+        use_reranker=use_reranker,
+        dense_weight=dense_weight,
+        sparse_weight=sparse_weight,
+        candidate_k=candidate_k,
+        reranker_model=reranker_model,
+    )
 
 
 def retrieve_scoped_qdrant_chunks(
@@ -527,6 +727,7 @@ def build_rag_chain(
     sparse_weight: float = DEFAULT_SPARSE_WEIGHT,
     candidate_k: int = DEFAULT_HYBRID_CANDIDATES_K,
     qdrant_client: Optional[QdrantClient] = None,
+    pgvector_client: Any = None,
     embeddings=None,
     user_id: Optional[str] = None,
     document_ids: Optional[List[str]] = None,
@@ -535,8 +736,8 @@ def build_rag_chain(
     """
     Constructs a production-grade conversational retrieval chain.
 
-    Supports both legacy ChromaDB (for MCP server & RAGAS eval) and
-    user_id + document_id-scoped Qdrant retrieval (Phase 06 multi-chat).
+    Supports ChromaDB (MCP / RAGAS eval), Qdrant, and Supabase pgvector
+    for user_id + document_id-scoped multi-chat retrieval.
 
     Returns:
         A LangChain Runnable returning a dict with keys:
@@ -545,7 +746,33 @@ def build_rag_chain(
     """
     llm = get_llm(model_name=model_name, api_key=api_key)
 
-    if qdrant_client is not None and user_id is not None:
+    if pgvector_client is not None and user_id is not None:
+        clean_doc_ids = list(document_ids or [])
+        base_retriever = build_scoped_pgvector_retriever(
+            client=pgvector_client,
+            embeddings=embeddings,
+            user_id=user_id,
+            document_ids=clean_doc_ids,
+            retrieval_k=retrieval_k,
+            use_hybrid=use_hybrid,
+            use_reranker=use_reranker,
+            dense_weight=dense_weight,
+            sparse_weight=sparse_weight,
+            candidate_k=candidate_k,
+        )
+        retriever: BaseRetriever = (
+            _SummaryAwareRetriever(
+                inner_retriever=base_retriever,
+                corpus_loader=lambda: scroll_scoped_pgvector_documents(
+                    client=pgvector_client,
+                    user_id=user_id,
+                    document_ids=clean_doc_ids,
+                ),
+            )
+            if clean_doc_ids
+            else base_retriever
+        )
+    elif qdrant_client is not None and user_id is not None:
         clean_doc_ids = list(document_ids or [])
         base_retriever = build_scoped_qdrant_retriever(
             client=qdrant_client,
@@ -560,7 +787,7 @@ def build_rag_chain(
             sparse_weight=sparse_weight,
             candidate_k=candidate_k,
         )
-        retriever: BaseRetriever = (
+        retriever = (
             _SummaryAwareRetriever(
                 inner_retriever=base_retriever,
                 corpus_loader=lambda: scroll_scoped_qdrant_documents(
@@ -575,7 +802,9 @@ def build_rag_chain(
         )
     else:
         if vectorstore is None:
-            raise ValueError("Either vectorstore (Chroma) or (qdrant_client, user_id) must be provided.")
+            raise ValueError(
+                "Either vectorstore (Chroma), (pgvector_client, user_id), or (qdrant_client, user_id) must be provided."
+            )
         base_retriever = build_hybrid_retriever(
             vectorstore=vectorstore,
             retrieval_k=retrieval_k,

@@ -58,6 +58,7 @@ from src.config import (
     get_active_api_key,
     is_api_key_configured,
     is_jwt_configured,
+    is_pgvector_configured,
     is_qdrant_configured,
     is_supabase_configured,
 )
@@ -65,14 +66,21 @@ from src.ingestion import (
     chunk_documents,
     clear_vectorstore,
     create_or_update_vectorstore,
+    delete_document_chunks_pgvector,
     delete_document_chunks_qdrant,
     generate_broad_summary_file,
     get_embeddings,
     get_qdrant_client,
     load_pdf,
+    upsert_document_chunks_pgvector,
     upsert_document_chunks_qdrant,
 )
-from src.storage import InMemoryStorageRepository, StorageRepository, compute_sha256
+from src.storage import (
+    InMemoryStorageRepository,
+    StorageRepository,
+    compute_sha256,
+    get_supabase_client,
+)
 
 # ==============================================================================
 # Page Configuration & Editorial Precision Styling
@@ -677,6 +685,109 @@ def format_actionable_error(what_failed: str, exc: Exception) -> tuple[str, str]
 def _cached_qdrant_client():
     """Cache QdrantClient across Streamlit reruns to reduce connection overhead."""
     return get_qdrant_client()
+
+
+@st.cache_resource
+def _cached_supabase_client():
+    """Cache Supabase client across Streamlit reruns for pgvector operations."""
+    return get_supabase_client()
+
+
+def _is_cloud_vector_configured() -> bool:
+    """Return True when either Supabase pgvector or external Qdrant is active."""
+    return is_pgvector_configured() or is_qdrant_configured()
+
+
+def _delete_cloud_doc_chunks(user_id: str, doc_ids: list[str]) -> None:
+    """Delete scoped document vectors from whichever cloud vector backend is active."""
+    if not doc_ids:
+        return
+    if is_pgvector_configured():
+        sb_client = _cached_supabase_client()
+        if sb_client is not None:
+            for doc_id in doc_ids:
+                delete_document_chunks_pgvector(sb_client, user_id, doc_id)
+    elif is_qdrant_configured():
+        q_client = _cached_qdrant_client()
+        for doc_id in doc_ids:
+            delete_document_chunks_qdrant(q_client, user_id, doc_id)
+
+
+def _upsert_cloud_doc_chunks(
+    chunks: list,
+    embeddings,
+    user_id: str,
+    document_id: str,
+    file_name: str,
+) -> None:
+    """Upsert scoped chunks into whichever cloud vector backend is active."""
+    if is_pgvector_configured():
+        sb_client = _cached_supabase_client()
+        if sb_client is None:
+            raise ValueError("Supabase client unavailable for pgvector upsert.")
+        upsert_document_chunks_pgvector(
+            sb_client,
+            chunks,
+            embeddings,
+            user_id=user_id,
+            document_id=document_id,
+            file_name=file_name,
+        )
+    elif is_qdrant_configured():
+        q_client = _cached_qdrant_client()
+        upsert_document_chunks_qdrant(
+            q_client,
+            chunks,
+            embeddings,
+            user_id=user_id,
+            document_id=document_id,
+            file_name=file_name,
+        )
+
+
+def _build_cloud_rag_chain(
+    user_id: str,
+    document_ids: list[str],
+    api_key: str,
+    embedding_model: str,
+    retrieval_k: int,
+    model_name: str,
+    use_hybrid: bool,
+    use_reranker: bool,
+    dense_weight: float,
+    sparse_weight: float,
+):
+    """Build a tenant/chat-scoped RAG chain backed by Supabase pgvector or Qdrant."""
+    emb = _cached_embeddings(api_key, embedding_model)
+    if is_pgvector_configured():
+        return build_rag_chain(
+            pgvector_client=_cached_supabase_client(),
+            embeddings=emb,
+            user_id=user_id,
+            document_ids=document_ids,
+            retrieval_k=retrieval_k,
+            model_name=model_name,
+            api_key=api_key,
+            use_hybrid=use_hybrid,
+            use_reranker=use_reranker,
+            dense_weight=dense_weight,
+            sparse_weight=sparse_weight,
+            candidate_k=DEFAULT_HYBRID_CANDIDATES_K,
+        )
+    return build_rag_chain(
+        qdrant_client=_cached_qdrant_client(),
+        embeddings=emb,
+        user_id=user_id,
+        document_ids=document_ids,
+        retrieval_k=retrieval_k,
+        model_name=model_name,
+        api_key=api_key,
+        use_hybrid=use_hybrid,
+        use_reranker=use_reranker,
+        dense_weight=dense_weight,
+        sparse_weight=sparse_weight,
+        candidate_k=DEFAULT_HYBRID_CANDIDATES_K,
+    )
 
 
 @st.cache_resource
@@ -1469,17 +1580,11 @@ def _handle_sign_out() -> None:
     if user and user.get("role") == "guest":
         temp_ids = list(st.session_state.get("guest_temp_doc_ids") or [])
 
-        def _delete_qdrant_docs(doc_ids: list[str]) -> None:
-            if is_qdrant_configured():
-                q_client = get_qdrant_client()
-                for doc_id in doc_ids:
-                    delete_document_chunks_qdrant(q_client, user["id"], doc_id)
-
         logout_guest_session(
             repo,
             user["id"],
             temp_ids,
-            vector_delete_fn=_delete_qdrant_docs if is_qdrant_configured() else None,
+            vector_delete_fn=(lambda ids: _delete_cloud_doc_chunks(user["id"], ids)) if _is_cloud_vector_configured() else None,
         )
 
     st.session_state["_session_jwt"] = None
@@ -1983,7 +2088,7 @@ else:
                 - **Temperature:** `{DEFAULT_TEMPERATURE:.1f}` (Deterministic)
                 - **Embedding Model:** `{active_embed_display}`
                 - **Retrieval:** `{retrieval_label}{rerank_label}`
-                - **Vector Database:** `{"Qdrant" if is_qdrant_configured() else "ChromaDB"}` (Persistent)
+                - **Vector Database:** `{"Supabase pgvector" if is_pgvector_configured() else ("Qdrant" if is_qdrant_configured() else "ChromaDB")}` (Persistent)
                 """
             )
 
@@ -2028,23 +2133,23 @@ else:
         use_reranker,
         dense_weight,
     )
-    if (
-        st.session_state.vectorstore is not None
-        and user_api_key
-        and st.session_state.chain_config != current_chain_config
-    ):
-        st.session_state.rag_chain = build_rag_chain(
-            vectorstore=st.session_state.vectorstore,
-            retrieval_k=retrieval_k,
-            model_name=selected_llm_model,
-            api_key=user_api_key,
-            use_hybrid=use_hybrid,
-            use_reranker=use_reranker,
-            dense_weight=dense_weight,
-            sparse_weight=sparse_weight,
-            candidate_k=DEFAULT_HYBRID_CANDIDATES_K,
-        )
-        st.session_state.chain_config = current_chain_config
+    if user_api_key and st.session_state.chain_config != current_chain_config:
+        if st.session_state.vectorstore is not None:
+            st.session_state.rag_chain = build_rag_chain(
+                vectorstore=st.session_state.vectorstore,
+                retrieval_k=retrieval_k,
+                model_name=selected_llm_model,
+                api_key=user_api_key,
+                use_hybrid=use_hybrid,
+                use_reranker=use_reranker,
+                dense_weight=dense_weight,
+                sparse_weight=sparse_weight,
+                candidate_k=DEFAULT_HYBRID_CANDIDATES_K,
+            )
+            st.session_state.chain_config = current_chain_config
+        elif _is_cloud_vector_configured() and st.session_state.get("active_doc_ids"):
+            st.session_state.rag_chain = None
+            st.session_state.chain_config = current_chain_config
 
 
 # ==============================================================================
@@ -2330,16 +2435,10 @@ elif st.session_state.active_view == "account":
                     _da1, _da2 = st.columns(2, gap="small")
                     with _da1:
                         if st.button("Confirm Delete Account", type="primary", key="btn_confirm_delete_account", use_container_width=True):
-                            def _del_qdrant_user_docs(doc_ids: list[str]) -> None:
-                                if is_qdrant_configured():
-                                    q_client = get_qdrant_client()
-                                    for did in doc_ids:
-                                        delete_document_chunks_qdrant(q_client, _acc_user["id"], did)
-
                             delete_user_account(
                                 _acc_repo,
                                 _acc_user["id"],
-                                vector_delete_fn=_del_qdrant_user_docs if is_qdrant_configured() else None,
+                                vector_delete_fn=(lambda ids: _delete_cloud_doc_chunks(_acc_user["id"], ids)) if _is_cloud_vector_configured() else None,
                             )
                             _handle_sign_out()
                             st.session_state.confirm_delete_account = False
@@ -2370,8 +2469,8 @@ elif st.session_state.active_view == "account":
                     if not _doc.get("is_demo_seed"):
                         if st.button("Remove", key=f"btn_remove_pdf_{_doc_id}", use_container_width=True):
                             _acc_repo.delete_user_document(_acc_user["id"], _doc_id)
-                            if is_qdrant_configured():
-                                delete_document_chunks_qdrant(get_qdrant_client(), _acc_user["id"], _doc_id)
+                            if _is_cloud_vector_configured():
+                                _delete_cloud_doc_chunks(_acc_user["id"], [_doc_id])
                             if st.session_state.get("active_chat_id"):
                                 _switch_active_chat(st.session_state["active_chat_id"])
                             st.rerun()
@@ -2597,11 +2696,9 @@ else:
                                     )
                                     if not doc_row.get("deduplicated"):
                                         created_doc_ids.append(doc_row["id"])
-                                    if is_qdrant_configured() and not doc_row.get("deduplicated"):
-                                        q_client = _cached_qdrant_client()
+                                    if _is_cloud_vector_configured() and not doc_row.get("deduplicated"):
                                         q_emb = _cached_embeddings(user_api_key, selected_embedding_model)
-                                        upsert_document_chunks_qdrant(
-                                            q_client,
+                                        _upsert_cloud_doc_chunks(
                                             rec["chunks"],
                                             q_emb,
                                             user_id=_src_user["id"],
@@ -2619,24 +2716,20 @@ else:
                                         if doc_row["id"] not in temp_list:
                                             temp_list.append(doc_row["id"])
 
-                            if _src_user and _src_chat_id and is_qdrant_configured():
+                            if _src_user and _src_chat_id and _is_cloud_vector_configured():
                                 attached_now = _src_repo.list_chat_documents(_src_chat_id, _src_user["id"])
                                 st.session_state.active_doc_ids = [d["id"] for d in attached_now]
-                                q_client = _cached_qdrant_client()
-                                q_emb = _cached_embeddings(user_api_key, selected_embedding_model)
-                                st.session_state.rag_chain = build_rag_chain(
-                                    qdrant_client=q_client,
-                                    embeddings=q_emb,
+                                st.session_state.rag_chain = _build_cloud_rag_chain(
                                     user_id=_src_user["id"],
                                     document_ids=st.session_state.active_doc_ids,
+                                    api_key=user_api_key,
+                                    embedding_model=selected_embedding_model,
                                     retrieval_k=retrieval_k,
                                     model_name=selected_llm_model,
-                                    api_key=user_api_key,
                                     use_hybrid=use_hybrid,
                                     use_reranker=use_reranker,
                                     dense_weight=dense_weight,
                                     sparse_weight=sparse_weight,
-                                    candidate_k=DEFAULT_HYBRID_CANDIDATES_K,
                                 )
                                 st.session_state.indexed_docs_info = {
                                     "files": [d.get("file_name", "Document.pdf") for d in attached_now],
@@ -2717,9 +2810,9 @@ else:
                                     _src_repo.delete_user_document(_src_user["id"], _cre_id)
                                 except Exception:
                                     pass
-                                if is_qdrant_configured():
+                                if _is_cloud_vector_configured():
                                     try:
-                                        delete_document_chunks_qdrant(get_qdrant_client(), _src_user["id"], _cre_id)
+                                        _delete_cloud_doc_chunks(_src_user["id"], [_cre_id])
                                     except Exception:
                                         pass
                                 if _cre_id in (st.session_state.get("guest_temp_doc_ids") or []):
@@ -2795,22 +2888,20 @@ else:
             and _qa_chat_id
             and _qa_doc_ids
             and not st.session_state.rag_chain
-            and is_qdrant_configured()
+            and _is_cloud_vector_configured()
             and user_api_key
         ):
-            st.session_state.rag_chain = build_rag_chain(
-                qdrant_client=get_qdrant_client(),
-                embeddings=get_embeddings(api_key=user_api_key, model_name=selected_embedding_model),
+            st.session_state.rag_chain = _build_cloud_rag_chain(
                 user_id=_qa_user["id"],
                 document_ids=_qa_doc_ids,
+                api_key=user_api_key,
+                embedding_model=selected_embedding_model,
                 retrieval_k=retrieval_k,
                 model_name=selected_llm_model,
-                api_key=user_api_key,
                 use_hybrid=use_hybrid,
                 use_reranker=use_reranker,
                 dense_weight=dense_weight,
                 sparse_weight=sparse_weight,
-                candidate_k=DEFAULT_HYBRID_CANDIDATES_K,
             )
 
         if _qa_user and _qa_chat_id and not _qa_doc_ids:
@@ -2841,7 +2932,10 @@ else:
                             is_llm_quota = (
                                 any(tok in err_msg for tok in ("429", "RESOURCE_EXHAUSTED", "503", "UNAVAILABLE"))
                                 and "embedding" not in err_msg.lower()
-                                and st.session_state.vectorstore is not None
+                                and (
+                                    st.session_state.vectorstore is not None
+                                    or (_qa_user and _qa_chat_id and _qa_doc_ids and _is_cloud_vector_configured())
+                                )
                             )
                             if not is_llm_quota:
                                 raise
@@ -2852,17 +2946,31 @@ else:
                                 if candidate == selected_llm_model:
                                     continue
                                 try:
-                                    fallback_chain = build_rag_chain(
-                                        vectorstore=st.session_state.vectorstore,
-                                        retrieval_k=retrieval_k,
-                                        model_name=candidate,
-                                        api_key=user_api_key,
-                                        use_hybrid=use_hybrid,
-                                        use_reranker=use_reranker,
-                                        dense_weight=dense_weight,
-                                        sparse_weight=sparse_weight,
-                                        candidate_k=DEFAULT_HYBRID_CANDIDATES_K,
-                                    )
+                                    if _qa_user and _qa_chat_id and _qa_doc_ids and _is_cloud_vector_configured():
+                                        fallback_chain = _build_cloud_rag_chain(
+                                            user_id=_qa_user["id"],
+                                            document_ids=_qa_doc_ids,
+                                            api_key=user_api_key,
+                                            embedding_model=selected_embedding_model,
+                                            retrieval_k=retrieval_k,
+                                            model_name=candidate,
+                                            use_hybrid=use_hybrid,
+                                            use_reranker=use_reranker,
+                                            dense_weight=dense_weight,
+                                            sparse_weight=sparse_weight,
+                                        )
+                                    else:
+                                        fallback_chain = build_rag_chain(
+                                            vectorstore=st.session_state.vectorstore,
+                                            retrieval_k=retrieval_k,
+                                            model_name=candidate,
+                                            api_key=user_api_key,
+                                            use_hybrid=use_hybrid,
+                                            use_reranker=use_reranker,
+                                            dense_weight=dense_weight,
+                                            sparse_weight=sparse_weight,
+                                            candidate_k=DEFAULT_HYBRID_CANDIDATES_K,
+                                        )
                                     response = fallback_chain.invoke(payload)
                                     st.session_state.rag_chain = fallback_chain
                                     st.info(

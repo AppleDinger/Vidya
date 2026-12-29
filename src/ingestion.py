@@ -549,7 +549,20 @@ def upsert_document_chunks_pgvector(
         batch_docs = enriched[start : start + batch_size]
         batch_ids = chunk_ids[start : start + batch_size]
         batch_indices = chunk_indices[start : start + batch_size]
-        vectors = embeddings.embed_documents([doc.page_content for doc in batch_docs])
+        batch_texts = [doc.page_content for doc in batch_docs]
+        vectors = None
+        for attempt in range(3):
+            try:
+                vectors = embeddings.embed_documents(batch_texts)
+                break
+            except Exception as exc:
+                err_str = str(exc)
+                if ("429" in err_str or "RESOURCE_EXHAUSTED" in err_str) and attempt < 2:
+                    m = re.search(r"retry in (\d+(?:\.\d+)?)s", err_str, re.IGNORECASE)
+                    wait_s = max(15.0, (float(m.group(1)) + 2.0) if m else 30.0)
+                    time.sleep(min(wait_s, 65.0))
+                else:
+                    raise
         rows = [
             {
                 "id": pid,
@@ -560,7 +573,7 @@ def upsert_document_chunks_pgvector(
                 "metadata": doc.metadata,
                 "embedding": format_pgvector_literal(vec),
             }
-            for pid, cidx, doc, vec in zip(batch_ids, batch_indices, batch_docs, vectors)
+            for pid, cidx, doc, vec in zip(batch_ids, batch_indices, batch_docs, vectors or [])
         ]
         client.table("document_chunks").upsert(rows, on_conflict="id").execute()
 

@@ -68,13 +68,24 @@ def validate_upload_quota(size_bytes: int, existing_doc_count: int, role: str = 
         )
 
 
+def _normalize_supabase_url(raw_url: str) -> str:
+    """Normalize Supabase URL to its origin (strip trailing / or /rest/v1 suffix)."""
+    from urllib.parse import urlparse
+
+    cleaned = (raw_url or "").strip().rstrip("/")
+    parsed = urlparse(cleaned)
+    if parsed.scheme and parsed.netloc and (not parsed.path or parsed.path.startswith("/rest")):
+        return f"{parsed.scheme}://{parsed.netloc}"
+    return cleaned
+
+
 def get_supabase_client() -> Any | None:
     """Return an initialized Supabase client if configured, otherwise None."""
     if not is_supabase_configured():
         return None
     from supabase import create_client
 
-    url = get_config_value("SUPABASE_URL", SUPABASE_URL)
+    url = _normalize_supabase_url(get_config_value("SUPABASE_URL", SUPABASE_URL))
     key = get_config_value("SUPABASE_SERVICE_ROLE_KEY", SUPABASE_SERVICE_ROLE_KEY)
     return create_client(url, key)
 

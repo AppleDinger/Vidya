@@ -5,13 +5,17 @@ Handles PDF loading, token-aware document chunking using RecursiveCharacterTextS
 embedding generation with Google Gemini text-embedding-004, and persistent ChromaDB indexing.
 """
 
+from dataclasses import dataclass, field
+import hashlib
 import os
 import re
 import shutil
+import tempfile
+import threading
 import time
 import uuid
 from pathlib import Path
-from typing import Any, List, Optional
+from typing import Any, Callable, List, Optional
 
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_core.documents import Document
@@ -40,6 +44,32 @@ from src.config import (
     normalize_embedding_model,
 )
 
+
+
+def extract_text_content(raw: Any) -> str:
+    """Extract clean plain/markdown text from string or LangChain multimodal block lists."""
+    if raw is None:
+        return ""
+    if isinstance(raw, str):
+        return raw.strip()
+    if isinstance(raw, dict):
+        if "text" in raw:
+            return str(raw.get("text") or "").strip()
+        if "content" in raw:
+            return extract_text_content(raw.get("content"))
+        return str(raw).strip()
+    if isinstance(raw, list):
+        parts: List[str] = []
+        for item in raw:
+            text_part = extract_text_content(item)
+            if text_part:
+                parts.append(text_part)
+        return "\n\n".join(parts).strip()
+    return str(raw).strip()
+
+
+class IngestionCancelledError(RuntimeError):
+    """Raised when a background PDF ingestion job is cancelled by the user or on sign-out."""
 
 
 def load_pdf(file_path: str | Path) -> List[Document]:
@@ -419,6 +449,8 @@ def upsert_document_chunks_qdrant(
     collection_name: str = QDRANT_COLLECTION_NAME,
     vector_size: Optional[int] = None,
     file_name: Optional[str] = None,
+    cancel_check: Optional[Callable[[], bool]] = None,
+    progress_callback: Optional[Callable[[int, int], None]] = None,
 ) -> int:
     """Stamp tenant/document metadata on chunks and upsert into Qdrant."""
     clean_user = (user_id or "").strip()
@@ -466,12 +498,18 @@ def upsert_document_chunks_qdrant(
         embedding=embeddings,
     )
     batch_size = 80
-    for start in range(0, len(enriched), batch_size):
+    total_chunks = len(enriched)
+    for start in range(0, total_chunks, batch_size):
+        if cancel_check is not None and cancel_check():
+            raise IngestionCancelledError("Background upload cancelled.")
+        batch = enriched[start : start + batch_size]
         vectorstore.add_documents(
-            enriched[start : start + batch_size],
+            batch,
             ids=point_ids[start : start + batch_size],
         )
-    return len(enriched)
+        if progress_callback is not None:
+            progress_callback(min(start + len(batch), total_chunks), total_chunks)
+    return total_chunks
 
 
 def delete_document_chunks_qdrant(
@@ -520,6 +558,8 @@ def upsert_document_chunks_pgvector(
     document_id: str,
     file_name: Optional[str] = None,
     batch_size: int = 80,
+    cancel_check: Optional[Callable[[], bool]] = None,
+    progress_callback: Optional[Callable[[int, int], None]] = None,
 ) -> int:
     """Stamp tenant/document metadata on chunks, embed in batches, and upsert into Supabase pgvector."""
     clean_user = (user_id or "").strip()
@@ -546,13 +586,18 @@ def upsert_document_chunks_pgvector(
             str(uuid.uuid5(uuid.NAMESPACE_DNS, f"{clean_user}:{clean_doc}:{chunk_index}:{idx}"))
         )
 
-    for start in range(0, len(enriched), batch_size):
+    total_chunks = len(enriched)
+    for start in range(0, total_chunks, batch_size):
+        if cancel_check is not None and cancel_check():
+            raise IngestionCancelledError("Background upload cancelled.")
         batch_docs = enriched[start : start + batch_size]
         batch_ids = chunk_ids[start : start + batch_size]
         batch_indices = chunk_indices[start : start + batch_size]
         batch_texts = [doc.page_content for doc in batch_docs]
         vectors = None
         for attempt in range(3):
+            if cancel_check is not None and cancel_check():
+                raise IngestionCancelledError("Background upload cancelled.")
             try:
                 vectors = embeddings.embed_documents(batch_texts)
                 break
@@ -560,10 +605,16 @@ def upsert_document_chunks_pgvector(
                 err_str = str(exc)
                 if ("429" in err_str or "RESOURCE_EXHAUSTED" in err_str) and attempt < 2:
                     m = re.search(r"retry in (\d+(?:\.\d+)?)s", err_str, re.IGNORECASE)
-                    wait_s = max(15.0, (float(m.group(1)) + 2.0) if m else 30.0)
-                    time.sleep(min(wait_s, 65.0))
+                    wait_s = min(max(15.0, (float(m.group(1)) + 2.0) if m else 30.0), 65.0)
+                    deadline = time.monotonic() + wait_s
+                    while time.monotonic() < deadline:
+                        if cancel_check is not None and cancel_check():
+                            raise IngestionCancelledError("Background upload cancelled.")
+                        time.sleep(0.25)
                 else:
                     raise
+        if cancel_check is not None and cancel_check():
+            raise IngestionCancelledError("Background upload cancelled.")
         rows = [
             {
                 "id": pid,
@@ -577,8 +628,10 @@ def upsert_document_chunks_pgvector(
             for pid, cidx, doc, vec in zip(batch_ids, batch_indices, batch_docs, vectors or [])
         ]
         client.table("document_chunks").upsert(rows, on_conflict="id").execute()
+        if progress_callback is not None:
+            progress_callback(min(start + len(batch_docs), total_chunks), total_chunks)
 
-    return len(enriched)
+    return total_chunks
 
 
 def delete_document_chunks_pgvector(
@@ -670,7 +723,7 @@ def generate_broad_summary_file(
                 f"Excerpts:\n{excerpts[:18000]}"
             )
             resp = llm.invoke(prompt)
-            summary_body = str(getattr(resp, "content", resp) or "").strip()
+            summary_body = extract_text_content(getattr(resp, "content", resp))
         except Exception:
             summary_body = ""
 
@@ -704,3 +757,330 @@ def generate_broad_summary_file(
         },
     )
     return summary_path, summary_doc
+
+
+@dataclass
+class BackgroundUploadJob:
+    """Thread-safe state container for a background PDF upload & indexing task."""
+
+    job_id: str
+    user_id: str
+    target_chat_id: str
+    target_chat_title: str
+    file_names: List[str]
+    status: str = "running"  # running | completed | cancelled | failed
+    stage: str = "Queued"
+    progress: float = 0.0
+    error: str = ""
+    total_pages: int = 0
+    total_chunks: int = 0
+    created_doc_ids: List[str] = field(default_factory=list)
+    attached_doc_ids: List[str] = field(default_factory=list)
+    synced_in_ui: bool = False
+    cancel_event: threading.Event = field(default_factory=threading.Event)
+
+    def snapshot(self) -> dict[str, Any]:
+        return {
+            "job_id": self.job_id,
+            "user_id": self.user_id,
+            "target_chat_id": self.target_chat_id,
+            "target_chat_title": self.target_chat_title,
+            "file_names": list(self.file_names),
+            "status": self.status,
+            "stage": self.stage,
+            "progress": float(self.progress),
+            "error": self.error,
+            "total_pages": int(self.total_pages),
+            "total_chunks": int(self.total_chunks),
+            "created_doc_ids": list(self.created_doc_ids),
+            "attached_doc_ids": list(self.attached_doc_ids),
+            "synced_in_ui": bool(self.synced_in_ui),
+        }
+
+
+class BackgroundUploadManager:
+    """Coordinates non-blocking PDF ingestion across chat switches; cancels only manually or on logout."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._jobs: dict[str, BackgroundUploadJob] = {}
+        self._threads: dict[str, threading.Thread] = {}
+
+    def _update_job(self, job_id: str, **updates: Any) -> None:
+        with self._lock:
+            job = self._jobs.get(job_id)
+            if job is None:
+                return
+            for key, value in updates.items():
+                setattr(job, key, value)
+
+    def submit_upload_job(
+        self,
+        *,
+        user_id: str,
+        user_role: str,
+        target_chat_id: str,
+        target_chat_title: str,
+        file_payloads: List[tuple[str, bytes]],
+        chunk_size: int,
+        chunk_overlap: int,
+        llm_model: str,
+        embedding_model: str,
+        api_key: str,
+        repo: Any,
+        upsert_fn: Callable[..., int],
+        delete_fn: Optional[Callable[[str, str], None]] = None,
+    ) -> BackgroundUploadJob:
+        """Start a daemon thread ingesting PDFs for target_chat_id."""
+        job_id = str(uuid.uuid4())
+        job = BackgroundUploadJob(
+            job_id=job_id,
+            user_id=user_id,
+            target_chat_id=target_chat_id,
+            target_chat_title=target_chat_title or "Chat",
+            file_names=[name for name, _ in file_payloads],
+            status="running",
+            stage="Starting upload...",
+            progress=0.02,
+        )
+        with self._lock:
+            self._jobs[job_id] = job
+
+        def _worker() -> None:
+            created_doc_ids: List[str] = []
+            attached_doc_ids: List[str] = []
+
+            def _is_cancelled() -> bool:
+                return job.cancel_event.is_set()
+
+            def _ensure_not_cancelled() -> None:
+                if _is_cancelled():
+                    raise IngestionCancelledError("Upload cancelled.")
+
+            def _rollback() -> None:
+                for doc_id in attached_doc_ids:
+                    try:
+                        repo.detach_document_from_chat(target_chat_id, doc_id, user_id)
+                    except Exception:
+                        pass
+                for doc_id in created_doc_ids:
+                    try:
+                        repo.delete_user_document(user_id, doc_id)
+                    except Exception:
+                        pass
+                    if delete_fn is not None:
+                        try:
+                            delete_fn(user_id, doc_id)
+                        except Exception:
+                            pass
+
+            try:
+                records: List[dict[str, Any]] = []
+                total_files = max(1, len(file_payloads))
+                total_pages = 0
+
+                for f_idx, (file_name, pdf_bytes) in enumerate(file_payloads, start=1):
+                    _ensure_not_cancelled()
+                    if not pdf_bytes:
+                        raise ValueError(f"Uploaded file '{file_name}' is empty.")
+
+                    self._update_job(
+                        job_id,
+                        stage=f"Parsing {file_name} ({f_idx}/{total_files})",
+                        progress=0.05 + 0.25 * ((f_idx - 1) / total_files),
+                    )
+                    with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp_file:
+                        tmp_file.write(pdf_bytes)
+                        tmp_path = tmp_file.name
+
+                    try:
+                        docs = load_pdf(tmp_path)
+                        for doc in docs:
+                            doc.metadata["source"] = file_name
+                            doc.metadata["file_name"] = file_name
+                        file_chunks = chunk_documents(
+                            documents=docs,
+                            chunk_size=chunk_size,
+                            chunk_overlap=chunk_overlap,
+                        )
+                        if not file_chunks:
+                            raise ValueError(f"PDF '{file_name}' contains no extractable text.")
+                        _ensure_not_cancelled()
+                        self._update_job(
+                            job_id,
+                            stage=f"Summarizing {file_name} ({f_idx}/{total_files})",
+                            progress=0.18 + 0.22 * ((f_idx - 1) / total_files),
+                        )
+                        file_hash = hashlib.sha256(pdf_bytes).hexdigest()
+                        _, summary_doc = generate_broad_summary_file(
+                            chunks=file_chunks,
+                            file_name=file_name,
+                            file_hash=file_hash,
+                            model_name=llm_model,
+                            api_key=api_key,
+                        )
+                        records.append(
+                            {
+                                "file_name": file_name,
+                                "pdf_bytes": pdf_bytes,
+                                "page_count": len(docs),
+                                "chunks": [summary_doc] + file_chunks,
+                            }
+                        )
+                        total_pages += len(docs)
+                    finally:
+                        try:
+                            os.remove(tmp_path)
+                        except OSError:
+                            pass
+
+                total_chunks = sum(len(r["chunks"]) for r in records)
+                processed_chunks_before_file = 0
+
+                for f_idx, rec in enumerate(records, start=1):
+                    _ensure_not_cancelled()
+                    self._update_job(
+                        job_id,
+                        stage=f"Uploading {rec['file_name']} to storage",
+                        progress=0.42 + 0.08 * ((f_idx - 1) / total_files),
+                    )
+                    doc_row = repo.upload_pdf_document(
+                        user_id=user_id,
+                        file_name=rec["file_name"],
+                        pdf_bytes=rec["pdf_bytes"],
+                        role=user_role,
+                        page_count=rec["page_count"],
+                        chunk_count=len(rec["chunks"]),
+                        embedding_model=embedding_model,
+                    )
+                    if not doc_row.get("deduplicated"):
+                        created_doc_ids.append(doc_row["id"])
+                        self._update_job(
+                            job_id,
+                            stage=f"Embedding & indexing {rec['file_name']} ({f_idx}/{total_files})",
+                            progress=0.50 + 0.45 * (processed_chunks_before_file / max(1, total_chunks)),
+                        )
+
+                        def _on_batch(done_in_file: int, _file_total: int) -> None:
+                            overall = (processed_chunks_before_file + done_in_file) / max(1, total_chunks)
+                            self._update_job(
+                                job_id,
+                                stage=f"Embedding {rec['file_name']} ({done_in_file}/{len(rec['chunks'])} chunks)",
+                                progress=min(0.95, 0.50 + 0.45 * overall),
+                            )
+
+                        upsert_fn(
+                            rec["chunks"],
+                            user_id,
+                            doc_row["id"],
+                            rec["file_name"],
+                            _is_cancelled,
+                            _on_batch,
+                        )
+                    processed_chunks_before_file += len(rec["chunks"])
+
+                    _ensure_not_cancelled()
+                    repo.attach_document_to_chat(target_chat_id, doc_row["id"], user_id)
+                    attached_doc_ids.append(doc_row["id"])
+
+                self._update_job(
+                    job_id,
+                    status="completed",
+                    stage="Completed",
+                    progress=1.0,
+                    total_pages=total_pages,
+                    total_chunks=total_chunks,
+                    created_doc_ids=list(created_doc_ids),
+                    attached_doc_ids=list(attached_doc_ids),
+                )
+            except IngestionCancelledError:
+                _rollback()
+                self._update_job(
+                    job_id,
+                    status="cancelled",
+                    stage="Cancelled",
+                    progress=0.0,
+                    created_doc_ids=[],
+                    attached_doc_ids=[],
+                )
+            except Exception as exc:
+                _rollback()
+                self._update_job(
+                    job_id,
+                    status="failed",
+                    stage="Failed",
+                    error=str(exc),
+                    created_doc_ids=[],
+                    attached_doc_ids=[],
+                )
+
+        thread = threading.Thread(
+            target=_worker,
+            name=f"vidya-upload-{job_id[:8]}",
+            daemon=True,
+        )
+        with self._lock:
+            self._threads[job_id] = thread
+        thread.start()
+        return job
+
+    def list_user_jobs(self, user_id: str) -> List[dict[str, Any]]:
+        with self._lock:
+            return [job.snapshot() for job in self._jobs.values() if job.user_id == user_id]
+
+    def has_running_jobs(self, user_id: str) -> bool:
+        with self._lock:
+            return any(
+                job.user_id == user_id and job.status == "running"
+                for job in self._jobs.values()
+            )
+
+    def cancel_job(self, job_id: str, user_id: Optional[str] = None) -> bool:
+        with self._lock:
+            job = self._jobs.get(job_id)
+            if job is None:
+                return False
+            if user_id is not None and job.user_id != user_id:
+                return False
+            job.cancel_event.set()
+            if job.status == "running":
+                job.stage = "Cancelling..."
+            return True
+
+    def cancel_user_jobs(self, user_id: str, wait_timeout: float = 1.5) -> int:
+        """Cancel all running jobs for user_id (called on Sign Out) and clear non-running alerts."""
+        threads_to_wait: List[threading.Thread] = []
+        cancelled = 0
+        with self._lock:
+            for job_id, job in list(self._jobs.items()):
+                if job.user_id != user_id:
+                    continue
+                if job.status == "running":
+                    job.cancel_event.set()
+                    job.stage = "Cancelling on sign-out..."
+                    cancelled += 1
+                    th = self._threads.get(job_id)
+                    if th is not None and th.is_alive():
+                        threads_to_wait.append(th)
+                else:
+                    self._jobs.pop(job_id, None)
+                    self._threads.pop(job_id, None)
+
+        per_wait = max(0.2, wait_timeout / max(1, len(threads_to_wait)))
+        for th in threads_to_wait:
+            th.join(timeout=per_wait)
+        return cancelled
+
+    def mark_job_synced(self, job_id: str) -> None:
+        self._update_job(job_id, synced_in_ui=True)
+
+    def dismiss_job(self, job_id: str, user_id: Optional[str] = None) -> None:
+        with self._lock:
+            job = self._jobs.get(job_id)
+            if job is None:
+                return
+            if user_id is not None and job.user_id != user_id:
+                return
+            if job.status != "running":
+                self._jobs.pop(job_id, None)
+                self._threads.pop(job_id, None)

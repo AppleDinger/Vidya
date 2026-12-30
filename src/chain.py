@@ -8,6 +8,7 @@ Implements:
 4. End-to-end LCEL retrieval chain returning both final answers and retrieved context documents.
 """
 
+import logging
 import re
 from typing import Any, Callable, List, Optional
 from langchain_core.callbacks import CallbackManagerForRetrieverRun
@@ -49,7 +50,7 @@ from src.config import (
     QDRANT_COLLECTION_NAME,
     get_active_api_key,
 )
-from src.ingestion import format_pgvector_literal, get_all_documents_from_vectorstore
+from src.ingestion import extract_text_content, format_pgvector_literal, get_all_documents_from_vectorstore
 
 
 
@@ -77,7 +78,7 @@ Your highest imperative is absolute factual grounding and zero hallucination.
 
 Operating Rules:
 1. Grounding: Answer the question using ONLY the provided retrieved context below. Do not assume, extrapolate, or use pre-trained external knowledge not present in the context.
-2. Intent & Phrasing Flexibility: Interpret the user's question generously—if the user uses casual wording, synonyms, abbreviations, or slightly imprecise phrasing, map their intent to the closest relevant concepts, definitions, or sections present in the retrieved context and answer helpfully. Only use the fallback when the retrieved context genuinely lacks relevant information.
+2. Intent & Phrasing Flexibility: Interpret the user's question generously—if the user asks general/basic questions ("what is this document about", "summarize", "title", "author", "main points") or uses casual wording, synonyms, abbreviations, or slightly imprecise phrasing, synthesize a helpful answer from the retrieved excerpts and overview chunks. Only use the fallback when the retrieved context genuinely lacks relevant information.
 3. Missing Information: If the context does not contain sufficient information to answer the question, state:
    "I cannot find this information in the uploaded document(s)."
    Do not guess, apologize profusely, or fabricate plausible answers.
@@ -155,7 +156,7 @@ def generate_chat_title(
                 ("human", cleaned[:400]),
             ]
         )
-        raw_title = str(getattr(resp, "content", resp) or "").strip().strip('"\'`')
+        raw_title = extract_text_content(getattr(resp, "content", resp)).strip('"\'`')
         title_line = " ".join(raw_title.splitlines()[0].split()) if raw_title else ""
         if 2 <= len(title_line) <= 60:
             return title_line
@@ -210,10 +211,10 @@ def build_hybrid_retriever(
             )
 
     if use_reranker:
-        compressor = FlashrankRerank(model=reranker_model, top_n=retrieval_k)
-        return ContextualCompressionRetriever(
-            base_compressor=compressor,
+        return _ResilientRerankRetriever(
             base_retriever=base_retriever,
+            reranker_model=reranker_model,
+            top_n=retrieval_k,
         )
 
     return base_retriever
@@ -292,11 +293,13 @@ def scroll_scoped_qdrant_documents(
 
 _BROAD_SUMMARY_RE = re.compile(
     r"\b("
-    r"summari[sz]e|summary|overview|tl;?dr|takeaways?|main\s+(?:idea|points?|findings?|contributions?)|"
-    r"key\s+(?:points?|findings?|takeaways?|highlights?)|"
-    r"what\s+is\s+(?:this|the)\s+(?:paper|document|pdf|article|report)\s+about|"
-    r"explain\s+(?:this|the)\s+(?:paper|document|pdf|article|report)|"
-    r"gist|abstract|high[\s-]?level"
+    r"summari[sz]e|summary|overview|tl;?dr|takeaways?|main\s+(?:idea|points?|findings?|contributions?|topics?)|"
+    r"key\s+(?:points?|findings?|takeaways?|highlights?|concepts?)|"
+    r"what\s+(?:is|are)\s+(?:this|the)\s+(?:paper|document|doc|pdf|article|report|file)|"
+    r"about\s+(?:this|the)\s+(?:paper|document|doc|pdf|article|report|file)|"
+    r"explain\s+(?:this|the)\s+(?:paper|document|doc|pdf|article|report|file)|"
+    r"tell\s+me\s+about|brief\s+me|title|authors?|topic|subject|contents?|"
+    r"gist|abstract|high[\s-]?level|describe"
     r")\b",
     re.IGNORECASE,
 )
@@ -417,6 +420,49 @@ class _DeterministicTieBreakRetriever(BaseRetriever):
         return docs
 
 
+_FLASHRANK_CACHE: dict[tuple[str, int], Any] = {}
+
+
+def _get_flashrank_compressor(reranker_model: str, top_n: int):
+    """Lazily initialize and cache a healthy FlashrankRerank compressor."""
+    key = (reranker_model, int(top_n))
+    cached = _FLASHRANK_CACHE.get(key)
+    if cached is not None:
+        return cached
+    compressor = FlashrankRerank(model=reranker_model, top_n=top_n)
+    _FLASHRANK_CACHE[key] = compressor
+    return compressor
+
+
+class _ResilientRerankRetriever(BaseRetriever):
+    """Apply FlashRank cross-encoder reranking with automatic fallback on runtime errors."""
+
+    base_retriever: BaseRetriever
+    reranker_model: str = Field(default=DEFAULT_RERANKER_MODEL)
+    top_n: int = Field(default=DEFAULT_RETRIEVAL_K)
+
+    def _get_relevant_documents(
+        self,
+        query: str,
+        *,
+        run_manager: Optional[CallbackManagerForRetrieverRun] = None,
+    ) -> List[Document]:
+        docs = self.base_retriever.invoke(query)
+        if not docs:
+            return []
+        try:
+            compressor = _get_flashrank_compressor(self.reranker_model, self.top_n)
+            reranked = list(compressor.compress_documents(docs, query))
+            return reranked or docs[: self.top_n]
+        except Exception as exc:
+            _FLASHRANK_CACHE.pop((self.reranker_model, int(self.top_n)), None)
+            logging.getLogger(__name__).warning(
+                "FlashRank reranker unavailable (%s); falling back to Hybrid RRF order.",
+                exc,
+            )
+            return docs[: self.top_n]
+
+
 def _assemble_scoped_hybrid_retriever(
     dense_retriever: BaseRetriever,
     corpus_loader: Callable[[], List[Document]],
@@ -428,7 +474,7 @@ def _assemble_scoped_hybrid_retriever(
     candidate_k: int = DEFAULT_HYBRID_CANDIDATES_K,
     reranker_model: str = DEFAULT_RERANKER_MODEL,
 ) -> BaseRetriever:
-    """Assemble scoped dense + optional BM25 + optional FlashRank + deterministic tie-break."""
+    """Assemble scoped dense + optional BM25 + resilient FlashRank + deterministic tie-break."""
     fetch_k = max(candidate_k, retrieval_k) if use_reranker else retrieval_k
     base_retriever: BaseRetriever = dense_retriever
     if use_hybrid:
@@ -442,12 +488,12 @@ def _assemble_scoped_hybrid_retriever(
         )
 
     if use_reranker:
-        compressor = FlashrankRerank(model=reranker_model, top_n=retrieval_k)
-        compressed = ContextualCompressionRetriever(
-            base_compressor=compressor,
+        reranked = _ResilientRerankRetriever(
             base_retriever=base_retriever,
+            reranker_model=reranker_model,
+            top_n=retrieval_k,
         )
-        return _DeterministicTieBreakRetriever(inner_retriever=compressed, top_k=retrieval_k)
+        return _DeterministicTieBreakRetriever(inner_retriever=reranked, top_k=retrieval_k)
 
     return _DeterministicTieBreakRetriever(inner_retriever=base_retriever, top_k=retrieval_k)
 

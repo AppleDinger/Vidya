@@ -5,6 +5,8 @@ Offline Unit Tests for Supabase pgvector Multi-Tenant Retrieval & Config Routing
 import json
 import os
 import sys
+import threading
+import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -19,15 +21,20 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from src import config
 from src.chain import (
+    _FLASHRANK_CACHE,
     build_rag_chain,
     retrieve_scoped_pgvector_chunks,
     scroll_scoped_pgvector_documents,
 )
 from src.ingestion import (
+    BackgroundUploadManager,
+    IngestionCancelledError,
     delete_document_chunks_pgvector,
+    extract_text_content,
     format_pgvector_literal,
     upsert_document_chunks_pgvector,
 )
+from src.storage import InMemoryStorageRepository
 
 
 class _DeterministicFakeEmbeddings:
@@ -284,6 +291,133 @@ class TestPgvectorMultichat(unittest.TestCase):
                 use_reranker=False,
             )
             self.assertIsNotNone(chain)
+
+    def test_extract_text_content_and_flashrank_attribute_error_fallback(self):
+        self.assertEqual(
+            extract_text_content([{"type": "text", "text": "Part 1"}, {"type": "text", "text": "Part 2"}]),
+            "Part 1\n\nPart 2",
+        )
+        client = _FakeSupabasePgvectorClient()
+        emb = _DeterministicFakeEmbeddings()
+        upsert_document_chunks_pgvector(
+            client,
+            [Document(page_content="ML-KEM-768 hybrid key exchange details.", metadata={"page": 4, "chunk_index": 1})],
+            emb,
+            user_id="user-fr",
+            document_id="doc-fr",
+            file_name="pqc.pdf",
+        )
+        _FLASHRANK_CACHE.clear()
+        with patch(
+            "src.chain.FlashrankRerank",
+            side_effect=AttributeError("'Tokenizer' object has no attribute 'enable_truncation'"),
+        ):
+            hits = retrieve_scoped_pgvector_chunks(
+                client,
+                emb,
+                user_id="user-fr",
+                document_ids=["doc-fr"],
+                query="ML-KEM-768",
+                use_hybrid=True,
+                use_reranker=True,
+                retrieval_k=2,
+            )
+        self.assertEqual(len(hits), 1)
+        self.assertIn("ML-KEM-768", hits[0].page_content)
+
+    def test_background_upload_persists_across_chats_and_cancels_on_manual_or_logout(self):
+        repo = InMemoryStorageRepository()
+        user = repo.create_user("bg@example.com", "hash", role="user")
+        chat1 = repo.create_chat(user["id"], "Chat 1")
+        _chat2 = repo.create_chat(user["id"], "Chat 2")
+
+        manager = BackgroundUploadManager()
+        sample_docs = [Document(page_content="Hybrid PQC V2V authentication overview.", metadata={"page": 1})]
+        sample_chunks = [Document(page_content="Hybrid PQC V2V authentication overview.", metadata={"page": 1, "chunk_index": 1})]
+        pg_client = _FakeSupabasePgvectorClient()
+        emb = _DeterministicFakeEmbeddings()
+
+        with (
+            patch("src.ingestion.load_pdf", return_value=sample_docs),
+            patch("src.ingestion.chunk_documents", return_value=sample_chunks),
+            patch(
+                "src.ingestion.generate_broad_summary_file",
+                return_value=(Path("summary.md"), Document(page_content="Summary", metadata={"page": 1, "chunk_index": 0, "doc_type": "broad_summary"})),
+            ),
+        ):
+            job = manager.submit_upload_job(
+                user_id=user["id"],
+                user_role="user",
+                target_chat_id=chat1["id"],
+                target_chat_title=chat1["title"],
+                file_payloads=[("pqc.pdf", b"%PDF-1.4\nfake\n")],
+                chunk_size=1000,
+                chunk_overlap=200,
+                llm_model="gemini-2.5-flash",
+                embedding_model="models/gemini-embedding-001",
+                api_key="",
+                repo=repo,
+                upsert_fn=lambda ch, u, d, fn, c_cb, p_cb: upsert_document_chunks_pgvector(
+                    pg_client, ch, emb, user_id=u, document_id=d, file_name=fn, cancel_check=c_cb, progress_callback=p_cb
+                ),
+                delete_fn=lambda u, d: delete_document_chunks_pgvector(pg_client, u, d),
+            )
+
+            deadline = time.monotonic() + 5.0
+            while time.monotonic() < deadline:
+                snap = next(j for j in manager.list_user_jobs(user["id"]) if j["job_id"] == job.job_id)
+                if snap["status"] != "running":
+                    break
+                time.sleep(0.05)
+
+            snap = next(j for j in manager.list_user_jobs(user["id"]) if j["job_id"] == job.job_id)
+            self.assertEqual(snap["status"], "completed")
+            self.assertEqual(len(repo.list_chat_documents(chat1["id"], user["id"])), 1)
+            self.assertEqual(len(repo.list_chat_documents(_chat2["id"], user["id"])), 0)
+
+        # Manual cancel & logout cancel roll back partial writes
+        started = threading.Event()
+        release = threading.Event()
+
+        def _slow_upsert(chunks, uid, did, fname, cancel_cb, _prog_cb):
+            started.set()
+            while not cancel_cb():
+                if release.wait(0.02):
+                    break
+            if cancel_cb():
+                raise IngestionCancelledError("cancelled")
+            return len(chunks)
+
+        with (
+            patch("src.ingestion.load_pdf", return_value=sample_docs),
+            patch("src.ingestion.chunk_documents", return_value=sample_chunks),
+            patch(
+                "src.ingestion.generate_broad_summary_file",
+                return_value=(Path("summary.md"), Document(page_content="Summary", metadata={"page": 1, "chunk_index": 0, "doc_type": "broad_summary"})),
+            ),
+        ):
+            job2 = manager.submit_upload_job(
+                user_id=user["id"],
+                user_role="user",
+                target_chat_id=_chat2["id"],
+                target_chat_title=_chat2["title"],
+                file_payloads=[("cancel_me.pdf", b"%PDF-1.4\ncancel\n")],
+                chunk_size=1000,
+                chunk_overlap=200,
+                llm_model="gemini-2.5-flash",
+                embedding_model="models/gemini-embedding-001",
+                api_key="",
+                repo=repo,
+                upsert_fn=_slow_upsert,
+                delete_fn=lambda u, d: delete_document_chunks_pgvector(pg_client, u, d),
+            )
+            self.assertTrue(started.wait(3.0))
+            cancelled_count = manager.cancel_user_jobs(user["id"], wait_timeout=2.0)
+            self.assertEqual(cancelled_count, 1)
+            snap2 = next(j for j in manager.list_user_jobs(user["id"]) if j["job_id"] == job2.job_id)
+            self.assertEqual(snap2["status"], "cancelled")
+            self.assertEqual(len(repo.list_chat_documents(_chat2["id"], user["id"])), 0)
+
 
 
 if __name__ == "__main__":

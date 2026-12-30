@@ -64,11 +64,13 @@ from src.config import (
     normalize_embedding_model,
 )
 from src.ingestion import (
+    BackgroundUploadManager,
     chunk_documents,
     clear_vectorstore,
     create_or_update_vectorstore,
     delete_document_chunks_pgvector,
     delete_document_chunks_qdrant,
+    extract_text_content,
     generate_broad_summary_file,
     get_embeddings,
     get_qdrant_client,
@@ -692,6 +694,12 @@ def _cached_qdrant_client():
 def _cached_supabase_client():
     """Cache Supabase client across Streamlit reruns for pgvector operations."""
     return get_supabase_client()
+
+
+@st.cache_resource
+def _get_bg_upload_manager() -> BackgroundUploadManager:
+    """Cache process-wide BackgroundUploadManager so PDF uploads continue across chat switches."""
+    return BackgroundUploadManager()
 
 
 def _is_cloud_vector_configured() -> bool:
@@ -1575,9 +1583,11 @@ def _activate_user_session(
 
 
 def _handle_sign_out() -> None:
-    """Sign out current user, purging Guest temporary uploads when applicable."""
+    """Sign out current user, cancelling background uploads and purging Guest temporary uploads."""
     user = st.session_state.get("current_user")
     repo = _get_storage_repo()
+    if user:
+        _get_bg_upload_manager().cancel_user_jobs(user["id"])
     if user and user.get("role") == "guest":
         temp_ids = list(st.session_state.get("guest_temp_doc_ids") or [])
 
@@ -2549,6 +2559,100 @@ else:
             _restore_baseline_state()
             st.rerun()
 
+    # Background PDF upload progress strip (persists across chat switches; cancels only manually or on logout)
+    if _ws_user:
+        _bg_manager = _get_bg_upload_manager()
+        _bg_repo = _get_storage_repo()
+
+        def _render_bg_status_body(in_fragment: bool = False) -> None:
+            def _rerun_app() -> None:
+                if in_fragment:
+                    st.rerun(scope="app")
+                else:
+                    st.rerun()
+
+            _jobs = _bg_manager.list_user_jobs(_ws_user["id"])
+            if not _jobs:
+                return
+            _needs_app_rerun = False
+            for _job in _jobs:
+                _j_id = _job["job_id"]
+                _j_status = _job["status"]
+                _j_files = ", ".join(_job["file_names"])
+                _j_chat = _job.get("target_chat_title") or "Chat"
+                if _j_status == "running":
+                    _jc1, _jc2 = st.columns([4.4, 0.9], gap="small")
+                    with _jc1:
+                        st.progress(
+                            max(0.02, min(1.0, float(_job.get("progress", 0.0)))),
+                            text=f"⟳ Background upload ({_j_files} → {_j_chat}): {_job.get('stage', 'Working...')}",
+                        )
+                    with _jc2:
+                        if st.button("Cancel", key=f"btn_cancel_bg_{_j_id}", use_container_width=True):
+                            _bg_manager.cancel_job(_j_id, _ws_user["id"])
+                            _rerun_app()
+                elif _j_status == "completed":
+                    if not _job.get("synced_in_ui"):
+                        if _ws_user.get("role") == "guest":
+                            _temp_list = st.session_state.setdefault("guest_temp_doc_ids", [])
+                            for _cid in _job.get("created_doc_ids") or []:
+                                if _cid not in _temp_list:
+                                    _temp_list.append(_cid)
+                        _bg_manager.mark_job_synced(_j_id)
+                        if _job.get("target_chat_id") == st.session_state.get("active_chat_id"):
+                            _attached_now = _bg_repo.list_chat_documents(_ws_chat_id, _ws_user["id"])
+                            st.session_state.active_doc_ids = [d["id"] for d in _attached_now]
+                            st.session_state.rag_chain = None
+                            st.session_state.kb_cleared = False
+                            if _attached_now:
+                                st.session_state.indexed_docs_info = {
+                                    "files": [d.get("file_name", "Document.pdf") for d in _attached_now],
+                                    "pages": sum(int(d.get("page_count") or 0) for d in _attached_now),
+                                    "chunks": sum(int(d.get("chunk_count") or 0) for d in _attached_now),
+                                    "embedding_model": _attached_now[0].get("embedding_model") or selected_embedding_model,
+                                }
+                            _needs_app_rerun = True
+                    _jc1, _jc2 = st.columns([4.4, 0.9], gap="small")
+                    with _jc1:
+                        st.success(
+                            f"✓ Background upload finished: {_j_files} → {_j_chat} "
+                            f"({_job.get('total_chunks', 0)} chunks, {_job.get('total_pages', 0)}p)"
+                        )
+                    with _jc2:
+                        if st.button("Dismiss", key=f"btn_dismiss_bg_{_j_id}", use_container_width=True):
+                            _bg_manager.dismiss_job(_j_id, _ws_user["id"])
+                            _rerun_app()
+                elif _j_status == "cancelled":
+                    _jc1, _jc2 = st.columns([4.4, 0.9], gap="small")
+                    with _jc1:
+                        st.info(f"Cancelled background upload: {_j_files} → {_j_chat}")
+                    with _jc2:
+                        if st.button("Dismiss", key=f"btn_dismiss_bg_{_j_id}", use_container_width=True):
+                            _bg_manager.dismiss_job(_j_id, _ws_user["id"])
+                            _rerun_app()
+                elif _j_status == "failed":
+                    _jc1, _jc2 = st.columns([4.4, 0.9], gap="small")
+                    with _jc1:
+                        st.error(
+                            f"Background upload failed ({_j_files} → {_j_chat}): "
+                            f"{redact_credentials(str(_job.get('error', 'Unknown error')))}"
+                        )
+                    with _jc2:
+                        if st.button("Dismiss", key=f"btn_dismiss_bg_{_j_id}", use_container_width=True):
+                            _bg_manager.dismiss_job(_j_id, _ws_user["id"])
+                            _rerun_app()
+            if _needs_app_rerun:
+                _rerun_app()
+
+        if _bg_manager.has_running_jobs(_ws_user["id"]) and hasattr(st, "fragment"):
+            @st.fragment(run_every=2)
+            def _bg_live_fragment() -> None:
+                _render_bg_status_body(in_fragment=True)
+
+            _bg_live_fragment()
+        else:
+            _render_bg_status_body(in_fragment=False)
+
     if st.session_state.show_sources_panel:
         chat_col, sources_col = st.columns([3.2, 1.3], gap="medium")
     else:
@@ -2589,6 +2693,10 @@ else:
                 st.caption(f"Local Session (max {MAX_PDF_SIZE_MB} MB per PDF)")
 
             _ingesting_now = set(st.session_state.get("ingesting_files") or [])
+            if _src_user:
+                for _bgj in _get_bg_upload_manager().list_user_jobs(_src_user["id"]):
+                    if _bgj["status"] == "running" and _bgj.get("target_chat_id") == _src_chat_id:
+                        _ingesting_now.update(_bgj.get("file_names") or [])
             if _attached_docs:
                 for _adoc in _attached_docs:
                     _aname = _adoc.get("file_name", "Document.pdf")
@@ -2605,6 +2713,12 @@ else:
                             _switch_active_chat(_src_chat_id)
                             st.rerun()
 
+            _attached_names = {d.get("file_name", "") for d in _attached_docs}
+            for _pending_name in sorted(_ingesting_now - _attached_names):
+                st.markdown(
+                    f"<div style='font-size:13px;padding:4px 0;color:#4B5563;'>⟳ <strong>{html.escape(_pending_name)}</strong> · indexing in background...</div>",
+                    unsafe_allow_html=True,
+                )
             _uploader_key = f"inchat_pdf_uploader_{_src_chat_id or 'anon'}"
             uploaded_files = st.file_uploader(
                 f"Add PDF(s) (max {MAX_PDF_SIZE_MB} MB)",
@@ -2625,6 +2739,86 @@ else:
                         ValueError("Missing GEMINI_API_KEY for embedding generation"),
                         key_prefix="ingest_key",
                     )
+                elif _src_user and _src_chat_id and _is_cloud_vector_configured():
+                    try:
+                        _file_payloads: list[tuple[str, bytes]] = []
+                        for _uf in uploaded_files:
+                            if hasattr(_uf, "seek"):
+                                _uf.seek(0)
+                            _raw_bytes = _uf.read()
+                            if not _raw_bytes:
+                                raise ValueError(f"Uploaded file '{_uf.name}' is empty.")
+                            _file_payloads.append((_uf.name, _raw_bytes))
+
+                        _bg_emb = _cached_embeddings(user_api_key, selected_embedding_model)
+                        _use_pg = is_pgvector_configured()
+                        _pg_client = _cached_supabase_client() if _use_pg else None
+                        _q_client = _cached_qdrant_client() if (not _use_pg and is_qdrant_configured()) else None
+                        _user_chats_now = _src_repo.list_user_chats(_src_user["id"])
+                        _target_title = next(
+                            (c.get("title", "Chat") for c in _user_chats_now if c["id"] == _src_chat_id),
+                            "Chat",
+                        )
+
+                        def _bg_upsert(
+                            _chunks,
+                            _uid: str,
+                            _did: str,
+                            _fname: str,
+                            _cancel_cb,
+                            _prog_cb,
+                        ) -> int:
+                            if _use_pg:
+                                if _pg_client is None:
+                                    raise ValueError("Supabase client unavailable for pgvector upsert.")
+                                return upsert_document_chunks_pgvector(
+                                    _pg_client,
+                                    _chunks,
+                                    _bg_emb,
+                                    user_id=_uid,
+                                    document_id=_did,
+                                    file_name=_fname,
+                                    cancel_check=_cancel_cb,
+                                    progress_callback=_prog_cb,
+                                )
+                            return upsert_document_chunks_qdrant(
+                                _q_client,
+                                _chunks,
+                                _bg_emb,
+                                user_id=_uid,
+                                document_id=_did,
+                                file_name=_fname,
+                                cancel_check=_cancel_cb,
+                                progress_callback=_prog_cb,
+                            )
+
+                        def _bg_delete(_uid: str, _did: str) -> None:
+                            if _use_pg and _pg_client is not None:
+                                delete_document_chunks_pgvector(_pg_client, _uid, _did)
+                            elif _q_client is not None:
+                                delete_document_chunks_qdrant(_q_client, _uid, _did)
+
+                        _get_bg_upload_manager().submit_upload_job(
+                            user_id=_src_user["id"],
+                            user_role=_src_user.get("role", "user"),
+                            target_chat_id=_src_chat_id,
+                            target_chat_title=_target_title,
+                            file_payloads=_file_payloads,
+                            chunk_size=chunk_size,
+                            chunk_overlap=chunk_overlap,
+                            llm_model=selected_llm_model,
+                            embedding_model=selected_embedding_model,
+                            api_key=user_api_key,
+                            repo=_src_repo,
+                            upsert_fn=_bg_upsert,
+                            delete_fn=_bg_delete,
+                        )
+                        st.session_state.ingested_upload_sig = _upload_sig
+                        st.session_state.kb_cleared = False
+                        st.rerun()
+                    except Exception as _bg_exc:
+                        st.session_state.ingested_upload_sig = None
+                        render_actionable_error("Document ingestion failed", _bg_exc, key_prefix="bg_ingest")
                 else:
                     st.session_state.is_ingesting = True
                     st.session_state.ingesting_files = [f.name for f in uploaded_files]
@@ -2889,30 +3083,9 @@ else:
             st.session_state.chat_history.append(HumanMessage(content=user_prompt))
             st.session_state.chat_history.append(AIMessage(content=fallback_answer))
             st.rerun()
-        elif (
-            _qa_user
-            and _qa_chat_id
-            and _qa_doc_ids
-            and not st.session_state.rag_chain
-            and _is_cloud_vector_configured()
-            and user_api_key
+        elif not st.session_state.rag_chain and not (
+            _qa_user and _qa_chat_id and _qa_doc_ids and _is_cloud_vector_configured() and user_api_key
         ):
-            st.session_state.rag_chain = _build_cloud_rag_chain(
-                user_id=_qa_user["id"],
-                document_ids=_qa_doc_ids,
-                api_key=user_api_key,
-                embedding_model=selected_embedding_model,
-                retrieval_k=retrieval_k,
-                model_name=selected_llm_model,
-                use_hybrid=use_hybrid,
-                use_reranker=use_reranker,
-                dense_weight=dense_weight,
-                sparse_weight=sparse_weight,
-            )
-
-        if _qa_user and _qa_chat_id and not _qa_doc_ids:
-            pass
-        elif not st.session_state.rag_chain:
             st.warning("! Upload and index a PDF in the Sources panel on the right for live queries.")
         else:
             with chat_container:
@@ -2927,6 +3100,26 @@ else:
                     with skeleton_slot.container():
                         render_skeleton_placeholder("qa")
                     try:
+                        if (
+                            not st.session_state.rag_chain
+                            and _qa_user
+                            and _qa_chat_id
+                            and _qa_doc_ids
+                            and _is_cloud_vector_configured()
+                            and user_api_key
+                        ):
+                            st.session_state.rag_chain = _build_cloud_rag_chain(
+                                user_id=_qa_user["id"],
+                                document_ids=_qa_doc_ids,
+                                api_key=user_api_key,
+                                embedding_model=selected_embedding_model,
+                                retrieval_k=retrieval_k,
+                                model_name=selected_llm_model,
+                                use_hybrid=use_hybrid,
+                                use_reranker=use_reranker,
+                                dense_weight=dense_weight,
+                                sparse_weight=sparse_weight,
+                            )
                         payload = {
                             "input": user_prompt,
                             "chat_history": st.session_state.chat_history,
@@ -2991,7 +3184,7 @@ else:
                                 raise last_exc
 
                         skeleton_slot.empty()
-                        answer_text = str(response.get("answer", "No response generated."))
+                        answer_text = extract_text_content(response.get("answer", "No response generated.")) or "No response generated."
                         retrieved_docs = response.get("context", [])
 
                         st.markdown(answer_text)

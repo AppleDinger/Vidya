@@ -463,21 +463,44 @@ class TestUIApp(unittest.TestCase):
             self.assertEqual(at.session_state["auth_tab_mode"], "Sign Up")
             self.assertEqual(at.session_state["auth_signup_email"], "newuser@example.com")
 
-            # Create account and verify Sources panel is open by default
+            # Create account and verify Sources panel is open by default & no DB chat row created yet
             at.text_input(key="auth_signup_password").set_value("secret123")
             at.button(key="btn_auth_signup").click().run()
             self.assertEqual(at.session_state["active_view"], "workspace")
             self.assertTrue(at.session_state["show_sources_panel"])
-
-            # Seed a user PDF and remove it via Account & Settings
             repo = at.session_state["_in_memory_repo"]
             uid = at.session_state["current_user"]["id"]
+            self.assertIsNone(at.session_state["active_chat_id"])
+            self.assertEqual(repo.list_user_chats(uid), [])
+
+            # Signing in initializes a chat row only when the user enters a message
+            at.chat_input[0].set_value("Hello Vidya").run()
+            self.assertIsNotNone(at.session_state["active_chat_id"])
+            self.assertEqual(len(repo.list_user_chats(uid)), 1)
+
+            # Seed a user PDF and remove it via Sources Library + verify Account Remove also works
             doc = repo.upload_pdf_document(uid, "removable.pdf", b"%PDF-1.4 test", role="user", page_count=1, chunk_count=1)
+            at.button(key="btn_back_home").click().run()
+            at.button(key="btn_enter_workspace").click().run()
+            lib_remove_btns = [b for b in at.button if b.key == f"btn_lib_remove_doc_{doc['id']}"]
+            self.assertTrue(lib_remove_btns, "Expected Remove button inside Sources Library")
+            lib_remove_btns[0].click().run()
+            self.assertEqual(repo.list_user_documents(uid), [])
+
+            doc2 = repo.upload_pdf_document(uid, "removable2.pdf", b"%PDF-1.4 test2", role="user", page_count=1, chunk_count=1)
             at.button(key="btn_account_settings").click().run()
-            remove_btns = [b for b in at.button if b.key == f"btn_remove_pdf_{doc['id']}"]
+            remove_btns = [b for b in at.button if b.key == f"btn_remove_pdf_{doc2['id']}"]
             self.assertTrue(remove_btns, "Expected Remove PDF button in Account Settings")
             remove_btns[0].click().run()
             self.assertEqual(repo.list_user_documents(uid), [])
+
+    def test_topbar_removal_and_greyed_loading_overlay_css(self):
+        """Verify Streamlit topbar & running icon are hidden and replaced by greyed-out loading overlay."""
+        app_source = (PROJECT_ROOT / "app.py").read_text(encoding="utf-8")
+        self.assertIn('[data-testid="stStatusWidget"]', app_source)
+        self.assertIn('[data-testid="stToolbarActions"]', app_source)
+        self.assertIn('[data-testid="stApp"][data-test-script-state="running"]::before', app_source)
+        self.assertIn("uploader_nonce", app_source)
 
     def test_apptest_cross_chat_sources_attach_and_five_doc_cap(self):
         """CHAT-02: PDF Library UI removed; new chats start blank and SHA-256 dedup + 5-PDF cap hold."""

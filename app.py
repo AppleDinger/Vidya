@@ -127,10 +127,64 @@ st.markdown(
         font-variant-numeric: tabular-nums !important;
     }
 
+    /* Remove Streamlit topbar chrome & topbar running icon while keeping collapsed sidebar re-open button */
+    [data-testid="stDecoration"],
+    [data-testid="stToolbarActions"],
+    [data-testid="stMainMenu"],
+    [data-testid="stStatusWidget"],
+    [data-testid="stAppDeployButton"] {
+        display: none !important;
+    }
+
     header[data-testid="stHeader"] {
-        background: transparent;
-        height: 2.25rem;
-        min-height: 0;
+        background: transparent !important;
+        border-bottom: none !important;
+        height: 0 !important;
+        min-height: 0 !important;
+        pointer-events: none !important;
+    }
+
+    header[data-testid="stHeader"] [data-testid="stExpandSidebarButton"] {
+        pointer-events: auto !important;
+        margin-top: 8px;
+    }
+
+    /* Greyed-out loading overlay replacing Streamlit's topbar running icon */
+    @keyframes vidyaOverlayFadeIn {
+        0%, 25% { opacity: 0; }
+        100% { opacity: 1; }
+    }
+
+    [data-testid="stApp"][data-test-script-state="running"]::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background: rgba(17, 24, 39, 0.24);
+        z-index: 9998;
+        pointer-events: auto;
+        cursor: wait;
+        animation: vidyaOverlayFadeIn 0.35s ease forwards;
+    }
+
+    [data-testid="stApp"][data-test-script-state="running"]::after {
+        content: "Loading…";
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 9999;
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        border: 1px solid var(--border-hairline);
+        border-left: 3px solid var(--accent-primary);
+        border-radius: 6px;
+        padding: 10px 18px;
+        font-family: 'JetBrains Mono', ui-monospace, monospace;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        pointer-events: none;
+        animation: vidyaOverlayFadeIn 0.35s ease forwards;
     }
 
     /* Hide Streamlit 'Press Enter to apply' hint that overlaps inputs */
@@ -720,6 +774,18 @@ def _delete_cloud_doc_chunks(user_id: str, doc_ids: list[str]) -> None:
         q_client = _cached_qdrant_client()
         for doc_id in doc_ids:
             delete_document_chunks_qdrant(q_client, user_id, doc_id)
+
+
+def _remove_user_document_permanently(repo, user_id: str, doc_id: str) -> None:
+    """Delete a user's PDF from Library metadata, Storage, cloud vector index, and refresh active chat."""
+    repo.delete_user_document(user_id, doc_id)
+    if _is_cloud_vector_configured():
+        _delete_cloud_doc_chunks(user_id, [doc_id])
+    temp_ids = st.session_state.get("guest_temp_doc_ids") or []
+    if doc_id in temp_ids:
+        temp_ids.remove(doc_id)
+    if st.session_state.get("active_chat_id"):
+        _switch_active_chat(st.session_state["active_chat_id"])
 
 
 def _upsert_cloud_doc_chunks(
@@ -1394,6 +1460,19 @@ def render_source_chunks(retrieved_docs: list) -> None:
             )
 
 
+def _enter_draft_chat() -> None:
+    """Open a clean unpersisted chat window without creating a DB chat row yet."""
+    st.session_state.active_chat_id = None
+    st.session_state.active_doc_ids = []
+    st.session_state.messages = []
+    st.session_state.chat_history = []
+    st.session_state.indexed_docs_info = None
+    st.session_state.rag_chain = None
+    st.session_state.vectorstore = None
+    st.session_state.ingested_upload_sig = None
+    st.session_state.kb_cleared = False
+
+
 def enter_workspace(preset_id: str | None = None) -> None:
     """Transition from Homepage to Workspace (or Auth gate if not signed in)."""
     if preset_id is not None:
@@ -1406,10 +1485,8 @@ def enter_workspace(preset_id: str | None = None) -> None:
         st.session_state.active_view = "auth"
         return
 
-    repo = _get_storage_repo()
-    existing = repo.list_user_chats(user["id"])
-    new_chat = repo.create_chat(user["id"], f"Chat {len(existing) + 1}" if existing else "New Chat")
-    _switch_active_chat(new_chat["id"])
+    if not st.session_state.get("active_chat_id"):
+        _enter_draft_chat()
     st.session_state.active_view = "workspace"
 
 
@@ -1560,8 +1637,9 @@ def _activate_user_session(
     user: dict,
     token: str | None = None,
     create_fresh_chat: bool = False,
+    open_draft: bool = False,
 ) -> None:
-    """Hydrate session JWT, user profile, and initial chat thread."""
+    """Hydrate session JWT, user profile, and initial chat thread or draft window."""
     st.session_state["_session_jwt"] = token or create_access_token(
         user["id"],
         user["email"],
@@ -1571,6 +1649,10 @@ def _activate_user_session(
     st.session_state["current_user"] = user
     if "guest_temp_doc_ids" not in st.session_state:
         st.session_state["guest_temp_doc_ids"] = []
+
+    if open_draft:
+        _enter_draft_chat()
+        return
 
     repo = _get_storage_repo()
     chats = repo.list_user_chats(user["id"])
@@ -1658,6 +1740,9 @@ if "show_control_panel" not in st.session_state:
 
 if "ingested_upload_sig" not in st.session_state:
     st.session_state.ingested_upload_sig = None
+
+if "uploader_nonce" not in st.session_state:
+    st.session_state.uploader_nonce = 0
 
 if "selected_llm_model" not in st.session_state:
     st.session_state.selected_llm_model = DEFAULT_LLM_MODEL
@@ -1857,7 +1942,7 @@ else:
                 if _sb_do_in:
                     try:
                         auth_user = authenticate_user(_repo, _sb_email, _sb_pass)
-                        _activate_user_session(auth_user, create_fresh_chat=True)
+                        _activate_user_session(auth_user, open_draft=True)
                         st.session_state.active_view = "workspace"
                         st.rerun()
                     except Exception as exc:
@@ -1865,7 +1950,7 @@ else:
                 if _sb_do_up:
                     try:
                         reg_user = register_user(_repo, _sb_email, _sb_pass)
-                        _activate_user_session(reg_user, create_fresh_chat=True)
+                        _activate_user_session(reg_user, open_draft=True)
                         st.session_state.active_view = "workspace"
                         st.rerun()
                     except Exception as exc:
@@ -1876,9 +1961,7 @@ else:
             _chat_col, _out_col = st.columns(2, gap="small")
             with _chat_col:
                 if st.button("+ New Chat", key="btn_new_chat", type="primary", use_container_width=True):
-                    _existing = _repo.list_user_chats(_active_user["id"])
-                    _new_chat = _repo.create_chat(_active_user["id"], f"Chat {len(_existing) + 1}")
-                    _switch_active_chat(_new_chat["id"])
+                    _enter_draft_chat()
                     st.session_state.active_view = "workspace"
                     st.rerun()
             with _out_col:
@@ -1906,11 +1989,11 @@ else:
                     if st.button("×", key=f"btn_delete_chat_{_chat['id']}", help="Delete chat"):
                         _repo.delete_chat(_chat["id"], _active_user["id"])
                         _remaining = _repo.list_user_chats(_active_user["id"])
-                        if not _remaining:
-                            _fallback = _repo.create_chat(_active_user["id"], "New Chat")
-                            _remaining = [_fallback]
                         if _is_current or st.session_state.get("active_chat_id") == _chat["id"]:
-                            _switch_active_chat(_remaining[0]["id"])
+                            if _remaining:
+                                _switch_active_chat(_remaining[0]["id"])
+                            else:
+                                _enter_draft_chat()
                         st.rerun()
 
         st.markdown("---")
@@ -2311,7 +2394,7 @@ elif st.session_state.active_view == "auth":
                 try:
                     auth_user = authenticate_user(_get_storage_repo(), _a_email, _a_pass)
                     st.session_state.auth_email_not_found = ""
-                    _activate_user_session(auth_user, create_fresh_chat=True)
+                    _activate_user_session(auth_user, open_draft=True)
                     st.session_state.active_view = "workspace"
                     st.rerun()
                 except EmailNotFoundError:
@@ -2345,7 +2428,7 @@ elif st.session_state.active_view == "auth":
                 try:
                     reg_user = register_user(_get_storage_repo(), _r_email, _r_pass)
                     st.session_state.auth_email_not_found = ""
-                    _activate_user_session(reg_user, create_fresh_chat=True)
+                    _activate_user_session(reg_user, open_draft=True)
                     st.session_state.active_view = "workspace"
                     st.rerun()
                 except AuthError as exc:
@@ -2484,11 +2567,7 @@ elif st.session_state.active_view == "account":
                 with _d2:
                     if not _doc.get("is_demo_seed"):
                         if st.button("Remove", key=f"btn_remove_pdf_{_doc_id}", use_container_width=True):
-                            _acc_repo.delete_user_document(_acc_user["id"], _doc_id)
-                            if _is_cloud_vector_configured():
-                                _delete_cloud_doc_chunks(_acc_user["id"], [_doc_id])
-                            if st.session_state.get("active_chat_id"):
-                                _switch_active_chat(st.session_state["active_chat_id"])
+                            _remove_user_document_permanently(_acc_repo, _acc_user["id"], _doc_id)
                             st.rerun()
 
 else:
@@ -2513,6 +2592,8 @@ else:
                 kb_label = "Knowledge Base Cleared"
             elif st.session_state.messages and st.session_state.get("active_preset"):
                 kb_label = "Baseline Demo · Partially_Hybrid_PQC_Auth.pdf (n=12)"
+            elif _ws_user and not _ws_chat_id:
+                kb_label = "New Chat Window · Send a message or add PDFs to begin"
             else:
                 kb_label = "Blank Workspace · No PDFs in this chat"
             st.markdown(
@@ -2719,13 +2800,13 @@ else:
                     f"<div style='font-size:13px;padding:4px 0;color:#4B5563;'>⟳ <strong>{html.escape(_pending_name)}</strong> · indexing in background...</div>",
                     unsafe_allow_html=True,
                 )
-            _uploader_key = f"inchat_pdf_uploader_{_src_chat_id or 'anon'}"
+            _uploader_key = f"inchat_pdf_uploader_{_src_chat_id or 'anon'}_{st.session_state.get('uploader_nonce', 0)}"
             uploaded_files = st.file_uploader(
                 f"Add PDF(s) (max {MAX_PDF_SIZE_MB} MB)",
                 type=["pdf"],
                 accept_multiple_files=True,
                 key=_uploader_key,
-                help="Select PDF(s) to immediately index into this chat.",
+                help="Select PDF(s) to immediately move into Sources and index in the background.",
             )
             _upload_sig = (
                 (_src_chat_id, tuple((f.name, getattr(f, "size", 0)) for f in uploaded_files))
@@ -2739,7 +2820,7 @@ else:
                         ValueError("Missing GEMINI_API_KEY for embedding generation"),
                         key_prefix="ingest_key",
                     )
-                elif _src_user and _src_chat_id and _is_cloud_vector_configured():
+                elif _src_user and _is_cloud_vector_configured():
                     try:
                         _file_payloads: list[tuple[str, bytes]] = []
                         for _uf in uploaded_files:
@@ -2749,6 +2830,14 @@ else:
                             if not _raw_bytes:
                                 raise ValueError(f"Uploaded file '{_uf.name}' is empty.")
                             _file_payloads.append((_uf.name, _raw_bytes))
+
+                        if not _src_chat_id:
+                            _existing_c = _src_repo.list_user_chats(_src_user["id"])
+                            _draft_title = f"Chat {len(_existing_c) + 1}" if _existing_c else "New Chat"
+                            _created_c = _src_repo.create_chat(_src_user["id"], _draft_title)
+                            _src_chat_id = _created_c["id"]
+                            st.session_state.active_chat_id = _src_chat_id
+                            _ws_chat_id = _src_chat_id
 
                         _bg_emb = _cached_embeddings(user_api_key, selected_embedding_model)
                         _use_pg = is_pgvector_configured()
@@ -2813,13 +2902,21 @@ else:
                             upsert_fn=_bg_upsert,
                             delete_fn=_bg_delete,
                         )
-                        st.session_state.ingested_upload_sig = _upload_sig
+                        st.session_state.ingested_upload_sig = None
+                        st.session_state.uploader_nonce = int(st.session_state.get("uploader_nonce", 0)) + 1
                         st.session_state.kb_cleared = False
                         st.rerun()
                     except Exception as _bg_exc:
                         st.session_state.ingested_upload_sig = None
                         render_actionable_error("Document ingestion failed", _bg_exc, key_prefix="bg_ingest")
                 else:
+                    if _src_user and not _src_chat_id:
+                        _existing_c = _src_repo.list_user_chats(_src_user["id"])
+                        _draft_title = f"Chat {len(_existing_c) + 1}" if _existing_c else "New Chat"
+                        _created_c = _src_repo.create_chat(_src_user["id"], _draft_title)
+                        _src_chat_id = _created_c["id"]
+                        st.session_state.active_chat_id = _src_chat_id
+                        _ws_chat_id = _src_chat_id
                     st.session_state.is_ingesting = True
                     st.session_state.ingesting_files = [f.name for f in uploaded_files]
                     prev_vectorstore = st.session_state.vectorstore
@@ -2987,7 +3084,8 @@ else:
                                 use_reranker,
                                 dense_weight,
                             )
-                            st.session_state.ingested_upload_sig = _upload_sig
+                            st.session_state.ingested_upload_sig = None
+                            st.session_state.uploader_nonce = int(st.session_state.get("uploader_nonce", 0)) + 1
                             st.session_state.kb_cleared = False
                         st.session_state.is_ingesting = False
                         st.session_state.ingesting_files = []
@@ -3030,6 +3128,32 @@ else:
                                 st.session_state.indexed_docs_info = None
                         st.error(f"Document ingestion failed: {redact_credentials(str(e))}")
 
+            if _src_user:
+                _lib_docs = _src_repo.list_user_documents(_src_user["id"])
+                with st.expander(f"Library ({len(_lib_docs)}/{MAX_DOCS_PER_USER})", expanded=False):
+                    if not _lib_docs:
+                        st.caption("No uploaded PDFs in your library.")
+                    else:
+                        for _ldoc in _lib_docs:
+                            _ldid = _ldoc["id"]
+                            _l1, _l2 = st.columns([3.8, 1.1], gap="small")
+                            with _l1:
+                                _ltag = " (Demo)" if _ldoc.get("is_demo_seed") else ""
+                                st.caption(
+                                    f"{_ldoc.get('file_name', 'Document.pdf')}{_ltag} · "
+                                    f"{_ldoc.get('page_count', 0)}p"
+                                )
+                            with _l2:
+                                if not _ldoc.get("is_demo_seed"):
+                                    if st.button(
+                                        "Remove",
+                                        key=f"btn_lib_remove_doc_{_ldid}",
+                                        help="Delete permanently from Library",
+                                        use_container_width=True,
+                                    ):
+                                        _remove_user_document_permanently(_src_repo, _src_user["id"], _ldid)
+                                        st.rerun()
+
     with chat_col:
         # Render Grounded Q&A & Citation Canvas inside a dedicated container above chat_input
         chat_container = st.container()
@@ -3048,7 +3172,17 @@ else:
         _qa_chat_id = st.session_state.get("active_chat_id")
         _qa_doc_ids = list(st.session_state.get("active_doc_ids") or [])
 
-        if _qa_user and _qa_chat_id:
+        if _qa_user and not _qa_chat_id:
+            _qa_init_repo = _get_storage_repo()
+            _init_title = generate_chat_title(
+                user_prompt,
+                model_name=selected_llm_model,
+                api_key=user_api_key,
+            )
+            _created_qa_chat = _qa_init_repo.create_chat(_qa_user["id"], _init_title)
+            _qa_chat_id = _created_qa_chat["id"]
+            st.session_state.active_chat_id = _qa_chat_id
+        elif _qa_user and _qa_chat_id:
             _title_repo = _get_storage_repo()
             _cur_chats = _title_repo.list_user_chats(_qa_user["id"])
             _active_chat_row = next((c for c in _cur_chats if c["id"] == _qa_chat_id), None)

@@ -1,9 +1,9 @@
 # Software Requirements Specification (SRS) — Vidya
 
 **Project:** Vidya (विद्या) — Document Intelligence & Conversational RAG Platform  
-**Version Baseline:** `v0.7.0` (Phases 1–6 Complete; Phase 7 Packaging & Offline CI Complete, Live PaaS Checkpointed)  
+**Version Baseline:** `v0.7.0` (Phases 1–7 Complete; Live PaaS & Container Packaging Verified)  
 **Target Audience:** Technical Recruiters, AI Engineering Teams, External LLM Agents (Cursor / Claude Desktop)  
-**Last Synced:** 2026-12-25 (Phase 7 Deployment & Production Infra — Offline Packaging & CI Verified)
+**Last Synced:** 2026-12-30 (Phase 7 Deployment & Production Infra — Live Verified & Closed)
 
 ---
 
@@ -26,14 +26,14 @@ Vidya enforces strict separation of concerns across its Python modules:
 
 | Module / Entry Point | Responsibility |
 |---|---|
-| `app.py` | Editorial Precision NotebookLM 3-pane Streamlit UI (`.streamlit/config.toml` Light Mode Default), homepage with hidden sidebar, Auth (`EmailNotFoundError` → `"Sign Up Instead →"`) / Guest Demo gate, sticky workspace topbar, sidebar multi-chat CRUD, collapsible right interactive `Sources` panel (`<= 5` PDFs/chat, `×` detach, failed-upload rollback), `Account & Settings` (`Manage Uploaded PDFs`, password/account management), RAGAS KPI strip, paired parameter controls, and HTML-escaped `render_source_chunks` inspector. |
-| `src/config.py` | Centralized hyperparameters, directory paths (`CHROMA_DIR`, `EVAL_DATASETS_DIR`, `EVAL_RESULTS_DIR`, `EVAL_CHROMA_DIR`), model defaults/aliases, byte-exact Phase 06 quotas, guarded `os.getenv` -> `st.secrets` configuration bridge (`_get_streamlit_secret`, `get_config_value`), and configuration gates (`is_api_key_configured`, `is_supabase_configured`, `is_qdrant_configured`, `is_jwt_configured`). |
+| `app.py` | Editorial Precision NotebookLM 3-pane Streamlit UI (`.streamlit/config.toml` Light Mode Default), homepage with hidden sidebar, Auth (`EmailNotFoundError` → `"Sign Up Instead →"`) / Guest Demo gate, draft chat on sign-in, sticky workspace topbar, sidebar multi-chat CRUD, collapsible right `Sources` + `Library` panel (`<= 5` PDFs/chat, immediate uploader clear, background upload progress bar), `Account & Settings`, RAGAS KPI strip, paired parameter controls, HTML-escaped `render_source_chunks` inspector, and greyed-out `[data-test-script-state="running"]` overlay. |
+| `src/config.py` | Centralized hyperparameters, directory paths (`CHROMA_DIR`, `EVAL_DATASETS_DIR`, `EVAL_RESULTS_DIR`, `EVAL_CHROMA_DIR`, `SUMMARIES_DIR`), model defaults & `normalize_embedding_model()` aliases, byte-exact quotas, guarded `os.getenv` -> `st.secrets` configuration bridge (`_get_streamlit_secret`, `get_config_value`), and backend gates (`is_api_key_configured`, `is_supabase_configured`, `is_pgvector_configured`, `is_qdrant_configured`, `get_active_vector_backend`, `is_jwt_configured`). |
 | `Dockerfile`, `.dockerignore`, `docker-compose.yml`, `packages.txt`, `.streamlit/config.toml`, `.streamlit/secrets.toml.example` | Production container packaging (`python:3.13-slim`, non-root `vidya` user, pre-cached FlashRank weights, `/_stcore/health`, optional `--profile local-qdrant` service) and Streamlit Community Cloud build/server/secrets configuration (`libgomp1`, `headless`, `enableXsrfProtection`, `maxUploadSize=20`). |
 | `src/auth.py` | Argon2id password hashing (`argon2-cffi`), `HS256` JWT issuance/verification (`PyJWT`), `HttpOnly` cookie header builders/reader, `EmailNotFoundError`, `change_user_password`, `delete_user_account`, and Guest/Demo session & temp-only logout cleanup. |
-| `src/storage.py` | `StorageRepository` (Supabase Postgres + private `vidya-pdfs` Storage) and `InMemoryStorageRepository` with SHA-256 deduplication, byte-exact quotas, `delete_user_document`, `update_user_password`, `delete_user`, and 5-table CRUD (`users`, `chats`, `documents`, `chat_documents`, `messages`). |
-| `supabase/schema.sql` | PostgreSQL DDL for `users`, `chats`, `documents`, `chat_documents`, and `messages` (JSONB `citations_json`, `graph_payload`) with cascade deletes and performance indexes. |
-| `src/ingestion.py` | PDF loading (`PyPDFLoader` with 1-indexed page normalization), semantic chunking (`RecursiveCharacterTextSplitter`), `_ResilientGoogleEmbeddings` (`embed_query` + `embed_documents` retry), Qdrant collection/KEYWORD payload index management + batched 32-chunk upserts (`metadata.user_id`, `metadata.document_id`), and preserved ChromaDB helpers for `src/mcp_server.py` & `src/eval_scoring.py`. |
-| `src/chain.py` | History-aware query reformulation, `build_scoped_qdrant_retriever` (mandatory `must`-filtered Qdrant dense + `client.scroll` BM25 + `FlashrankRerank` + deterministic `chunk_index` tie-breaking + empty-doc short-circuit), legacy ChromaDB `build_hybrid_retriever`, and deterministic `temperature=0.0` citation prompting. |
+| `src/storage.py` | `StorageRepository` (Supabase Postgres + private `vidya-pdfs` Storage, `_normalize_supabase_url`) and `InMemoryStorageRepository` with SHA-256 deduplication, byte-exact quotas, `delete_user_document`, `update_user_password`, `delete_user`, and multi-chat relational CRUD. |
+| `supabase/schema.sql` | PostgreSQL DDL for `users`, `chats`, `documents`, `chat_documents`, `messages` (JSONB `citations_json`, `graph_payload`), and `document_chunks` (`pgvector` `halfvec(3072)` HNSW index + `match_document_chunks` RPC), RLS locks, and `service_role` grants. |
+| `src/ingestion.py` | PDF loading (`PyPDFLoader` with 1-indexed page normalization), semantic chunking (`RecursiveCharacterTextSplitter`), `generate_broad_summary_file()`, `extract_text_content()`, `BackgroundUploadManager`, `_ResilientGoogleEmbeddings`, Supabase `pgvector` & Qdrant batched/cancellable upserts, and ChromaDB helpers for `src/mcp_server.py` & `src/eval_scoring.py`. |
+| `src/chain.py` | History-aware query reformulation, `build_scoped_pgvector_retriever` & `build_scoped_qdrant_retriever` (mandatory tenant/document scoping + BM25 + `_ResilientRerankRetriever` with Hybrid RRF fallback + `_SummaryAwareRetriever` + deterministic `chunk_index` tie-breaking), legacy ChromaDB `build_hybrid_retriever`, and deterministic `temperature=0.0` citation prompting. |
 | `src/mcp_server.py` | Stdio Model Context Protocol server (`FastMCP` / `MCPServer`) exposing `search_documents` and `list_indexed_documents`. |
 | `src/eval_dataset.py` | Deterministic, lineage-preserving synthetic QA dataset generator (`QASampleRecord`, `load_qa_dataset`, `to_ragas_records`, `_atomic_write_text`) and CLI. |
 | `src/eval_scoring.py` | Automated 3-mode RAGAS evaluation suite (`ragas.evaluate()`), isolated eval ChromaDB manager (`ensure_eval_vectorstore`), multi-level aggregations, Free Tier resilience, and atomic JSON/Markdown reporting. |
@@ -76,8 +76,8 @@ Vidya enforces strict separation of concerns across its Python modules:
 - **FR-14 (`CHAT-01`, `CHAT-02`, `VEC-01`, `VEC-02` — Multi-Chat & Scoped Qdrant Retrieval, Implemented):** `app.py` provides sidebar multi-chat CRUD (`create`, `switch`, `rename`, `delete`) and cross-chat `+ Sources` attachment (`<= 5` PDFs/chat); `src/ingestion.py` and `src/chain.py` index `metadata.user_id`/`metadata.document_id` as `KEYWORD` fields and enforce mandatory Qdrant `must` filters on both dense and BM25 paths with empty-doc short-circuiting and deterministic `chunk_index` tie-breaking.
 
 ### 3.6 Deployment & Portfolio Assets (`v0.7.0`–`v0.8.0`)
-- **FR-15 (`DEPLOY-01`, `DEPLOY-02` — Deployment & Production Infra, `v0.7.0`, Phase 7 — Implemented [Packaging & Offline CI Verified; Live PaaS Checkpointed]):**
-  - Streamlit Community Cloud packaging (`packages.txt`, `.streamlit/config.toml` `[server]`, `.streamlit/secrets.toml.example`), guarded `os.getenv` -> `st.secrets` bridge (`src/config.py`, `src/auth.py`, `src/storage.py`, `src/ingestion.py`), and live `share.streamlit.io` HTTPS verification checkpoint.
+- **FR-15 (`DEPLOY-01`, `DEPLOY-02` — Deployment & Production Infra, `v0.7.0`, Phase 7 — Implemented & Live Verified):**
+  - Live Streamlit Community Cloud deployment (`share.streamlit.io`) using **Supabase `pgvector`** (`halfvec(3072)` HNSW + `match_document_chunks` RPC), guarded `os.getenv` -> `st.secrets` bridge (`src/config.py`, `src/auth.py`, `src/storage.py`, `src/ingestion.py`), `packages.txt`, `.streamlit/config.toml` `[server]`, `.streamlit/secrets.toml.example`, `BackgroundUploadManager`, and resilient FlashRank fallback.
   - Production-ready hardened `Dockerfile` (`python:3.13-slim`, non-root `vidya` user, pre-cached FlashRank `ms-marco-MiniLM-L-12-v2`, `:8501`, `/_stcore/health`), `.dockerignore`, and `docker-compose.yml` (`vidya` + optional `--profile local-qdrant` `qdrant/qdrant:v1.15.1` service).
 - **FR-16 (`PORT-01`, `PORT-02` — Portfolio Demonstration Asset, `v0.8.0`, Phase 8 — Planned):**
   - High-resolution interactive video walkthrough demonstrating zero-hallucination `[Page X]` citations and collapsible chunk/score auditing.
@@ -91,7 +91,7 @@ Vidya enforces strict separation of concerns across its Python modules:
 - **NFR-02 (Secrets & Data Hygiene):** `.env`, API keys (`AIza...`, `GEMINI_API_KEY`, `GOOGLE_API_KEY`), `data/chroma_db/`, and `data/eval_chroma_db/` must never be committed to git. All GenAI/RAGAS entry points must gate on `is_api_key_configured()` before external calls, and persisted diagnostic errors must redact credential patterns.
 - **NFR-03 (Free Tier Resilience):** Ingestion and evaluation pipelines must pace requests, apply bounded exponential backoff on transient `429`/`500`/`503`/`RESOURCE_EXHAUSTED` errors, and rotate across `AVAILABLE_LLM_MODELS` on `PerDay`/`RequestsPerDay` quota exhaustion.
 - **NFR-04 (Atomic & Strict Persistence):** Evaluation datasets and reports must be written atomically (`NamedTemporaryFile` + `os.fsync` + `os.replace`) with UTF-8 encoding and `allow_nan=False`.
-- **NFR-05 (Offline Testability):** Core modules, auth/storage isolation, deployment packaging, and UI must be verifiable via fast offline test suites (`tests/test_sanity.py`, `tests/test_eval_dataset.py`, `tests/test_eval_scoring.py`, `tests/test_eval_benchmark.py`, `tests/test_auth_storage.py`, `tests/test_qdrant_multichat.py`, `tests/test_ui_app.py`, `tests/test_deploy_infra.py`) using deterministic mocks and `AppTest` without network or API key dependencies.
+- **NFR-05 (Offline Testability):** Core modules, auth/storage isolation, `pgvector` & Qdrant multi-chat scoping, deployment packaging, and UI must be verifiable via fast offline test suites (`tests/test_sanity.py`, `tests/test_eval_dataset.py`, `tests/test_eval_scoring.py`, `tests/test_eval_benchmark.py`, `tests/test_auth_storage.py`, `tests/test_qdrant_multichat.py`, `tests/test_pgvector_multichat.py`, `tests/test_ui_app.py`, `tests/test_deploy_infra.py`) using deterministic mocks and `AppTest` without network or API key dependencies.
 
 ---
 
@@ -106,7 +106,7 @@ Vidya enforces strict separation of concerns across its Python modules:
 | `v0.5.0` (Phase 4) | Regression Benchmarking (`EVAL-05`, `EVAL-06`) | Complete | 2026-12-08 |
 | `v0.5.0` (Phase 5) | UI and UX Overhaul (`UI-01`–`UI-07`, Editorial Precision & Landing Page) | Complete | 2026-12-25 |
 | `v0.6.0` (Phase 6) | Multi-Chat, Auth & Supabase/Qdrant Storage (`AUTH-01`–`VEC-02`) | Shipped / Complete | 2026-12-12 |
-| `v0.7.0` (Phase 7) | Deployment & Production Infra (`DEPLOY-01`, `DEPLOY-02`) | Packaging & Offline CI Complete (Live PaaS Checkpointed) | 2026-12-25 |
+| `v0.7.0` (Phase 7) | Deployment & Production Infra (`DEPLOY-01`, `DEPLOY-02`, Supabase `pgvector`) | Complete (Live Verified) | 2026-12-30 |
 | `v0.8.0` (Phase 8) | Portfolio Demonstration Asset (`PORT-01`, `PORT-02`) | Planned | Future |
 
 For detailed per-version and per-phase change records, see [CHANGELOG.md](CHANGELOG.md).

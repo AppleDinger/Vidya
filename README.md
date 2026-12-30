@@ -3,11 +3,11 @@
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-1.35%2B-FF4B4B.svg)](https://streamlit.io/)
 [![LangChain](https://img.shields.io/badge/LangChain-1.x-green.svg)](https://www.langchain.com/)
-[![ChromaDB](https://img.shields.io/badge/ChromaDB-VectorStore-orange.svg)](https://www.trychroma.com/)
+[![Supabase pgvector](https://img.shields.io/badge/Supabase-Postgres%20%2B%20pgvector-3ECF8E.svg)](https://supabase.com/)
 [![Google Gemini](https://img.shields.io/badge/Google%20Gemini-2.5%20Flash%20%7C%20Embedding--001-4285F4.svg)](https://aistudio.google.com/)
 [![MCP](https://img.shields.io/badge/MCP-FastMCP%20Server-8A2BE2.svg)](https://modelcontextprotocol.io/)
 
-**Vidya** (Sanskrit for *Knowledge* or *Learning*) is an enterprise-grade Retrieval-Augmented Generation (RAG) and Model Context Protocol (MCP) platform engineered for high-precision document intelligence. It transforms dense, unstructured PDFs (research papers, financial filings, technical documentation) into an interactive, multi-turn conversational knowledge base with **hybrid lexical + semantic retrieval, cross-encoder reranking, verifiable `[Page X]` citations, and strict anti-hallucination guardrails**.
+**Vidya** (Sanskrit for *Knowledge* or *Learning*) is an enterprise-grade Retrieval-Augmented Generation (RAG) and Model Context Protocol (MCP) platform engineered for high-precision document intelligence. It transforms dense, unstructured PDFs (research papers, financial filings, technical documentation) into an interactive, multi-chat conversational knowledge base with **multi-tenant Supabase Storage + `pgvector` (or optional Qdrant) isolation, hybrid lexical + semantic retrieval, resilient cross-encoder reranking, background PDF indexing, verifiable `[Page X]` citations, and strict anti-hallucination guardrails**.
 
 ---
 
@@ -15,24 +15,27 @@
 
 ```mermaid
 flowchart TD
-    subgraph Ingestion["1. Document Ingestion Pipeline"]
-        PDF["Uploaded PDF(s)"] --> Loader["PyPDFLoader (1-Indexed Page Extraction)"]
+    subgraph Ingestion["1. Async Document Ingestion & Multi-Tenant Storage"]
+        PDF["Uploaded PDF(s) (<= 20 MB user / <= 5 MB guest)"] --> Loader["PyPDFLoader (1-Indexed Page Extraction)"]
         Loader --> Splitter["RecursiveCharacterTextSplitter\n(chunk_size=1000, overlap=200)"]
-        Splitter --> Embedder["Google models/gemini-embedding-001"]
-        Embedder --> Chroma[("ChromaDB Vector Store\n(Persistent Collections)")]
+        Splitter --> Summary["Broad Summary File Generator\n(doc_type=broad_summary)"]
+        PDF --> Bucket[("Supabase Private Storage\n({user_id}/{file_hash}.pdf)")]
+        Summary --> Embedder["Google models/gemini-embedding-001\n(3072-dim + 429 backoff)"]
+        Splitter --> Embedder
+        Embedder --> VectorDB[("Supabase pgvector (halfvec(3072) HNSW)\nor Optional Scoped Qdrant / Local ChromaDB")]
     end
 
-    subgraph Retrieval["2. Hybrid Retrieval & Cross-Encoder Reranking"]
-        UserQuery["User / Agent Query"] --> History["Chat History / Session Memory"]
-        History --> Reformulator["History-Aware Query Reformulator\n(Gemini 2.5 Flash / Pro)"]
+    subgraph Retrieval["2. Scoped Hybrid Retrieval & Resilient Reranking"]
+        UserQuery["User / Agent Query"] --> History["Per-Chat Postgres History"]
+        History --> Reformulator["History-Aware Query Reformulator\n(Gemini 2.5 Flash)"]
         Reformulator --> Standalone["Standalone Search Query"]
-        Standalone --> Dense["Dense Vector Search (ChromaDB, k=10)"]
-        Chroma --> Dense
-        Chroma -->|"Persisted Chunks"| BM25["Sparse Lexical Search (BM25, k=10)"]
+        Standalone --> Dense["Scoped Dense Search\n(match_document_chunks RPC / Qdrant must-filter)"]
+        VectorDB --> Dense
+        VectorDB -->|"Scoped Chat Chunks"| BM25["Sparse Lexical Search (BM25)"]
         Standalone --> BM25
         Dense --> RRF["Reciprocal Rank Fusion\n(EnsembleRetriever 0.5 / 0.5)"]
         BM25 --> RRF
-        RRF --> Reranker["FlashRank Cross-Encoder Reranker\n(ms-marco-MiniLM-L-12-v2, Top-N=4)"]
+        RRF --> Reranker["Resilient FlashRank Reranker\n(ms-marco-MiniLM-L-12-v2 -> RRF fallback)"]
     end
 
     subgraph Generation["3. Factual Synthesis & MCP Interoperability"]
@@ -40,7 +43,7 @@ flowchart TD
         UserQuery --> Guardrails
         Guardrails --> LLM["Google Gemini 2.5 (temperature=0.0)"]
         LLM --> Output["Grounded Response with [Page X] Citations"]
-        Output --> UI["Streamlit UI with Collapsible Chunk & Score Inspector"]
+        Output --> UI["Editorial Precision 3-Pane UI + Background Upload Manager"]
         Reranker --> UI
         Reranker --> MCP["FastMCP Server (src/mcp_server.py)\nsearch_documents | list_indexed_documents"]
     end
@@ -53,12 +56,14 @@ flowchart TD
 | Dimension | Implementation | Technical Justification |
 | :--- | :--- | :--- |
 | **Chunking Strategy** | `RecursiveCharacterTextSplitter` (`size=1000`, `overlap=200`) | Splits along `\n\n`, `\n`, spaces, and characters to preserve paragraph semantics while preventing context loss across chunk seams. |
-| **Embeddings** | Google `models/gemini-embedding-001` | High-precision semantic representations natively integrated with Google GenAI and ChromaDB persistent collections. |
-| **Hybrid Search (RRF)** | `ChromaDB` (Dense) + `BM25Retriever` (Sparse) via `EnsembleRetriever` | Combines semantic similarity with exact lexical/acronym matching (critical for technical terms, RFCs, and equations) using Reciprocal Rank Fusion. |
-| **Second-Stage Reranker** | `FlashRank` (`ms-marco-MiniLM-L-12-v2`) | Lightweight local ONNX cross-encoder reranks fused candidates down to Top-N=4, improving precision and surfacing `relevance_score` per chunk. |
-| **Inference Model** | `gemini-2.5-flash` / `gemini-2.5-pro` (`temperature=0.0`) | Zero temperature enforces deterministic, non-creative synthesis tethered strictly to retrieved chunks. |
+| **Embeddings** | Google `models/gemini-embedding-001` (`normalize_embedding_model`) | 3072-dim semantic representations with automatic legacy alias upgrade (`text-embedding-004`, `gemini-embedding-004`) and Free Tier `429` backoff. |
+| **Multi-Tenant Vector Store** | **Supabase `pgvector` (`halfvec(3072)` HNSW)** default; optional **Qdrant** / local **ChromaDB** | Zero-extra-vendor cloud persistence in Postgres with `halfvec(3072)` HNSW indexing, RLS + `service_role` grants, and mandatory `(user_id, document_id)` scoping across all chats. |
+| **Hybrid Search (RRF)** | Scoped Dense (`match_document_chunks` RPC / Qdrant) + `BM25Retriever` via `EnsembleRetriever` | Combines semantic similarity with exact lexical/acronym matching (critical for technical terms, RFCs, and equations) using Reciprocal Rank Fusion. |
+| **Second-Stage Reranker** | `_ResilientRerankRetriever` (`FlashRank` `ms-marco-MiniLM-L-12-v2`) | Cross-encoder reranks fused candidates down to Top-N=4 and degrades cleanly to Hybrid RRF order if FlashRank ONNX/tokenizer fails in serverless PaaS environments. |
+| **Background Ingestion** | `BackgroundUploadManager` + `@st.fragment(run_every=2)` | Daemon worker threads continue PDF parsing, summarization, and batched embedding across chat switches, cancelling only manually or on sign-out with partial-write rollback. |
+| **Inference Model** | `gemini-2.5-flash` (`temperature=0.0`, automatic 429/503 fallback) | Zero temperature enforces deterministic, non-creative synthesis tethered strictly to retrieved chunks. |
 | **Hallucination Safeguards** | Negative constraint prompting + strict fallback | Explicit system mandate: If context is insufficient, respond with *"I cannot find this information in the uploaded document(s)."* |
-| **MCP Interoperability** | `FastMCP` / `MCPServer` (`src/mcp_server.py`) | Exposes `search_documents` and `list_indexed_documents` over stdio so Cursor, Claude Desktop, and coding agents can query Vidya's indexed PDFs directly. |
+| **MCP Interoperability** | `FastMCP` / `MCPServer` (`src/mcp_server.py`) | Exposes `search_documents` and `list_indexed_documents` over stdio so Cursor, Claude Desktop, and coding agents can query Vidya's local ChromaDB store directly. |
 | **Inspectability** | Collapsible UI Chunk Inspector | Displays raw text snippets, 1-indexed page numbers, chunk indices, and FlashRank relevance scores for instant auditing. |
 
 ---
@@ -73,8 +78,8 @@ flowchart TD
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-username/vidya.git
-cd vidya
+git clone https://github.com/AppleDinger/Vidya.git
+cd Vidya
 
 # Create virtual environment
 python -m venv venv
@@ -108,8 +113,9 @@ GEMINI_API_KEY=your_gemini_api_key_here
 ### 5. Run Verification Tests & Launch the App
 
 ```bash
-# Run offline unit & sanity tests
-python test_sanity.py
+# Run offline verification suites
+python tests/test_sanity.py
+python -m unittest discover -s tests -p "test_*.py" -v
 
 # Launch Streamlit Web Application
 streamlit run app.py
@@ -164,13 +170,12 @@ Vidya/
 │   └── workflows/
 │       └── eval_ci.yml             # Offline CI (push/PR) + manual live workflow_dispatch
 ├── supabase/
-│   └── schema.sql                  # PostgreSQL DDL for users, chats, documents, chat_documents, messages
-├── AGENTS.md                       # Agentic operating guidelines & architectural boundaries
+│   └── schema.sql                  # Postgres DDL (5 tables, pgvector halfvec(3072) HNSW, match_document_chunks RPC, RLS)
+├── GEMINI.md                       # Project instructions, engineering constraints & GSD documentation rules
 ├── dev/
 │   ├── CHANGELOG.md                # Keep a Changelog per-phase & milestone history
 │   ├── SRS.md                      # Software Requirements Specification & milestone roadmap
-│   ├── UI_RULES.md                 # UI/UX design system & styling guidelines
-│   └── repomix-output.xml          # Packed repository context snapshot
+│   └── UI_RULES.md                 # UI/UX design system & styling guidelines
 ├── README.md                       # System documentation & architectural spec
 ├── app.py                          # NotebookLM 3-pane Streamlit UI with hybrid controls & chunk inspector
 ├── mcp_config.json.example         # Example MCP client configuration for Cursor / Claude Desktop
@@ -240,7 +245,7 @@ python src/eval_benchmark.py --live --max-samples 12 --output data/eval_results/
 ```
 
 ### GitHub Actions CI/CD (`.github/workflows/eval_ci.yml`)
-- **`offline-validation` (automatic on `push` to `main` and `pull_request`):** Runs with `permissions: contents: read`, `pip` caching, and zero secret access. Executes all 4 offline test suites (`tests/test_sanity.py`, `tests/test_eval_dataset.py`, `tests/test_eval_scoring.py`, `tests/test_eval_benchmark.py`), runs `src/eval_benchmark.py` against the tracked PQC baseline, and uploads the benchmark JSON/Markdown artifacts.
+- **`offline-validation` (automatic on `push` to `main` and `pull_request`):** Runs with `permissions: contents: read`, `pip` caching, and zero secret access. Executes all 9 offline test suites (`test_sanity.py`, `test_eval_dataset.py`, `test_eval_scoring.py`, `test_eval_benchmark.py`, `test_auth_storage.py`, `test_qdrant_multichat.py`, `test_pgvector_multichat.py`, `test_ui_app.py`, `test_deploy_infra.py`), runs `src/eval_benchmark.py` against the tracked PQC baseline, and uploads the benchmark JSON/Markdown artifacts.
 - **`live-ragas-benchmark` (manual `workflow_dispatch` with `run_live_eval: true`):** Preserves Free Tier Gemini quota by running live RAGAS scoring only on manual dispatch. Verifies `secrets.GEMINI_API_KEY` presence without echoing it, validates PDF availability (or downloads via optional `pdf_url` input), and uploads live benchmark artifacts.
 
 ---
@@ -251,20 +256,23 @@ Vidya supports two production-ready deployment targets using a centralized `os.g
 
 ### Option A: Streamlit Community Cloud (`share.streamlit.io`)
 
-1. **Push `main` to GitHub:**
+1. **Provision Supabase (Postgres + Private Storage + `pgvector`):**
+   - Run [`supabase/schema.sql`](file:///c:/Users/ramhm/Desktop/Ram_imp/Vidya/supabase/schema.sql) in your Supabase **SQL Editor** (provisions the 5 relational tables, `document_chunks` `halfvec(3072)` HNSW table, `match_document_chunks` RPC, RLS locks, and `service_role` grants) and create a private Storage bucket named `vidya-pdfs`.
+   - Vidya automatically routes to **Supabase `pgvector`** whenever `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are configured and `QDRANT_URL` is unset (no external vector DB account required).
+2. **Push `main` to GitHub:**
    Ensure `.env`, `.streamlit/secrets.toml`, `*.pdf`, and local vector directories remain excluded by `.gitignore`.
-2. **Create App on Streamlit Community Cloud:**
-   - Open [share.streamlit.io](https://share.streamlit.io/) -> **New app**, select your repository and `main` branch, and set **Main file path** to `app.py`.
+3. **Create App on Streamlit Community Cloud:**
+   - Open [share.streamlit.io](https://share.streamlit.io/) -> **Create app**, select `AppleDinger/Vidya` and branch `main`, and set **Main file path** to `app.py`.
    - Open **Advanced settings** and set **Python version** to **`3.13`**.
    - Streamlit Cloud automatically installs `packages.txt` (`libgomp1` for `onnxruntime`) and `requirements.txt`, and applies `.streamlit/config.toml` (`headless = true`, `enableXsrfProtection = true`, `maxUploadSize = 20`).
-3. **Configure Encrypted Secrets:**
+4. **Configure Encrypted Secrets:**
    - Open **App Settings -> Secrets** and paste the schema from [`.streamlit/secrets.toml.example`](file:///c:/Users/ramhm/Desktop/Ram_imp/Vidya/.streamlit/secrets.toml.example), replacing all `your_*` placeholders with live values:
-     - `GEMINI_API_KEY` (and optional `GEMINI_MODEL_NAME`, `GEMINI_EMBEDDING_MODEL`)
-     - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET = "vidya-pdfs"`
-     - `QDRANT_URL`, `QDRANT_API_KEY`, `QDRANT_COLLECTION_NAME = "vidya_chunks"`
+     - `GEMINI_API_KEY` (`GEMINI_MODEL_NAME = "gemini-2.5-flash"`, `GEMINI_EMBEDDING_MODEL = "models/gemini-embedding-001"`)
+     - `SUPABASE_URL` (`https://<project-ref>.supabase.co`), `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET = "vidya-pdfs"`
+     - Optional legacy override: `QDRANT_URL`, `QDRANT_API_KEY`, `QDRANT_COLLECTION_NAME` (leave commented/placeholder to use Supabase `pgvector`)
      - `JWT_SECRET_KEY`, `JWT_TTL_HOURS = 24`, `AUTH_COOKIE_SECURE = "true"` (required for HTTPS `HttpOnly; Secure` cookies), `DEMO_GUEST_EMAIL = "guest@vidya.demo"`
-4. **Pre-seed Guest Demo Document (Recommended):**
-   - Because `*.pdf` is gitignored, `assets/Partially_Hybrid_PQC_Auth.pdf` is absent from the cloned PaaS repo. Run `streamlit run app.py` once locally against `.env` pointing to your live Supabase + Qdrant backends and click **Guest Demo** so `guest@vidya.demo` and the PQC seed PDF chunks are pre-seeded before public visitors arrive.
+5. **Pre-seed Guest Demo Document (Recommended):**
+   - Because `*.pdf` is gitignored, `assets/Partially_Hybrid_PQC_Auth.pdf` is absent from the cloned PaaS repo. Seed `guest@vidya.demo` once locally against `.env` (uploading to `vidya-pdfs` and indexing `document_chunks` in Supabase `pgvector`) so Guest Demo Q&A works immediately for visitors.
 
 ### Option B: Docker & Docker Compose
 
@@ -273,8 +281,8 @@ Vidya supports two production-ready deployment targets using a centralized `os.g
    cp .env.example .env     # Linux/macOS
    copy .env.example .env   # Windows
    ```
-   Populate `GEMINI_API_KEY`, `SUPABASE_*`, `QDRANT_*`, and `JWT_SECRET_KEY` (keep `AUTH_COOKIE_SECURE=false` for local `http://localhost:8501`).
-2. **Cloud Backend Mode (Supabase + Qdrant Cloud):**
+   Populate `GEMINI_API_KEY`, `SUPABASE_*`, and `JWT_SECRET_KEY` (keep `AUTH_COOKIE_SECURE=false` for local `http://localhost:8501`). Leave `QDRANT_*` commented to use Supabase `pgvector`.
+2. **Cloud Backend Mode (Supabase `pgvector` or Qdrant Cloud):**
    ```bash
    docker compose up --build -d
    curl --fail http://localhost:8501/_stcore/health
@@ -282,7 +290,7 @@ Vidya supports two production-ready deployment targets using a centralized `os.g
    Runs the hardened non-root `vidya` container (`python:3.13-slim`, pre-cached FlashRank `ms-marco-MiniLM-L-12-v2`, exposed on port `8501`).
 3. **Isolated Local Qdrant Mode (`--profile local-qdrant`):**
    ```bash
-   QDRANT_URL=http://qdrant:6333 QDRANT_API_KEY=local-dev-qdrant-key \
+   VECTOR_BACKEND=qdrant QDRANT_URL=http://qdrant:6333 QDRANT_API_KEY=local-dev-qdrant-key \
      docker compose --profile local-qdrant up --build -d
    ```
    Starts `qdrant/qdrant:v1.15.1` (`6333`/`6334`, named volume `qdrant_storage`, `/readyz` healthcheck) alongside `vidya` for isolated local testing.

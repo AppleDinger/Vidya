@@ -25,3 +25,6 @@ In this repository, **Phases** are work units inside a **Release Milestone (`v0.
 
 - On Windows, the default terminal sandbox grants read-only/traverse access to `.git/` (`Permission denied` on `.git/index.lock`).
 - Because sandboxed subagents cannot write `.git/index.lock`, the coordinator agent MUST run `git add` and `git commit` with `BypassSandbox: true` after each completed plan, wave, and phase/milestone close-out (including `dev/CHANGELOG.md` and `dev/SRS.md` syncs) so commits remain granular and automatic across sessions.
+
+## 4. CLI Session Output
+- Show me the chain of thought used for problem solving, the steps taken, so i understand the tech used, what is the method to debug and to create

@@ -8,6 +8,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [Unreleased] — 2027-01-02 (PDF Hygiene, Auto-Dismissing Push Alerts & Showcase)
+
+### Added
+- **PostgreSQL Text & JSONB Sanitization (`src/ingestion.py`, `src/storage.py`, `app.py`)**:
+  - Added `sanitize_text()`, `sanitize_json_value()`, `sanitize_metadata()`, `_sanitize_documents()`, and `_prepare_scoped_chunks()` in `src/ingestion.py` to strip NUL bytes (`\x00`), lone UTF-16 surrogates (`\uD800`–`\uDFFF`), and non-finite floats (`NaN`/`Inf` -> `None`) across `load_pdf()`, `chunk_documents()`, `extract_text_content()`, `generate_broad_summary_file()`, `create_or_update_vectorstore()`, `upsert_document_chunks_pgvector()`, `upsert_document_chunks_qdrant()`, and `BackgroundUploadManager`.
+  - Added `_sanitize_message_payload()` and input sanitization across `InMemoryStorageRepository` and `StorageRepository` (`create_chat`, `rename_chat`, `upload_pdf_document`, `save_message`) in `src/storage.py` plus `_serialize_citations()` and the local upload fallback in `app.py`.
+- **Recruiter-First Showcase & Demo Asset (`assets/demo.gif`, `README.md`)**:
+  - Added `assets/demo.gif` (`720×309`, 423 frames) and restructured `README.md` into a demonstration-first layout placing the demo GIF, demonstrated capabilities, empirical RAGAS benchmark table, Mermaid architecture, and engineering decisions above fork, local setup, and deployment instructions.
+- **Regression Tests (`tests/test_pgvector_multichat.py`, `tests/test_auth_storage.py`, `tests/test_qdrant_multichat.py`, `tests/test_ui_app.py`)**:
+  - Enforced PostgreSQL `22P05` (`\u0000`) rejection inside `_FakeTableQuery.execute()` and added `test_nul_bytes_and_surrogates_sanitized_for_pgvector_and_background_upload` (`test_pgvector_multichat.py`), `test_storage_sanitizes_nul_bytes_across_chats_docs_and_messages` (`test_auth_storage.py`), `test_qdrant_upsert_sanitizes_nul_bytes_and_skips_empty_chunks` (`test_qdrant_multichat.py`), and `test_apptest_background_upload_push_toasts_auto_dismiss` (`test_ui_app.py`).
+
+### Changed & Fixed
+- **Fixed PostgreSQL `22P05` Ingestion Failure on Type3/LaTeX PDFs (`src/ingestion.py`)**: Stripping unmapped Type3 glyph `\x00` characters during `load_pdf()`, chunk preparation, and `pgvector` upsert resolves `\u0000 cannot be converted to text.` failures (verified end-to-end on `PANGU.pdf`: 19 pages, 123 chunks).
+- **Auto-Dismissing Background Upload Push Toasts (`app.py`)**: Replaced persistent inline `st.success`/`st.info`/`st.error` + manual `Dismiss` banners in `_render_bg_status_body()` with a two-phase sync/render flow and `_emit_bg_upload_toast()` (`st.toast`, `duration="short"` for completion/cancel and `duration="long"` with credential redaction for errors), automatically clearing finished jobs via `BackgroundUploadManager.dismiss_job()` and styling `[data-testid="stToast"]` for Light and Dark Mode legibility.
+- **Documentation & Repository Hygiene (`README.md`, `dev/SRS.md`, `dev/CHANGELOG.md`, `dev/deployment.md`, `dev/mcp.md`, `.gitignore`)**:
+  - Aligned `README.md` and `dev/SRS.md` strictly with the active implementation (**Supabase Postgres + Storage + `pgvector` HNSW** in cloud mode, local **ChromaDB** for MCP/RAGAS evaluation; corrected `dev/SRS.md` limits/models to `20 MB / 20 PDFs` and `AVAILABLE_LLM_MODELS` / `AVAILABLE_EMBEDDING_MODELS`, noting Qdrant is unused in production).
+  - Extracted step-by-step Streamlit Community Cloud secrets checklists, Docker Compose commands, and `mcp_config.json` snippets out of `README.md` (and removed their TOC headings) into dedicated `dev/deployment.md` and `dev/mcp.md` guides.
+  - Added `.ua/` and `GEMINI.md` to `.gitignore` and removed them from the git tracking index (`git rm --cached`) while preserving local working copies.
+
+### Verified
+- `.\venv\Scripts\python.exe -m unittest discover -s tests -v`: **61/61** passed (`test_auth_storage.py` [15], `test_deploy_infra.py` [15], `test_pgvector_multichat.py` [7], `test_qdrant_multichat.py` [9], `test_ui_app.py` [15]).
+- Standalone verification suites: `test_sanity.py` (`5/5`), `test_eval_dataset.py` (`9/9`), `test_eval_scoring.py` (`9/9`), `test_eval_benchmark.py` (`10/10`), and offline `PANGU.pdf` (`19` pages, `123` chunks) ingestion check passed.
+
+---
+
 ## [0.7.0] — 2026-12-30 (Phase 7: Deployment & Production Infra)
 *(Requirements `DEPLOY-01`, `DEPLOY-02`; live `share.streamlit.io` deployment verified & approved)*
 

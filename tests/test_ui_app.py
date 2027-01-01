@@ -541,6 +541,111 @@ class TestUIApp(unittest.TestCase):
             with self.assertRaises(QuotaExceededError):
                 repo.attach_document_to_chat(chat_id, sixth["id"], user_id)
 
+    def test_apptest_background_upload_push_toasts_auto_dismiss(self):
+        """Background upload errors, completions, and cancellations emit auto-dismissing push toasts without persistent banners."""
+        import streamlit as st
+        from src.ingestion import BackgroundUploadJob, BackgroundUploadManager
+
+        st.cache_resource.clear()
+        isolated_mgr = BackgroundUploadManager()
+        with (
+            _offline_env_patch(),
+            patch("src.config.GEMINI_API_KEY", ""),
+            patch("src.ingestion.BackgroundUploadManager", return_value=isolated_mgr),
+        ):
+            at = AppTest.from_file(str(PROJECT_ROOT / "app.py"), default_timeout=15)
+            at.run()
+            at.button(key="btn_enter_workspace").click().run()
+            at.button(key="btn_guest_demo").click().run()
+            self.assertFalse(at.exception)
+
+            user_id = at.session_state["current_user"]["id"]
+            chat_id = at.session_state["active_chat_id"]
+
+            # 1. Failed background job -> emits redacted error toast and auto-dismisses (no persistent st.error / Dismiss)
+            failed_job = BackgroundUploadJob(
+                job_id="job-fail-1",
+                user_id=user_id,
+                target_chat_id=chat_id,
+                target_chat_title="Chat 3",
+                file_names=["PANGU.pdf"],
+                status="failed",
+                stage="Failed",
+                error="Failed with key AIzaSySecretKey1234567890",
+            )
+            isolated_mgr._jobs[failed_job.job_id] = failed_job
+            at.run()
+            self.assertFalse(at.exception)
+            self.assertFalse(any("Background upload failed" in e.value for e in at.error))
+            self.assertEqual([b for b in at.button if b.key and b.key.startswith("btn_dismiss_bg_")], [])
+            self.assertEqual(len(at.toast), 1)
+            self.assertIn("Background upload failed (PANGU.pdf → Chat 3)", at.toast[0].value)
+            self.assertIn("[REDACTED_CREDENTIAL]", at.toast[0].value)
+            self.assertNotIn("AIzaSySecretKey1234567890", at.toast[0].value)
+            self.assertEqual(isolated_mgr.list_user_jobs(user_id), [])
+
+            # Subsequent rerun must NOT repeat the notification
+            at.run()
+            self.assertEqual(len(at.toast), 0)
+            self.assertFalse(any("Background upload failed" in e.value for e in at.error))
+
+            # 2. Completed active-chat job -> syncs docs, reruns cleanly, emits completion toast once, and auto-dismisses
+            repo = at.session_state["_in_memory_repo"]
+            uploaded = repo.upload_pdf_document(
+                user_id=user_id,
+                file_name="PANGU.pdf",
+                pdf_bytes=b"%PDF-1.4\npangu-ok",
+                role="user",
+                page_count=19,
+                chunk_count=123,
+            )
+            repo.attach_document_to_chat(chat_id, uploaded["id"], user_id)
+            completed_job = BackgroundUploadJob(
+                job_id="job-ok-1",
+                user_id=user_id,
+                target_chat_id=chat_id,
+                target_chat_title="Chat 3",
+                file_names=["PANGU.pdf"],
+                status="completed",
+                stage="Completed",
+                progress=1.0,
+                total_pages=19,
+                total_chunks=123,
+                created_doc_ids=[uploaded["id"]],
+                attached_doc_ids=[uploaded["id"]],
+            )
+            isolated_mgr._jobs[completed_job.job_id] = completed_job
+            at.run()
+            self.assertFalse(at.exception)
+            self.assertFalse(any("Background upload finished" in s.value for s in at.success))
+            self.assertEqual(len(at.toast), 1)
+            self.assertIn("Background upload finished: PANGU.pdf → Chat 3", at.toast[0].value)
+            self.assertIn(uploaded["id"], at.session_state["active_doc_ids"])
+            self.assertEqual(isolated_mgr.list_user_jobs(user_id), [])
+
+            # Next rerun has zero toasts
+            at.run()
+            self.assertEqual(len(at.toast), 0)
+
+            # 3. Cancelled job -> emits info toast once and auto-dismisses
+            cancelled_job = BackgroundUploadJob(
+                job_id="job-cancel-1",
+                user_id=user_id,
+                target_chat_id=chat_id,
+                target_chat_title="Chat 3",
+                file_names=["PANGU.pdf"],
+                status="cancelled",
+                stage="Cancelled",
+            )
+            isolated_mgr._jobs[cancelled_job.job_id] = cancelled_job
+            at.run()
+            self.assertFalse(at.exception)
+            self.assertFalse(any("Cancelled background upload" in i.value for i in at.info))
+            self.assertEqual(len(at.toast), 1)
+            self.assertIn("Cancelled background upload: PANGU.pdf → Chat 3", at.toast[0].value)
+            self.assertEqual(isolated_mgr.list_user_jobs(user_id), [])
+        st.cache_resource.clear()
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

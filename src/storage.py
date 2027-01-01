@@ -31,6 +31,7 @@ from src.config import (
     get_config_value,
     is_supabase_configured,
 )
+from src.ingestion import sanitize_json_value, sanitize_text
 
 
 def compute_sha256(file_bytes: bytes) -> str:
@@ -126,6 +127,21 @@ class _BaseQuotaMixin:
 
         return file_hash, size_bytes, _normalize_storage_path(user_id, file_hash), None
 
+    @staticmethod
+    def _sanitize_message_payload(
+        content: str,
+        citations_json: list[dict[str, Any]] | None,
+        graph_payload: dict[str, Any] | None,
+    ) -> tuple[str, list[dict[str, Any]], dict[str, Any]]:
+        clean_content = sanitize_text(content)
+        clean_citations = sanitize_json_value(citations_json) if citations_json is not None else []
+        clean_graph = sanitize_json_value(graph_payload) if graph_payload is not None else {}
+        return (
+            clean_content,
+            clean_citations if isinstance(clean_citations, list) else [],
+            clean_graph if isinstance(clean_graph, dict) else {},
+        )
+
 
 class InMemoryStorageRepository(_BaseQuotaMixin):
     """Deterministic offline repository implementing the full 5-table + Storage contract."""
@@ -191,7 +207,7 @@ class InMemoryStorageRepository(_BaseQuotaMixin):
         row = {
             "id": chat_id,
             "user_id": user_id,
-            "title": title.strip() or "New Chat",
+            "title": sanitize_text(title).strip() or "New Chat",
             "created_at": now,
             "updated_at": now,
         }
@@ -208,7 +224,7 @@ class InMemoryStorageRepository(_BaseQuotaMixin):
         chat = self._chats.get(chat_id)
         if not chat or chat["user_id"] != user_id:
             return None
-        chat["title"] = new_title.strip() or chat["title"]
+        chat["title"] = sanitize_text(new_title).strip() or chat["title"]
         chat["updated_at"] = _utc_now_iso()
         return deepcopy(chat)
 
@@ -257,11 +273,12 @@ class InMemoryStorageRepository(_BaseQuotaMixin):
         self._blobs[storage_path] = pdf_bytes
         self.storage_upload_count += 1
 
+        clean_file_name = sanitize_text(file_name)
         doc_id = str(uuid.uuid4())
         row = {
             "id": doc_id,
             "user_id": user_id,
-            "file_name": file_name,
+            "file_name": clean_file_name,
             "file_hash": file_hash,
             "storage_path": storage_path,
             "size_bytes": size_bytes,
@@ -339,14 +356,17 @@ class InMemoryStorageRepository(_BaseQuotaMixin):
         if role not in ("user", "assistant"):
             raise ValueError(f"Invalid message role: {role}")
 
+        clean_content, clean_citations, clean_graph = self._sanitize_message_payload(
+            content, citations_json, graph_payload
+        )
         now = _utc_now_iso()
         msg = {
             "id": str(uuid.uuid4()),
             "chat_id": chat_id,
             "role": role,
-            "content": content,
-            "citations_json": deepcopy(citations_json) if citations_json is not None else [],
-            "graph_payload": deepcopy(graph_payload) if graph_payload is not None else {},
+            "content": clean_content,
+            "citations_json": deepcopy(clean_citations),
+            "graph_payload": deepcopy(clean_graph),
             "created_at": now,
         }
         self._messages.setdefault(chat_id, []).append(msg)
@@ -439,7 +459,7 @@ class StorageRepository(_BaseQuotaMixin):
     def create_chat(self, user_id: str, title: str) -> dict[str, Any]:
         resp = (
             self.client.table("chats")
-            .insert({"user_id": user_id, "title": title.strip() or "New Chat"})
+            .insert({"user_id": user_id, "title": sanitize_text(title).strip() or "New Chat"})
             .execute()
         )
         return dict(resp.data[0])
@@ -457,7 +477,7 @@ class StorageRepository(_BaseQuotaMixin):
     def rename_chat(self, chat_id: str, user_id: str, new_title: str) -> dict[str, Any] | None:
         resp = (
             self.client.table("chats")
-            .update({"title": new_title.strip(), "updated_at": _utc_now_iso()})
+            .update({"title": sanitize_text(new_title).strip(), "updated_at": _utc_now_iso()})
             .eq("id", chat_id)
             .eq("user_id", user_id)
             .execute()
@@ -531,19 +551,20 @@ class StorageRepository(_BaseQuotaMixin):
                 return race_existing
             raise
 
+        clean_file_name = sanitize_text(file_name)
         try:
             resp = (
                 self.client.table("documents")
                 .insert(
                     {
                         "user_id": user_id,
-                        "file_name": file_name,
+                        "file_name": clean_file_name,
                         "file_hash": file_hash,
                         "storage_path": storage_path,
                         "size_bytes": size_bytes,
                         "page_count": page_count,
                         "chunk_count": chunk_count,
-                        "embedding_model": embedding_model,
+                        "embedding_model": sanitize_text(embedding_model),
                         "is_demo_seed": is_demo_seed,
                     }
                 )
@@ -676,15 +697,18 @@ class StorageRepository(_BaseQuotaMixin):
         if role not in ("user", "assistant"):
             raise ValueError(f"Invalid message role: {role}")
 
+        clean_content, clean_citations, clean_graph = self._sanitize_message_payload(
+            content, citations_json, graph_payload
+        )
         resp = (
             self.client.table("messages")
             .insert(
                 {
                     "chat_id": chat_id,
                     "role": role,
-                    "content": content,
-                    "citations_json": citations_json if citations_json is not None else [],
-                    "graph_payload": graph_payload if graph_payload is not None else {},
+                    "content": clean_content,
+                    "citations_json": clean_citations,
+                    "graph_payload": clean_graph,
                 }
             )
             .execute()

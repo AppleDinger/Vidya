@@ -7,6 +7,7 @@ embedding generation with Google Gemini text-embedding-004, and persistent Chrom
 
 from dataclasses import dataclass, field
 import hashlib
+import math
 import os
 import re
 import shutil
@@ -46,18 +47,73 @@ from src.config import (
 
 
 
+def sanitize_text(text: Any) -> str:
+    """Strip NUL bytes (\\x00) and invalid lone UTF-16 surrogates for Postgres/JSON/UTF-8 safety."""
+    if text is None:
+        return ""
+    raw = text if isinstance(text, str) else str(text)
+    cleaned = raw.replace("\x00", "")
+    try:
+        cleaned.encode("utf-8")
+    except UnicodeEncodeError:
+        cleaned = cleaned.encode("utf-8", errors="ignore").decode("utf-8")
+    return cleaned
+
+
+def sanitize_json_value(value: Any) -> Any:
+    """Recursively sanitize strings and non-finite floats in JSON-serializable payloads."""
+    if isinstance(value, str):
+        return sanitize_text(value)
+    if isinstance(value, float):
+        return value if math.isfinite(value) else None
+    if isinstance(value, dict):
+        return {
+            (sanitize_text(k) if isinstance(k, str) else k): sanitize_json_value(v)
+            for k, v in value.items()
+        }
+    if isinstance(value, list):
+        return [sanitize_json_value(item) for item in value]
+    if isinstance(value, tuple):
+        return tuple(sanitize_json_value(item) for item in value)
+    return value
+
+
+def sanitize_metadata(metadata: Optional[dict[str, Any]]) -> dict[str, Any]:
+    """Return a sanitized metadata dict safe for PostgreSQL JSONB and vector payloads."""
+    if not metadata:
+        return {}
+    sanitized = sanitize_json_value(dict(metadata))
+    return sanitized if isinstance(sanitized, dict) else {}
+
+
+def _sanitize_documents(documents: List[Document], drop_empty: bool = False) -> List[Document]:
+    """Sanitize page_content and metadata across Document objects."""
+    sanitized: List[Document] = []
+    for doc in documents:
+        clean_content = sanitize_text(doc.page_content)
+        if drop_empty and not clean_content.strip():
+            continue
+        sanitized.append(
+            Document(
+                page_content=clean_content,
+                metadata=sanitize_metadata(doc.metadata),
+            )
+        )
+    return sanitized
+
+
 def extract_text_content(raw: Any) -> str:
     """Extract clean plain/markdown text from string or LangChain multimodal block lists."""
     if raw is None:
         return ""
     if isinstance(raw, str):
-        return raw.strip()
+        return sanitize_text(raw).strip()
     if isinstance(raw, dict):
         if "text" in raw:
-            return str(raw.get("text") or "").strip()
+            return sanitize_text(raw.get("text") or "").strip()
         if "content" in raw:
             return extract_text_content(raw.get("content"))
-        return str(raw).strip()
+        return sanitize_text(raw).strip()
     if isinstance(raw, list):
         parts: List[str] = []
         for item in raw:
@@ -65,7 +121,7 @@ def extract_text_content(raw: Any) -> str:
             if text_part:
                 parts.append(text_part)
         return "\n\n".join(parts).strip()
-    return str(raw).strip()
+    return sanitize_text(raw).strip()
 
 
 class IngestionCancelledError(RuntimeError):
@@ -88,15 +144,20 @@ def load_pdf(file_path: str | Path) -> List[Document]:
 
     loader = PyPDFLoader(str(path_obj))
     raw_docs = loader.load()
+    clean_name = sanitize_text(path_obj.name)
 
     # Normalize metadata:
     # 1. Strictly use 1-based physical page index (ignoring any logical PDF /PageLabels).
     # 2. Extract clean file basename rather than full absolute path.
+    # 3. Strip NUL bytes and lone UTF-16 surrogates from extracted PDF text and metadata.
     for page_idx, doc in enumerate(raw_docs, start=1):
-        doc.metadata.pop("page_label", None)
-        doc.metadata["page"] = page_idx
-        doc.metadata["file_name"] = path_obj.name
-        doc.metadata["source"] = path_obj.name
+        doc.page_content = sanitize_text(doc.page_content)
+        clean_meta = sanitize_metadata(doc.metadata)
+        clean_meta.pop("page_label", None)
+        clean_meta["page"] = page_idx
+        clean_meta["file_name"] = clean_name
+        clean_meta["source"] = clean_name
+        doc.metadata = clean_meta
 
     return raw_docs
 
@@ -135,7 +196,8 @@ def chunk_documents(
         is_separator_regex=False,
     )
 
-    chunks = splitter.split_documents(documents)
+    sanitized_docs = _sanitize_documents(documents)
+    chunks = splitter.split_documents(sanitized_docs)
 
     # Enrich metadata with chunk identifiers for transparent inspectability in UI
     for idx, chunk in enumerate(chunks):
@@ -264,6 +326,10 @@ def create_or_update_vectorstore(
     Returns:
         Configured Chroma vectorstore instance.
     """
+    sanitized_chunks = _sanitize_documents(chunks, drop_empty=True)
+    if not sanitized_chunks:
+        raise ValueError("Cannot index empty document chunks.")
+
     primary_model = embedding_model or DEFAULT_EMBEDDING_MODEL
     candidates = (
         list(dict.fromkeys([primary_model, *AVAILABLE_EMBEDDING_MODELS]))
@@ -279,8 +345,8 @@ def create_or_update_vectorstore(
 
         vectorstore: Optional[Chroma] = None
         try:
-            for start in range(0, len(chunks), batch_size):
-                batch = chunks[start : start + batch_size]
+            for start in range(0, len(sanitized_chunks), batch_size):
+                batch = sanitized_chunks[start : start + batch_size]
                 for attempt in range(3):
                     try:
                         if vectorstore is None:
@@ -440,6 +506,36 @@ def ensure_qdrant_collection(
     ensure_qdrant_payload_indexes(client, collection_name=collection_name)
 
 
+def _prepare_scoped_chunks(
+    chunks: List[Document],
+    user_id: str,
+    document_id: str,
+    file_name: Optional[str] = None,
+) -> tuple[List[Document], List[str], List[int]]:
+    """Sanitize chunks/metadata and attach tenant scoping + deterministic UUID5 IDs."""
+    clean_file_name = sanitize_text(file_name) if file_name else None
+    enriched: List[Document] = []
+    chunk_ids: List[str] = []
+    chunk_indices: List[int] = []
+    for idx, chunk in enumerate(chunks):
+        clean_content = sanitize_text(chunk.page_content)
+        if not clean_content.strip():
+            continue
+        meta = sanitize_metadata(chunk.metadata)
+        chunk_index = int(meta.get("chunk_index", idx + 1) or (idx + 1))
+        meta["user_id"] = user_id
+        meta["document_id"] = document_id
+        meta["chunk_index"] = chunk_index
+        if clean_file_name and not meta.get("file_name"):
+            meta["file_name"] = clean_file_name
+        enriched.append(Document(page_content=clean_content, metadata=meta))
+        chunk_indices.append(chunk_index)
+        chunk_ids.append(
+            str(uuid.uuid5(uuid.NAMESPACE_DNS, f"{user_id}:{document_id}:{chunk_index}:{idx}"))
+        )
+    return enriched, chunk_ids, chunk_indices
+
+
 def upsert_document_chunks_qdrant(
     client: QdrantClient,
     chunks: List[Document],
@@ -460,6 +556,15 @@ def upsert_document_chunks_qdrant(
     if not chunks:
         return 0
 
+    enriched, point_ids, _ = _prepare_scoped_chunks(
+        chunks=chunks,
+        user_id=clean_user,
+        document_id=clean_doc,
+        file_name=file_name,
+    )
+    if not enriched:
+        return 0
+
     resolved_size = vector_size
     if not client.collection_exists(collection_name):
         if resolved_size is None:
@@ -476,21 +581,6 @@ def upsert_document_chunks_qdrant(
         )
     else:
         ensure_qdrant_payload_indexes(client, collection_name=collection_name)
-
-    enriched: List[Document] = []
-    point_ids: List[str] = []
-    for idx, chunk in enumerate(chunks):
-        meta = dict(chunk.metadata or {})
-        chunk_index = int(meta.get("chunk_index", idx + 1) or (idx + 1))
-        meta["user_id"] = clean_user
-        meta["document_id"] = clean_doc
-        meta["chunk_index"] = chunk_index
-        if file_name and not meta.get("file_name"):
-            meta["file_name"] = file_name
-        enriched.append(Document(page_content=chunk.page_content, metadata=meta))
-        point_ids.append(
-            str(uuid.uuid5(uuid.NAMESPACE_DNS, f"{clean_user}:{clean_doc}:{chunk_index}:{idx}"))
-        )
 
     vectorstore = QdrantVectorStore(
         client=client,
@@ -569,22 +659,14 @@ def upsert_document_chunks_pgvector(
     if not chunks:
         return 0
 
-    enriched: List[Document] = []
-    chunk_ids: List[str] = []
-    chunk_indices: List[int] = []
-    for idx, chunk in enumerate(chunks):
-        meta = dict(chunk.metadata or {})
-        chunk_index = int(meta.get("chunk_index", idx + 1) or (idx + 1))
-        meta["user_id"] = clean_user
-        meta["document_id"] = clean_doc
-        meta["chunk_index"] = chunk_index
-        if file_name and not meta.get("file_name"):
-            meta["file_name"] = file_name
-        enriched.append(Document(page_content=chunk.page_content, metadata=meta))
-        chunk_indices.append(chunk_index)
-        chunk_ids.append(
-            str(uuid.uuid5(uuid.NAMESPACE_DNS, f"{clean_user}:{clean_doc}:{chunk_index}:{idx}"))
-        )
+    enriched, chunk_ids, chunk_indices = _prepare_scoped_chunks(
+        chunks=chunks,
+        user_id=clean_user,
+        document_id=clean_doc,
+        file_name=file_name,
+    )
+    if not enriched:
+        return 0
 
     total_chunks = len(enriched)
     for start in range(0, total_chunks, batch_size):
@@ -672,14 +754,15 @@ def _select_summary_sample_chunks(chunks: List[Document], max_samples: int = 12)
 
 def _build_extractive_fallback_summary(file_name: str, sampled: List[Document]) -> str:
     """Build a deterministic [Page X]-grounded summary when LLM synthesis is unavailable."""
+    safe_name = sanitize_text(file_name)
     lines = [
-        f"# Broad Summary: {file_name}",
+        f"# Broad Summary: {safe_name}",
         "",
         "## Representative Document Excerpts",
     ]
     for doc in sampled[:6]:
-        page = (doc.metadata or {}).get("page", "N/A")
-        snippet = " ".join((doc.page_content or "").split())[:320]
+        page = sanitize_json_value((doc.metadata or {}).get("page", "N/A"))
+        snippet = " ".join(sanitize_text(doc.page_content or "").split())[:320]
         if snippet:
             lines.append(f"- **[Page {page}]** {snippet}...")
     return "\n".join(lines).strip()
@@ -700,11 +783,12 @@ def generate_broad_summary_file(
     if not chunks:
         raise ValueError("Cannot generate a broad summary from empty chunks.")
 
+    safe_file_name = sanitize_text(file_name)
     sampled = _select_summary_sample_chunks(chunks)
     excerpts = "\n\n".join(
-        f"[Page {(doc.metadata or {}).get('page', 'N/A')}]\n{doc.page_content.strip()}"
+        f"[Page {sanitize_json_value((doc.metadata or {}).get('page', 'N/A'))}]\n{sanitize_text(doc.page_content).strip()}"
         for doc in sampled
-        if (doc.page_content or "").strip()
+        if sanitize_text(doc.page_content).strip()
     )
 
     resolved_key = (api_key or get_active_api_key() or "").strip()
@@ -717,7 +801,7 @@ def generate_broad_summary_file(
                 google_api_key=resolved_key,
             )
             prompt = (
-                f"You are Vidya. Write a concise, strictly grounded broad summary of '{file_name}' "
+                f"You are Vidya. Write a concise, strictly grounded broad summary of '{safe_file_name}' "
                 "using ONLY the provided excerpts. Cover: (1) Topic & Objective, (2) Methodology / Architecture, "
                 "and (3) Key Findings / Conclusions. Cite [Page X] for every claim.\n\n"
                 f"Excerpts:\n{excerpts[:18000]}"
@@ -728,11 +812,12 @@ def generate_broad_summary_file(
             summary_body = ""
 
     if not summary_body:
-        summary_body = _build_extractive_fallback_summary(file_name, sampled)
+        summary_body = _build_extractive_fallback_summary(safe_file_name, sampled)
+    summary_body = sanitize_text(summary_body)
 
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
-    safe_stem = re.sub(r"[^A-Za-z0-9._-]+", "_", Path(file_name).stem).strip("_") or "document"
+    safe_stem = re.sub(r"[^A-Za-z0-9._-]+", "_", Path(safe_file_name).stem).strip("_") or "document"
     suffix = f"_{file_hash[:8]}" if file_hash else ""
     summary_path = output_dir / f"{safe_stem}{suffix}_summary.md"
 
@@ -745,16 +830,16 @@ def generate_broad_summary_file(
         len(chunks),
     )
     summary_doc = Document(
-        page_content=f"[Document Overview & Broad Summary of {file_name}]\n\n{summary_body}",
-        metadata={
-            "source": file_name,
-            "file_name": file_name,
+        page_content=sanitize_text(f"[Document Overview & Broad Summary of {safe_file_name}]\n\n{summary_body}"),
+        metadata=sanitize_metadata({
+            "source": safe_file_name,
+            "file_name": safe_file_name,
             "page": 1,
             "chunk_index": 0,
             "total_chunks": total_chunks,
             "doc_type": "broad_summary",
             "summary_path": str(summary_path),
-        },
+        }),
     )
     return summary_path, summary_doc
 
@@ -894,34 +979,35 @@ class BackgroundUploadManager:
                         tmp_path = tmp_file.name
 
                     try:
+                        clean_name = sanitize_text(file_name)
                         docs = load_pdf(tmp_path)
                         for doc in docs:
-                            doc.metadata["source"] = file_name
-                            doc.metadata["file_name"] = file_name
+                            doc.metadata["source"] = clean_name
+                            doc.metadata["file_name"] = clean_name
                         file_chunks = chunk_documents(
                             documents=docs,
                             chunk_size=chunk_size,
                             chunk_overlap=chunk_overlap,
                         )
                         if not file_chunks:
-                            raise ValueError(f"PDF '{file_name}' contains no extractable text.")
+                            raise ValueError(f"PDF '{clean_name}' contains no extractable text.")
                         _ensure_not_cancelled()
                         self._update_job(
                             job_id,
-                            stage=f"Summarizing {file_name} ({f_idx}/{total_files})",
+                            stage=f"Summarizing {clean_name} ({f_idx}/{total_files})",
                             progress=0.18 + 0.22 * ((f_idx - 1) / total_files),
                         )
                         file_hash = hashlib.sha256(pdf_bytes).hexdigest()
                         _, summary_doc = generate_broad_summary_file(
                             chunks=file_chunks,
-                            file_name=file_name,
+                            file_name=clean_name,
                             file_hash=file_hash,
                             model_name=llm_model,
                             api_key=api_key,
                         )
                         records.append(
                             {
-                                "file_name": file_name,
+                                "file_name": clean_name,
                                 "pdf_bytes": pdf_bytes,
                                 "page_count": len(docs),
                                 "chunks": [summary_doc] + file_chunks,

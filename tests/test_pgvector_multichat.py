@@ -4,7 +4,9 @@ Offline Unit Tests for Supabase pgvector Multi-Tenant Retrieval & Config Routing
 
 import json
 import os
+import re
 import sys
+import tempfile
 import threading
 import time
 import unittest
@@ -29,9 +31,15 @@ from src.chain import (
 from src.ingestion import (
     BackgroundUploadManager,
     IngestionCancelledError,
+    chunk_documents,
     delete_document_chunks_pgvector,
     extract_text_content,
     format_pgvector_literal,
+    generate_broad_summary_file,
+    load_pdf,
+    sanitize_json_value,
+    sanitize_metadata,
+    sanitize_text,
     upsert_document_chunks_pgvector,
 )
 from src.storage import InMemoryStorageRepository
@@ -109,6 +117,13 @@ class _FakeTableQuery:
         if self._op == "upsert":
             by_id = {r["id"]: r for r in self._store}
             for row in self._payload or []:
+                serialized = json.dumps(row, allow_nan=False)
+                if re.search(r"(?<!\\)(?:\\\\)*\\u0000", serialized):
+                    raise RuntimeError(
+                        "{'message': 'unsupported Unicode escape sequence', 'code': '22P05', "
+                        "'hint': None, 'details': '\\u0000 cannot be converted to text.'}"
+                    )
+                serialized.encode("utf-8")
                 by_id[row["id"]] = dict(row)
             self._store[:] = list(by_id.values())
             return SimpleNamespace(data=self._payload)
@@ -417,6 +432,107 @@ class TestPgvectorMultichat(unittest.TestCase):
             snap2 = next(j for j in manager.list_user_jobs(user["id"]) if j["job_id"] == job2.job_id)
             self.assertEqual(snap2["status"], "cancelled")
             self.assertEqual(len(repo.list_chat_documents(_chat2["id"], user["id"])), 0)
+
+    def test_nul_bytes_and_surrogates_sanitized_for_pgvector_and_background_upload(self):
+        """Regression test for PostgreSQL 22P05 ('\\u0000 cannot be converted to text.') on PDFs like PANGU.pdf."""
+        # 1. Helper edge cases: NUL bytes, lone surrogates, valid Unicode preserved, non-finite floats
+        self.assertEqual(sanitize_text("Qi Tian\x00 , Fellow α°"), "Qi Tian , Fellow α°")
+        self.assertEqual(sanitize_text("bad\ud800surrogate"), "badsurrogate")
+        cleaned_json = sanitize_json_value(
+            {"title\x00": "Paper\x00", "nested": ["a\x00b", {"score": float("nan")}]}
+        )
+        self.assertEqual(cleaned_json, {"title": "Paper", "nested": ["ab", {"score": None}]})
+        self.assertEqual(sanitize_metadata({"creator": "pdfTeX\x00"}), {"creator": "pdfTeX"})
+
+        # 2. load_pdf strips NUL bytes and surrogates from both page_content and metadata
+        dirty_pages = [
+            Document(
+                page_content="Authors: Qi Tian\x00 , Fellow, IEEE\nAbstract: Weather model.",
+                metadata={"page": 0, "page_label": "i", "title": "Pangu\x00-Weather", "author": "Huawei\ud800"},
+            ),
+            Document(page_content="\x00\x00", metadata={"page": 1}),
+        ]
+        with patch("src.ingestion.PyPDFLoader") as mock_loader_cls, patch("pathlib.Path.exists", return_value=True):
+            mock_loader_cls.return_value.load.return_value = dirty_pages
+            loaded = load_pdf("PANGU.pdf")
+        self.assertEqual(loaded[0].page_content, "Authors: Qi Tian , Fellow, IEEE\nAbstract: Weather model.")
+        self.assertEqual(loaded[0].metadata["title"], "Pangu-Weather")
+        self.assertEqual(loaded[0].metadata["author"], "Huawei")
+        self.assertEqual(loaded[0].metadata["page"], 1)
+
+        # 3. Direct upsert_document_chunks_pgvector sanitizes dirty chunks & skips NUL-only chunks
+        client = _FakeSupabasePgvectorClient()
+        emb = _DeterministicFakeEmbeddings()
+        count = upsert_document_chunks_pgvector(
+            client,
+            [
+                Document(
+                    page_content="ML-KEM Kyber\x00 hybrid details.",
+                    metadata={"page": 1, "chunk_index": 1, "creator": "LaTeX\x00"},
+                ),
+                Document(page_content="\x00\x00   ", metadata={"page": 2, "chunk_index": 2}),
+            ],
+            emb,
+            user_id="user-nul",
+            document_id="doc-nul",
+            file_name="PANGU\x00.pdf",
+        )
+        self.assertEqual(count, 1)
+        self.assertEqual(len(client.rows), 1)
+        self.assertNotIn("\x00", client.rows[0]["content"])
+        self.assertEqual(client.rows[0]["metadata"]["creator"], "LaTeX")
+        self.assertEqual(client.rows[0]["metadata"]["file_name"], "PANGU.pdf")
+
+        # 4. End-to-end BackgroundUploadManager + summary + pgvector upsert with NUL-contaminated PDF
+        repo = InMemoryStorageRepository()
+        user = repo.create_user("pangu@example.com", "hash", role="user")
+        chat = repo.create_chat(user["id"], "Chat 3")
+        manager = BackgroundUploadManager()
+
+        with (
+            patch("src.ingestion.PyPDFLoader") as mock_loader_cls,
+            patch("src.ingestion.get_active_api_key", return_value=""),
+            tempfile.TemporaryDirectory() as tmpdir,
+            patch("src.ingestion.SUMMARIES_DIR", Path(tmpdir)),
+        ):
+            mock_loader_cls.return_value.load.return_value = [
+                Document(
+                    page_content="Pangu-Weather by Qi Tian\x00 , Fellow, IEEE. 3D Earth-Specific Transformer.",
+                    metadata={"page": 0, "title": "Pangu\x00"},
+                )
+            ]
+            job = manager.submit_upload_job(
+                user_id=user["id"],
+                user_role="user",
+                target_chat_id=chat["id"],
+                target_chat_title=chat["title"],
+                file_payloads=[("PANGU.pdf", b"%PDF-1.4\nfake-pangu\n")],
+                chunk_size=1000,
+                chunk_overlap=200,
+                llm_model="gemini-2.5-flash",
+                embedding_model="models/gemini-embedding-001",
+                api_key="",
+                repo=repo,
+                upsert_fn=lambda ch, u, d, fn, c_cb, p_cb: upsert_document_chunks_pgvector(
+                    client, ch, emb, user_id=u, document_id=d, file_name=fn, cancel_check=c_cb, progress_callback=p_cb
+                ),
+                delete_fn=lambda u, d: delete_document_chunks_pgvector(client, u, d),
+            )
+            deadline = time.monotonic() + 5.0
+            while time.monotonic() < deadline:
+                snap = next(j for j in manager.list_user_jobs(user["id"]) if j["job_id"] == job.job_id)
+                if snap["status"] != "running":
+                    break
+                time.sleep(0.05)
+
+        snap = next(j for j in manager.list_user_jobs(user["id"]) if j["job_id"] == job.job_id)
+        self.assertEqual(snap["status"], "completed", msg=f"Unexpected failure: {snap.get('error')}")
+        self.assertEqual(len(repo.list_chat_documents(chat["id"], user["id"])), 1)
+        stored_chunks = scroll_scoped_pgvector_documents(client, user["id"], [repo.list_chat_documents(chat["id"], user["id"])[0]["id"]])
+        self.assertEqual(len(stored_chunks), 2)
+        for doc in stored_chunks:
+            self.assertNotIn("\x00", doc.page_content)
+            self.assertNotIn("\\u0000", json.dumps(doc.metadata))
 
 
 

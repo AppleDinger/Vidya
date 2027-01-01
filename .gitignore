@@ -33,6 +33,8 @@ Thumbs.db
 
 .agents/
 .planning/
+.ua/
+GEMINI.md
 
 # temporary development files
 temp

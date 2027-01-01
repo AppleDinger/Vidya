@@ -75,6 +75,8 @@ from src.ingestion import (
     get_embeddings,
     get_qdrant_client,
     load_pdf,
+    sanitize_metadata,
+    sanitize_text,
     upsert_document_chunks_pgvector,
     upsert_document_chunks_qdrant,
 )
@@ -599,6 +601,20 @@ st.markdown(
     a:focus-visible {
         outline: 2px solid #1D4ED8 !important;
         outline-offset: 2px !important;
+    }
+
+    /* Editorial Precision Push Notification Toasts (Light & Dark Mode legible) */
+    [data-testid="stToast"] {
+        background-color: var(--bg-surface) !important;
+        color: var(--text-primary) !important;
+        border: 1px solid var(--border-hairline) !important;
+        border-radius: 6px !important;
+        box-shadow: none !important;
+    }
+
+    [data-testid="stToast"] p,
+    [data-testid="stToast"] div {
+        color: var(--text-primary) !important;
     }
 
     /* Retrieved Chunk Inspector Cards */
@@ -1547,15 +1563,15 @@ def _serialize_citations(retrieved_docs: list) -> list[dict]:
     """Serialize retrieved Document chunks into JSON-safe citation payloads."""
     serialized = []
     for doc in retrieved_docs or []:
-        meta = dict(getattr(doc, "metadata", None) or {})
+        meta = sanitize_metadata(dict(getattr(doc, "metadata", None) or {}))
         serialized.append(
             {
-                "page_content": str(getattr(doc, "page_content", "")),
+                "page_content": sanitize_text(getattr(doc, "page_content", "")),
                 "metadata": {
-                    "file_name": str(meta.get("file_name") or meta.get("source") or "Document"),
+                    "file_name": sanitize_text(meta.get("file_name") or meta.get("source") or "Document"),
                     "page": meta.get("page", "?"),
                     "chunk_index": meta.get("chunk_index", "?"),
-                    "document_id": str(meta.get("document_id", "")),
+                    "document_id": sanitize_text(meta.get("document_id", "")),
                 },
             }
         )
@@ -2640,10 +2656,39 @@ else:
             _restore_baseline_state()
             st.rerun()
 
-    # Background PDF upload progress strip (persists across chat switches; cancels only manually or on logout)
+    # Background PDF upload progress strip (persists across chat switches; terminal results auto-dismiss via push toasts)
     if _ws_user:
         _bg_manager = _get_bg_upload_manager()
         _bg_repo = _get_storage_repo()
+
+        def _emit_bg_upload_toast(job: dict) -> None:
+            """Emit an auto-dismissing push notification toast for a terminal background upload."""
+            status = job.get("status")
+            files = ", ".join(job.get("file_names") or []) or "Document.pdf"
+            chat_title = job.get("target_chat_title") or "Chat"
+
+            if status == "completed":
+                st.toast(
+                    f"✓ Background upload finished: {files} → {chat_title} "
+                    f"({job.get('total_chunks', 0)} chunks, {job.get('total_pages', 0)}p)",
+                    icon=":material/check_circle:",
+                    duration="short",
+                )
+            elif status == "cancelled":
+                st.toast(
+                    f"! Cancelled background upload: {files} → {chat_title}",
+                    icon=":material/info:",
+                    duration="short",
+                )
+            elif status == "failed":
+                raw_err = redact_credentials(str(job.get("error") or "Unknown error")).strip()
+                if len(raw_err) > 260:
+                    raw_err = f"{raw_err[:257]}..."
+                st.toast(
+                    f"× Background upload failed ({files} → {chat_title}): {raw_err}",
+                    icon=":material/error:",
+                    duration="long",
+                )
 
         def _render_bg_status_body(in_fragment: bool = False) -> None:
             def _rerun_app() -> None:
@@ -2656,6 +2701,8 @@ else:
             if not _jobs:
                 return
             _needs_app_rerun = False
+            _terminal_jobs: list[dict] = []
+
             for _job in _jobs:
                 _j_id = _job["job_id"]
                 _j_status = _job["status"]
@@ -2672,15 +2719,18 @@ else:
                         if st.button("Cancel", key=f"btn_cancel_bg_{_j_id}", use_container_width=True):
                             _bg_manager.cancel_job(_j_id, _ws_user["id"])
                             _rerun_app()
-                elif _j_status == "completed":
+                elif _j_status in ("completed", "cancelled", "failed"):
+                    _is_active_chat_completed = (
+                        _j_status == "completed"
+                        and _job.get("target_chat_id") == st.session_state.get("active_chat_id")
+                    )
                     if not _job.get("synced_in_ui"):
-                        if _ws_user.get("role") == "guest":
+                        if _j_status == "completed" and _ws_user.get("role") == "guest":
                             _temp_list = st.session_state.setdefault("guest_temp_doc_ids", [])
                             for _cid in _job.get("created_doc_ids") or []:
                                 if _cid not in _temp_list:
                                     _temp_list.append(_cid)
-                        _bg_manager.mark_job_synced(_j_id)
-                        if _job.get("target_chat_id") == st.session_state.get("active_chat_id"):
+                        if _is_active_chat_completed:
                             _attached_now = _bg_repo.list_chat_documents(_ws_chat_id, _ws_user["id"])
                             st.session_state.active_doc_ids = [d["id"] for d in _attached_now]
                             st.session_state.rag_chain = None
@@ -2692,38 +2742,19 @@ else:
                                     "chunks": sum(int(d.get("chunk_count") or 0) for d in _attached_now),
                                     "embedding_model": _attached_now[0].get("embedding_model") or selected_embedding_model,
                                 }
+                        if in_fragment or _is_active_chat_completed:
+                            _bg_manager.mark_job_synced(_j_id)
                             _needs_app_rerun = True
-                    _jc1, _jc2 = st.columns([4.4, 0.9], gap="small")
-                    with _jc1:
-                        st.success(
-                            f"✓ Background upload finished: {_j_files} → {_j_chat} "
-                            f"({_job.get('total_chunks', 0)} chunks, {_job.get('total_pages', 0)}p)"
-                        )
-                    with _jc2:
-                        if st.button("Dismiss", key=f"btn_dismiss_bg_{_j_id}", use_container_width=True):
-                            _bg_manager.dismiss_job(_j_id, _ws_user["id"])
-                            _rerun_app()
-                elif _j_status == "cancelled":
-                    _jc1, _jc2 = st.columns([4.4, 0.9], gap="small")
-                    with _jc1:
-                        st.info(f"Cancelled background upload: {_j_files} → {_j_chat}")
-                    with _jc2:
-                        if st.button("Dismiss", key=f"btn_dismiss_bg_{_j_id}", use_container_width=True):
-                            _bg_manager.dismiss_job(_j_id, _ws_user["id"])
-                            _rerun_app()
-                elif _j_status == "failed":
-                    _jc1, _jc2 = st.columns([4.4, 0.9], gap="small")
-                    with _jc1:
-                        st.error(
-                            f"Background upload failed ({_j_files} → {_j_chat}): "
-                            f"{redact_credentials(str(_job.get('error', 'Unknown error')))}"
-                        )
-                    with _jc2:
-                        if st.button("Dismiss", key=f"btn_dismiss_bg_{_j_id}", use_container_width=True):
-                            _bg_manager.dismiss_job(_j_id, _ws_user["id"])
-                            _rerun_app()
+                            continue
+                    _terminal_jobs.append(_job)
+
             if _needs_app_rerun:
                 _rerun_app()
+                return
+
+            for _job in _terminal_jobs:
+                _emit_bg_upload_toast(_job)
+                _bg_manager.dismiss_job(_job["job_id"], _ws_user["id"])
 
         if _bg_manager.has_running_jobs(_ws_user["id"]) and hasattr(st, "fragment"):
             @st.fragment(run_every=2)
@@ -2941,10 +2972,11 @@ else:
                                     tmp_path = tmp_file.name
 
                                 try:
+                                    clean_name = sanitize_text(uploaded_file.name)
                                     docs = load_pdf(tmp_path)
                                     for doc in docs:
-                                        doc.metadata["source"] = uploaded_file.name
-                                        doc.metadata["file_name"] = uploaded_file.name
+                                        doc.metadata["source"] = clean_name
+                                        doc.metadata["file_name"] = clean_name
 
                                     file_chunks = chunk_documents(
                                         documents=docs,
@@ -2953,18 +2985,18 @@ else:
                                     )
                                     if not file_chunks:
                                         raise ValueError(
-                                            f"PDF '{uploaded_file.name}' contains no extractable text."
+                                            f"PDF '{clean_name}' contains no extractable text."
                                         )
                                     _, summary_doc = generate_broad_summary_file(
                                         chunks=file_chunks,
-                                        file_name=uploaded_file.name,
+                                        file_name=clean_name,
                                         file_hash=compute_sha256(pdf_bytes),
                                         model_name=selected_llm_model,
                                         api_key=user_api_key,
                                     )
                                     uploaded_records.append(
                                         {
-                                            "file_name": uploaded_file.name,
+                                            "file_name": clean_name,
                                             "pdf_bytes": pdf_bytes,
                                             "page_count": len(docs),
                                             "chunks": [summary_doc] + file_chunks,

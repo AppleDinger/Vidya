@@ -421,6 +421,30 @@ class TestPhase06StorageRepository(unittest.TestCase):
             register_user(repo, "ram@gmial.com", "strong-pass")
         self.assertIn("gmail.com", str(ctx.exception))
 
+    def test_storage_sanitizes_nul_bytes_across_chats_docs_and_messages(self):
+        from src.storage import InMemoryStorageRepository
+
+        repo = InMemoryStorageRepository()
+        user = repo.create_user("nul@example.com", "$argon2id$hash", role="user")
+        chat = repo.create_chat(user["id"], "Chat\x00 Title")
+        self.assertEqual(chat["title"], "Chat Title")
+
+        doc = repo.upload_pdf_document(user["id"], "PANGU\x00.pdf", b"%PDF-1.4\npangu")
+        self.assertEqual(doc["file_name"], "PANGU.pdf")
+
+        saved = repo.save_message(
+            chat["id"],
+            user["id"],
+            "assistant",
+            "Answer with\x00 null",
+            citations_json=[{"page_content": "Qi Tian\x00 , Fellow", "metadata": {"file_name": "PANGU\x00.pdf", "page": 1}}],
+            graph_payload={"nodes": [{"label": "3DEST\x00"}]},
+        )
+        self.assertEqual(saved["content"], "Answer with null")
+        self.assertEqual(saved["citations_json"][0]["page_content"], "Qi Tian , Fellow")
+        self.assertEqual(saved["citations_json"][0]["metadata"]["file_name"], "PANGU.pdf")
+        self.assertEqual(saved["graph_payload"]["nodes"][0]["label"], "3DEST")
+
 
 if __name__ == "__main__":
     unittest.main()

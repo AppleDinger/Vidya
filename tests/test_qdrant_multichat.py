@@ -364,6 +364,36 @@ class TestQdrantMultichat(unittest.TestCase):
         self.assertTrue(broad_results)
         self.assertEqual(broad_results[0].metadata.get("doc_type"), "broad_summary")
 
+    def test_qdrant_upsert_sanitizes_nul_bytes_and_skips_empty_chunks(self):
+        """Qdrant upsert strips NUL bytes from content/metadata and drops NUL-only chunks."""
+        count = upsert_document_chunks_qdrant(
+            self.client,
+            [
+                Document(
+                    page_content="Pangu-Weather\x00 transformer.",
+                    metadata={"page": 1, "chunk_index": 1, "title": "PANGU\x00"},
+                ),
+                Document(page_content="\x00\x00", metadata={"page": 2, "chunk_index": 2}),
+            ],
+            self.embeddings,
+            user_id="user-q-nul",
+            document_id="doc-q-nul",
+            collection_name=self.collection,
+            vector_size=8,
+            file_name="PANGU\x00.pdf",
+        )
+        self.assertEqual(count, 1)
+        scrolled = scroll_scoped_qdrant_documents(
+            self.client,
+            user_id="user-q-nul",
+            document_ids=["doc-q-nul"],
+            collection_name=self.collection,
+        )
+        self.assertEqual(len(scrolled), 1)
+        self.assertEqual(scrolled[0].page_content, "Pangu-Weather transformer.")
+        self.assertEqual(scrolled[0].metadata.get("title"), "PANGU")
+        self.assertEqual(scrolled[0].metadata.get("file_name"), "PANGU.pdf")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

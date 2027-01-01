@@ -10,6 +10,7 @@ offline without requiring GEMINI_API_KEY.
 
 from contextlib import contextmanager
 import os
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -645,6 +646,43 @@ class TestUIApp(unittest.TestCase):
             self.assertIn("Cancelled background upload: PANGU.pdf → Chat 3", at.toast[0].value)
             self.assertEqual(isolated_mgr.list_user_jobs(user_id), [])
         st.cache_resource.clear()
+
+    def test_stale_sys_modules_triggers_clean_reload_on_app_startup(self):
+        """Hot-reloaded app.py recovers cleanly when src.* in sys.modules is stale."""
+        script = (
+            "import os, sys, types\n"
+            "from streamlit.testing.v1 import AppTest\n"
+            "for k in ('GEMINI_API_KEY', 'GOOGLE_API_KEY', 'SUPABASE_URL', "
+            "'SUPABASE_SERVICE_ROLE_KEY', 'QDRANT_URL', 'QDRANT_API_KEY'):\n"
+            "    os.environ[k] = ''\n"
+            "import src, src.config, src.auth, src.storage, src.chain\n"
+            "stale = types.ModuleType('src.ingestion')\n"
+            "stale.chunk_documents = lambda docs, **kw: docs\n"
+            "sys.modules['src.ingestion'] = stale\n"
+            "src.ingestion = stale\n"
+            "at = AppTest.from_file('app.py').run()\n"
+            "assert not at.exception, f'Unexpected exception: {at.exception}'\n"
+            "ing = sys.modules['src.ingestion']\n"
+            "assert hasattr(ing, 'sanitize_metadata')\n"
+            "assert hasattr(ing, 'sanitize_text')\n"
+            "assert getattr(ing, '_VIDYA_MOD_MTIME', None) is not None\n"
+            "ing._VIDYA_MOD_MTIME = 0.0\n"
+            "at.run()\n"
+            "assert not at.exception, f'Unexpected mtime-reload exception: {at.exception}'\n"
+            "assert getattr(sys.modules['src.ingestion'], '_VIDYA_MOD_MTIME', 0.0) > 0.0\n"
+        )
+        proc = subprocess.run(
+            [sys.executable, "-c", script],
+            cwd=str(PROJECT_ROOT),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(
+            proc.returncode,
+            0,
+            msg=f"stdout:\n{proc.stdout}\nstderr:\n{proc.stderr}",
+        )
 
 
 if __name__ == "__main__":

@@ -6,18 +6,124 @@ Streamlit Application Entrypoint (Editorial Precision Design System).
 import base64
 import csv
 import html
+import importlib
 import io
 import json
 import os
 import re
 import secrets
 import subprocess
+import sys
 import tempfile
+import types
 from types import SimpleNamespace
 
 import streamlit as st
 import streamlit.components.v1 as components
 from langchain_core.messages import AIMessage, HumanMessage
+
+
+_SRC_MODULE_ORDER = (
+    "src.config",
+    "src.auth",
+    "src.ingestion",
+    "src.storage",
+    "src.chain",
+)
+
+
+def _get_module_mtime(module: object) -> float | None:
+    """Return on-disk mtime for a loaded module when available."""
+    module_file = getattr(module, "__file__", None)
+    if not module_file:
+        return None
+    try:
+        return os.path.getmtime(module_file)
+    except OSError:
+        return None
+
+
+def _stamp_src_module_mtimes() -> None:
+    """Record current file mtimes on loaded src.* modules to detect future hot-reloads."""
+    for name in _SRC_MODULE_ORDER:
+        mod = sys.modules.get(name)
+        if mod is not None and getattr(mod, "_VIDYA_MOD_MTIME", None) is None:
+            cur_mtime = _get_module_mtime(mod)
+            if cur_mtime is not None:
+                mod._VIDYA_MOD_MTIME = cur_mtime
+
+
+def _ensure_fresh_src_modules() -> bool:
+    """Reload cached src.* submodules when hot-reloaded code on disk is newer."""
+    already_loaded = {
+        name: sys.modules[name] for name in _SRC_MODULE_ORDER if name in sys.modules
+    }
+    if not already_loaded:
+        return False
+
+    ingestion_mod = already_loaded.get("src.ingestion")
+    storage_mod = already_loaded.get("src.storage")
+    quota_mixin = getattr(storage_mod, "_BaseQuotaMixin", None) if storage_mod else None
+    missing_symbols = (
+        ingestion_mod is not None
+        and (
+            not hasattr(ingestion_mod, "sanitize_metadata")
+            or not hasattr(ingestion_mod, "sanitize_text")
+        )
+    ) or (
+        storage_mod is not None
+        and (
+            quota_mixin is None
+            or not hasattr(quota_mixin, "_sanitize_message_payload")
+        )
+    )
+
+    mtime_changed = False
+    for mod in already_loaded.values():
+        prev_mtime = getattr(mod, "_VIDYA_MOD_MTIME", None)
+        cur_mtime = _get_module_mtime(mod)
+        if prev_mtime is not None and cur_mtime is not None and cur_mtime != prev_mtime:
+            mtime_changed = True
+            break
+
+    if not missing_symbols and not mtime_changed:
+        return False
+
+    for name in _SRC_MODULE_ORDER:
+        existing = sys.modules.get(name)
+        if existing is None:
+            continue
+        if (
+            isinstance(existing, types.ModuleType)
+            and getattr(existing, "__spec__", None) is not None
+        ):
+            reloaded = importlib.reload(existing)
+        else:
+            sys.modules.pop(name, None)
+            reloaded = importlib.import_module(name)
+        cur_mtime = _get_module_mtime(reloaded)
+        if cur_mtime is not None:
+            reloaded._VIDYA_MOD_MTIME = cur_mtime
+
+    for cache_fn in (
+        getattr(st, "cache_resource", None),
+        getattr(st, "cache_data", None),
+    ):
+        clear_fn = getattr(cache_fn, "clear", None)
+        if callable(clear_fn):
+            try:
+                clear_fn()
+            except Exception:
+                pass
+    for state_key in ("_supabase_repo", "_in_memory_repo"):
+        try:
+            st.session_state.pop(state_key, None)
+        except Exception:
+            pass
+    return True
+
+
+_ensure_fresh_src_modules()
 
 from src.auth import (
     AuthError,
@@ -86,6 +192,8 @@ from src.storage import (
     compute_sha256,
     get_supabase_client,
 )
+
+_stamp_src_module_mtimes()
 
 # ==============================================================================
 # Page Configuration & Editorial Precision Styling

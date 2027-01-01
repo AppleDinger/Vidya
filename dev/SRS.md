@@ -1,9 +1,9 @@
 # Software Requirements Specification (SRS) — Vidya
 
 **Project:** Vidya (विद्या) — Document Intelligence & Conversational RAG Platform  
-**Version Baseline:** `v0.7.0` (Phases 1–7 Complete; Live PaaS & Container Packaging Verified)  
+**Version Baseline:** `v1.0.0` (Phases 1–8 Complete; Live Cloud App, Portfolio Showcase & Production Release Verified)  
 **Target Audience:** Technical Recruiters, AI Engineering Teams, External LLM Agents (Cursor / Claude Desktop)  
-**Last Synced:** 2027-01-02 (Post-Phase 7 Polish: PDF NUL/Surrogate Sanitization, Auto-Dismissing Push Toasts, Demo GIF & Recruiter-First Showcase)
+**Last Synced:** 2027-01-02 (Phase 8 / `v1.0.0` Release: Live Showcase URL, Demo GIF, PDF Hygiene, Auto-Dismissing Toasts & Hot-Reload Guard)
 
 ---
 
@@ -76,13 +76,13 @@ Vidya enforces strict separation of concerns across its Python modules:
 - **FR-13 (`STOR-01`, `STOR-02` — Supabase Storage & Postgres Persistence, Implemented):** `supabase/schema.sql` and `src/storage.py` manage private Supabase Storage PDFs (`{user_id}/{file_hash}.pdf`) with SHA-256 deduplication and byte-exact `20 MB / 20 PDFs` user limits (`5 MB / 1 temp PDF` guest), plus relational Postgres CRUD for `users`, `chats`, `documents`, `messages` (`citations_json`, `graph_payload`), and `chat_documents` with NUL-byte/surrogate sanitization.
 - **FR-14 (`CHAT-01`, `CHAT-02`, `VEC-01`, `VEC-02` — Multi-Chat & Scoped `pgvector` Retrieval, Implemented):** `app.py` provides sidebar multi-chat CRUD (`create`, `switch`, `rename`, `delete`) and cross-chat `Sources` attachment (`<= 5` PDFs/chat); `src/ingestion.py` and `src/chain.py` index `document_chunks` in Supabase `pgvector` (`halfvec(3072)` HNSW) and enforce mandatory `(user_id, document_id)` scoping on both dense (`match_document_chunks` RPC) and BM25 scroll paths with empty-doc short-circuiting and deterministic `chunk_index` tie-breaking (optional legacy Qdrant functions remain in codebase unused in production).
 
-### 3.6 Deployment & Portfolio Assets (`v0.7.0`–`v0.8.0`)
+### 3.6 Deployment & Portfolio Assets (`v0.7.0`–`v1.0.0`)
 - **FR-15 (`DEPLOY-01`, `DEPLOY-02` — Deployment & Production Infra, `v0.7.0`, Phase 7 — Implemented & Live Verified):**
   - Live Streamlit Community Cloud deployment (`share.streamlit.io`) using **Supabase `pgvector`** (`halfvec(3072)` HNSW + `match_document_chunks` RPC), guarded `os.getenv` -> `st.secrets` bridge (`src/config.py`, `src/auth.py`, `src/storage.py`, `src/ingestion.py`), `packages.txt`, `.streamlit/config.toml` `[server]`, `.streamlit/secrets.toml.example`, `BackgroundUploadManager`, and resilient FlashRank fallback.
   - Production-ready hardened `Dockerfile` (`python:3.13-slim`, non-root `vidya` user, pre-cached FlashRank `ms-marco-MiniLM-L-12-v2`, `:8501`, `/_stcore/health`), `.dockerignore`, and `docker-compose.yml` (`vidya` + optional `--profile local-qdrant` `qdrant/qdrant:v1.15.1` service).
-- **FR-16 (`PORT-01`, `PORT-02` — Portfolio Demonstration Asset, `v0.8.0` / Post-Phase 7 — Implemented):**
-  - Embedded `assets/demo.gif` (`720×309`, 423 frames) walkthrough at the top of `README.md` demonstrating multi-chat background ingestion, `[Page X]` citations, and chunk auditing.
-  - Restructured `README.md` into a recruiter-first showcase featuring empirical RAGAS benchmarks, architecture diagram, and engineering trade-offs above setup and deployment guides.
+- **FR-16 (`PORT-01`, `PORT-02` — Portfolio Demonstration Asset, `v1.0.0`, Phase 8 — Implemented & Complete):**
+  - Embedded `assets/demo.gif` (`720×309`, 423 frames) walkthrough above the fold in `README.md` demonstrating multi-chat background ingestion, `[Page X]` citations, and chunk auditing.
+  - Restructured `README.md` into a clean, de-emojified recruiter-first showcase featuring the live Streamlit Community Cloud URL (`https://vidyabyapd.streamlit.app/`), empirical RAGAS benchmarks, architecture diagram, and engineering trade-offs above setup and extracted deployment/MCP guides (`dev/deployment.md`, `dev/mcp.md`), verified offline by `tests/test_deploy_infra.py`.
 
 ---
 
@@ -108,6 +108,6 @@ Vidya enforces strict separation of concerns across its Python modules:
 | `v0.5.0` (Phase 5) | UI and UX Overhaul (`UI-01`–`UI-07`, Editorial Precision & Landing Page) | Complete | 2026-12-25 |
 | `v0.6.0` (Phase 6) | Multi-Chat, Auth & Supabase Storage (`AUTH-01`–`VEC-02`) | Shipped / Complete | 2026-12-12 |
 | `v0.7.0` (Phase 7) | Deployment & Production Infra (`DEPLOY-01`, `DEPLOY-02`, Supabase `pgvector`) | Complete (Live Verified) | 2026-12-30 |
-| `v0.8.0` (Phase 8 / Showcase) | Portfolio Demonstration Asset (`PORT-01`, `PORT-02`, `assets/demo.gif`, Recruiter-First `README.md`) & Post-Launch Hardening | Complete | 2027-01-02 |
+| `v1.0.0` (Phase 8) | Portfolio Demonstration Asset (`PORT-01`, `PORT-02`, `assets/demo.gif`, `https://vidyabyapd.streamlit.app/`, Recruiter-First `README.md`) & Production Release | Complete | 2027-01-02 |
 
 For detailed per-version and per-phase change records, see [CHANGELOG.md](CHANGELOG.md).

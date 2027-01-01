@@ -125,6 +125,7 @@ def _ensure_fresh_src_modules() -> bool:
 
 _ensure_fresh_src_modules()
 
+from src import __version__ as VIDYA_VERSION
 from src.auth import (
     AuthError,
     EmailNotFoundError,
@@ -1643,7 +1644,7 @@ def render_utility_bar() -> None:
             <div class="utility-bar-left">
                 {logo_html}
                 <span class="utility-acronym">[VIDYA]</span>
-                <span class="rect-badge">v0.6.0</span>
+                <span class="rect-badge">v{html.escape(VIDYA_VERSION)}</span>
                 <span class="utility-title">Grounded Document Intelligence &amp; RAG Evaluation</span>
             </div>
             <div class="utility-bar-right">
@@ -3492,7 +3493,7 @@ git_hash = get_short_git_hash()
 st.markdown(
     f"""
     <div class="repro-footer">
-        Vidya v0.6.0 | {html.escape(str(selected_llm_model))} | temp={DEFAULT_TEMPERATURE:.1f} | build {html.escape(str(git_hash))}
+        Vidya v{html.escape(VIDYA_VERSION)} | {html.escape(str(selected_llm_model))} | temp={DEFAULT_TEMPERATURE:.1f} | build {html.escape(str(git_hash))}
     </div>
     """,
     unsafe_allow_html=True,

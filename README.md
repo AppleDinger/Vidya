@@ -1,5 +1,7 @@
 # Vidya — Document Intelligence & Grounded Hybrid RAG
 
+[![Live App](https://img.shields.io/badge/Live%20App-vidyabyapd.streamlit.app-FF4B4B.svg)](https://vidyabyapd.streamlit.app/)
+[![Release](https://img.shields.io/badge/Release-v1.0.0-1D4ED8.svg)](dev/CHANGELOG.md)
 [![Python 3.10–3.13](https://img.shields.io/badge/Python-3.10--3.13-blue.svg)](https://www.python.org/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-1.35%2B-FF4B4B.svg)](https://streamlit.io/)
 [![LangChain](https://img.shields.io/badge/LangChain-1.x-green.svg)](https://www.langchain.com/)
@@ -9,11 +11,15 @@
 
 **Vidya** is a production-hardened, multi-tenant **Retrieval-Augmented Generation (RAG)** and **Model Context Protocol (MCP)** platform. It turns complex technical PDFs into a multi-chat workspace backed by **Supabase Storage + Postgres `pgvector` (`halfvec(3072)` HNSW), Hybrid BM25 + Dense RRF retrieval, resilient FlashRank reranking, verifiable `[Page X]` citations, and automated RAGAS regression benchmarking**.
 
-[Demo](#demo) · [Capabilities](#what-vidya-demonstrates) · [RAGAS Results](#empirical-ragas-benchmark-results) · [Architecture](#system-architecture) · [Engineering Decisions](#key-engineering-decisions) · [Fork & Setup](#quickstart-fork--local-setup)
+[Live App](https://vidyabyapd.streamlit.app/) · [Demo](#demo) · [Capabilities](#what-vidya-demonstrates) · [RAGAS Results](#empirical-ragas-benchmark-results) · [Architecture](#system-architecture) · [Engineering Decisions](#key-engineering-decisions) · [Fork & Setup](#quickstart-fork--local-setup)
 
 ---
 
 ## Demo
+
+<p align="center">
+  <strong>Try Live:</strong> <a href="https://vidyabyapd.streamlit.app/">vidyabyapd.streamlit.app</a> — 1-click Guest Demo pre-loaded with technical PDFs (no sign-up required)
+</p>
 
 <p align="center">
   <img src="assets/demo.gif" alt="Vidya Document Intelligence &amp; Grounded Hybrid RAG Demo" width="760" />

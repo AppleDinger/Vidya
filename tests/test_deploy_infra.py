@@ -7,6 +7,7 @@ and secret hygiene) without requiring live Gemini, Supabase, Qdrant, or Docker.
 """
 
 import os
+import re
 import subprocess
 import sys
 import unittest
@@ -453,6 +454,61 @@ class TestContainerAndComposeInfra(unittest.TestCase):
         self.assertIn("/readyz", qdrant_hc)
 
         self.assertIn("qdrant_storage", data.get("volumes", {}))
+
+
+class TestPortfolioShowcaseDocs(unittest.TestCase):
+    """PORT-01 / PORT-02: verify live app URL, demo GIF, and README link hygiene."""
+
+    def test_readme_portfolio_showcase_links_and_live_url(self):
+        from src import __version__ as pkg_version
+
+        self.assertEqual(pkg_version, "1.0.0")
+        readme_path = PROJECT_ROOT / "README.md"
+        content = readme_path.read_text(encoding="utf-8")
+
+        self.assertIn("https://vidyabyapd.streamlit.app/", content)
+        self.assertIn("v1.0.0", content)
+        self.assertIn("assets/demo.gif", content)
+        self.assertTrue((PROJECT_ROOT / "assets" / "demo.gif").exists())
+
+        app_source = (PROJECT_ROOT / "app.py").read_text(encoding="utf-8")
+        self.assertIn("from src import __version__ as VIDYA_VERSION", app_source)
+        self.assertNotIn("Vidya v0.6.0", app_source)
+        self.assertNotIn(">v0.6.0<", app_source)
+
+        headings: list[str] = []
+        slugs: set[str] = set()
+        emoji_re = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]")
+        for line in content.splitlines():
+            match = re.match(r"^#{1,6}\s+(.+)$", line)
+            if match:
+                heading_text = match.group(1).strip()
+                headings.append(heading_text)
+                self.assertIsNone(
+                    emoji_re.search(heading_text),
+                    f"Decorative emoji found in README heading: {heading_text}",
+                )
+                slug = re.sub(r"[^\w\s-]", "", heading_text.lower()).replace(" ", "-")
+                slugs.add(slug)
+
+        self.assertGreater(len(headings), 0)
+
+        for _, target in re.findall(r"\[([^\]]+)\]\(([^)]+)\)", content):
+            if target.startswith(("http://", "https://", "mailto:")):
+                continue
+            if target.startswith("#"):
+                self.assertIn(
+                    target[1:],
+                    slugs,
+                    f"Broken README anchor link: {target}",
+                )
+                continue
+            rel_path = target.split("#", 1)[0]
+            if rel_path:
+                self.assertTrue(
+                    (PROJECT_ROOT / rel_path).exists(),
+                    f"Missing README relative target: {rel_path}",
+                )
 
 
 if __name__ == "__main__":

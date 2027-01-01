@@ -1,4 +1,4 @@
-# ☁️ Deployment Guide (`v0.7.0`)
+# ☁️ Deployment Guide (`v1.0.0`)
 
 Vidya uses a centralized `os.getenv` -> `st.secrets` configuration bridge ([`src/config.py`](../src/config.py)) across both **Streamlit Community Cloud** and **Docker / Docker Compose**, while keeping CLI and MCP workflows completely isolated from Streamlit.
 
